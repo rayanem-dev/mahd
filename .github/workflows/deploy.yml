@@ -73,6 +73,7 @@ jobs:
             AGENTS.md
             README.md
             config.php
+            storage/**
       - name: Migrations SQL distantes
         if: env.FTP_SERVER != ''
         run: |

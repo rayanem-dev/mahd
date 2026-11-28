@@ -17,7 +17,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
 
 ## À savoir / pièges
-- Pas d'envoi WhatsApp automatique (lien pré-rempli seulement).
+- Pas d'envoi WhatsApp automatique : file « À envoyer » + lien `wa.me` (clic humain).
+- `storage/` (documents des enfants) n'est pas déployé ni versionné : à sauvegarder avec la base ; bloqué à l'accès web par `.htaccess` et servi seulement via `p=doc`.
 - Scan caméra : HTTPS + `BarcodeDetector` (Chrome Android). Lecteur USB OK partout.
 - Schéma = `sql/schema.sql` (base v0) + `sql/migrations/NNN_*.sql` (suivies dans `schema_migrations`). Tout changement de schéma = nouvelle migration, jamais modifier une migration déployée.
 - Les `if (in_array($_GET['x'] ?? 'défaut', …) ? $_GET['x'] : …)` sont un piège (valeur nulle si absent) : caster d'abord `(string)($_GET['x'] ?? 'défaut')`.
@@ -32,13 +33,15 @@ Source : vidéo promo de 75 s fournie par le propriétaire.
 - Personnel : paiement du salaire avec historique ; statut « salaire payé » du mois ; carte personnel (QR).
 - Réglage « retard après » (défaut 09:00).
 
-**Priorité 2**
-- Tableau de bord : capacité par section (barres), alerte ratio éducatrices/enfants, menu du jour, alertes médicales du jour.
-- Dossier enfant : 2e parent affiché, **carnet de vaccination**, **documents** (import / scan / type), transport, activités.
-- Carte enfant : code-barres en plus du QR, date de validité.
-- Messages automatiques (réglages activables) : arrivée, départ, bienvenue après inscription, anniversaire, confirmation de paiement, avis exceptionnel à une section, absence. Aujourd'hui : liens `wa.me` manuels uniquement.
+**Priorité 2 — FAIT (2026-11-28, migration `002_priorite2.sql`)**
+- Tableau de bord : capacité par section (barres, rouge si pleine), alerte ratio enfants présents / éducatrices présentes (réglage `ratio_max`, case « éducatrice » sur la fiche personnel), menu du jour + portions, alertes médicales des présents, vaccins en retard, messages en attente.
+- Dossier enfant : carnet de vaccination (prévu / fait), documents (PDF/image ≤ 5 Mo, import ou scan mobile, stockés dans `storage/documents/<crèche>/`, servis par `views/doc.php` après contrôle de la crèche), transport (ligne/arrêt), activités.
+- Carte : QR + code-barres Code128 + date de validité (fin d'année scolaire).
+- Messages automatiques = **file « À envoyer »** : arrivée, départ, bienvenue (inscription définitive), anniversaire (1/an, dédoublonné), paiement reçu, + avis à une section. Rien n'est envoyé seul : un clic ouvre WhatsApp (`wa.me`) et marque « envoyé ». Modèles activables dans Réglages.
 
-**Hors périmètre sans API payante** : boîte de réception WhatsApp avec conversations entrantes (la vidéo l'affiche en mode « محاكاة », simulation) → nécessite WhatsApp Business API ; non prévu.
+**Reste (non fait)**
+- Boîte de réception WhatsApp / envoi réellement automatique : nécessite WhatsApp Business API (payante), non prévu.
+- Parents : 2e parent déjà géré (liste de parents liés) ; pas de portail parents.
 
 ## Autres étapes
 - Tests automatisés (aucun pour l'instant).

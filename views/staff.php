@@ -5,12 +5,12 @@ $id = (int)($_GET['id'] ?? 0);
 
 if (is_post()) {
     if (post('act') === 'save') {
-        $f = [post('full_name'), post('phone') ?: null, post('job') ?: null, post('section') ?: null, (float)post('salary', '0'), post('hire_date') ?: null, post('status') === 'left' ? 'left' : 'active'];
+        $f = [post('full_name'), post('phone') ?: null, post('job') ?: null, post('section') ?: null, (float)post('salary', '0'), post('hire_date') ?: null, post('status') === 'left' ? 'left' : 'active', isset($_POST['is_educator']) ? 1 : 0];
         if ($f[0] === '') { flash(t('full_name') . ' ?', 'err'); redirect(url('staff', ['a' => 'form', 'id' => $id])); }
         if ($id && val('SELECT id FROM staff WHERE id=? AND creche_id=?', [$id, cid()])) {
-            q('UPDATE staff SET full_name=?,phone=?,job=?,section=?,salary=?,hire_date=?,status=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
+            q('UPDATE staff SET full_name=?,phone=?,job=?,section=?,salary=?,hire_date=?,status=?,is_educator=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
         } else {
-            q('INSERT INTO staff (full_name,phone,job,section,salary,hire_date,status,creche_id,code) VALUES (?,?,?,?,?,?,?,?,?)', [...$f, cid(), new_code()]);
+            q('INSERT INTO staff (full_name,phone,job,section,salary,hire_date,status,is_educator,creche_id,code) VALUES (?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), new_code()]);
         }
         flash(t('saved'));
         redirect(url('staff'));
@@ -41,7 +41,7 @@ if (is_post()) {
 if ($a === 'form') {
     $s = $id ? row('SELECT * FROM staff WHERE id=? AND creche_id=?', [$id, cid()]) : null;
     if ($id && !$s) { http_response_code(404); exit('404'); }
-    $s ??= ['full_name' => '', 'phone' => '', 'job' => '', 'section' => '', 'salary' => '', 'hire_date' => date('Y-m-d'), 'status' => 'active'];
+    $s ??= ['full_name' => '', 'phone' => '', 'job' => '', 'section' => '', 'salary' => '', 'hire_date' => date('Y-m-d'), 'status' => 'active', 'is_educator' => 1];
     ?>
     <h1><?= e($id ? t('edit') : t('add')) ?> — <?= e(t('staff')) ?></h1>
     <form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="save">
@@ -52,6 +52,7 @@ if ($a === 'form') {
       <label><?= e(t('salary')) ?><input type="number" min="0" name="salary" value="<?= e($s['salary']) ?>"></label>
       <label><?= e(t('hire_date')) ?><input type="date" name="hire_date" value="<?= e($s['hire_date']) ?>"></label>
       <label><?= e(t('status')) ?><select name="status"><option value="active" <?= $s['status'] === 'active' ? 'selected' : '' ?>><?= e(t('active')) ?></option><option value="left" <?= $s['status'] === 'left' ? 'selected' : '' ?>><?= e(t('left')) ?></option></select></label>
+      <label class="check span2"><input type="checkbox" name="is_educator" <?= $s['is_educator'] ? 'checked' : '' ?>> <?= e(t('is_educator')) ?></label>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('staff')) ?>"><?= e(t('cancel')) ?></a>
       <?php if ($id): ?><button class="btn danger" name="act" value="delete" formnovalidate onclick="return confirm('<?= e(t('confirm_delete')) ?>')"><?= e(t('delete')) ?></button><?php endif; ?></div>
     </form>

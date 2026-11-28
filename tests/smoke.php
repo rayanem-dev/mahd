@@ -17,8 +17,9 @@ if (!$applied) $fail[] = 'aucune migration appliquée';
 if ($again) $fail[] = 'migrations non idempotentes : ' . implode(',', $again);
 
 $expect = [
-    'children' => ['school_year', 'registration_fee', 'transport_fee', 'medical_notes', 'leave_reason'],
-    'attendance' => ['status'], 'payments' => ['kind'], 'staff' => ['code'],
+    'children' => ['school_year', 'registration_fee', 'transport_fee', 'medical_notes', 'leave_reason', 'transport_info', 'activities'],
+    'attendance' => ['status'], 'payments' => ['kind'], 'staff' => ['code', 'is_educator'],
+    'messages' => ['status', 'sent_at', 'dedupe'], 'section_capacity' => ['capacity'], 'menus' => ['lunch'], 'vaccinations' => ['due_on'], 'child_documents' => ['stored_name'],
     'authorized_pickups' => ['child_id'], 'staff_attendance' => ['staff_id'], 'staff_payments' => ['amount'], 'payment_promises' => ['promised_date'],
 ];
 foreach ($expect as $table => $cols) {

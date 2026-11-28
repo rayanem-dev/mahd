@@ -6,6 +6,11 @@ if (is_post()) {
     set_setting('currency_label', post('currency_label', 'DA'));
     set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
     set_setting('sections', post('sections'));
+    set_setting('ratio_max', (string)max(1, (int)post('ratio_max', '6')));
+    q('DELETE FROM section_capacity WHERE creche_id=?', [cid()]);
+    foreach (array_filter(array_map('trim', explode(',', post('sections')))) as $secName) {
+        q('INSERT INTO section_capacity (creche_id,name,capacity) VALUES (?,?,?) ON DUPLICATE KEY UPDATE capacity=VALUES(capacity)', [cid(), $secName, max(0, (int)($_POST['cap'][$secName] ?? 0))]);
+    }
     set_setting('late_after', preg_match('/^\d{2}:\d{2}$/', post('late_after')) ? post('late_after') : '09:00');
     foreach (array_keys(default_templates()) as $k) {
         set_setting("tpl_{$k}_on", isset($_POST["on_$k"]) ? '1' : '0');
@@ -26,7 +31,12 @@ $c = creche();
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>
   <label><?= e(t('close_time')) ?><input type="time" name="close_time" value="<?= e(substr($c['close_time'], 0, 5)) ?>"></label>
   <label><?= e(t('late_after')) ?><input type="time" name="late_after" value="<?= e(late_after()) ?>"></label>
+  <label><?= e(t('ratio_max')) ?><input type="number" min="1" name="ratio_max" value="<?= (int)setting('ratio_max', 6) ?>"></label>
   <label class="span2"><?= e(t('sections')) ?><input name="sections" value="<?= e(setting('sections', '')) ?>"></label>
+  <?php $caps = array_column(rows('SELECT name, capacity FROM section_capacity WHERE creche_id=?', [cid()]), 'capacity', 'name');
+  foreach (array_filter(array_map('trim', explode(',', (string)setting('sections', '')))) as $secName): ?>
+  <label><?= e(t('capacity')) ?> — <?= e($secName) ?><input type="number" min="0" name="cap[<?= e($secName) ?>]" value="<?= (int)($caps[$secName] ?? 0) ?>"></label>
+  <?php endforeach; ?>
   <h3 class="span2"><?= e(t('messages')) ?></h3>
   <p class="span2 muted"><?= e(t('variables')) ?> : <code>{child} {creche} {time} {period} {remaining}</code></p>
   <?php foreach (default_templates() as $k => $_): $tp = template($k); ?>

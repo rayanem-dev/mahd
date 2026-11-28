@@ -25,11 +25,14 @@ if ($isStaff) {
     </div>
     <div id="qr" data-code="<?= e($c['code']) ?>"></div>
   </div>
+  <div class="idfoot"><svg id="bc" class="ltr"></svg><div class="idvalid"><?= e(t('valid_until')) ?> <?= e(date('d/m/Y', strtotime((((int)date('n') >= 8) ? date('Y') + 1 : date('Y')) . '-08-31'))) ?></div></div>
   <div class="idcode ltr"><?= e($c['code']) ?></div>
 </div>
 <p class="noprint center"><button class="btn primary" onclick="window.print()"><?= e(t('print')) ?></button></p>
 <script src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/qrcode.js"></script>
+<script src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/jsbarcode.code128.min.js"></script>
 <script>
+try{JsBarcode('#bc',document.getElementById('qr').dataset.code,{format:'CODE128',height:28,width:1.3,displayValue:false,margin:0});}catch(e){}
 var el=document.getElementById('qr'),q=qrcode(0,'M');q.addData(el.dataset.code);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
 </script>
 </body></html>

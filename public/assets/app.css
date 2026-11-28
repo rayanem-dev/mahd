@@ -54,3 +54,5 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .bar{height:8px;background:#e8e4ee;border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--ok)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chips .tag{font-size:.85rem;padding:5px 12px}
 .group{margin:14px 0 6px;font-weight:700;color:var(--muted)}
+.idfoot{display:flex;justify-content:space-between;align-items:center;padding:0 12px;gap:8px}.idfoot svg{max-width:46mm;height:9mm;background:#fff;padding:2px;border-radius:4px}.idvalid{font-size:.62rem;color:#555}
+.menu-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}

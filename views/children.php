@@ -12,15 +12,17 @@ if (is_post()) {
             post('allergies') ?: null, post('notes') ?: null, in_array(post('status'), ['active', 'waiting', 'left'], true) ? post('status') : 'active',
             preg_match('/^\d{4}-\d{2}$/', post('school_year')) ? post('school_year') : school_year_of(post('enroll_date') ?: null),
             (float)post('registration_fee', '0'), (float)post('transport_fee', '0'), post('medical_notes') ?: null, post('leave_reason') ?: null,
+            post('transport_info') ?: null, post('activities') ?: null,
         ];
         if ($f[0] === '' || $f[1] === '') { flash(t('first_name') . ' ?', 'err'); redirect(url('children', ['a' => 'form', 'id' => $id])); }
         if ($id && get_child($id)) {
-            q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=?,school_year=?,registration_fee=?,transport_fee=?,medical_notes=?,leave_reason=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
+            q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=?,school_year=?,registration_fee=?,transport_fee=?,medical_notes=?,leave_reason=?,transport_info=?,activities=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
         } else {
             $reg = (int)post('reg_no') ?: next_reg_no();
             if (val('SELECT id FROM children WHERE creche_id=? AND reg_no=?', [cid(), $reg])) $reg = next_reg_no();
-            q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,school_year,registration_fee,transport_fee,medical_notes,leave_reason,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
+            q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,school_year,registration_fee,transport_fee,medical_notes,leave_reason,transport_info,activities,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
             $id = (int)db()->lastInsertId();
+            if ($f[10] === 'active') enqueue_message('welcome', get_child($id), [], 'welcome-' . $id);
         }
         flash(t('saved'));
         redirect(url('children', ['a' => 'file', 'id' => $id]));
@@ -32,6 +34,7 @@ if (is_post()) {
     }
     if ($act === 'enroll' && get_child($id)) {
         q("UPDATE children SET status='active', enroll_date=CURDATE() WHERE id=? AND creche_id=? AND status='waiting'", [$id, cid()]);
+        enqueue_message('welcome', get_child($id), [], 'welcome-' . $id);
         flash(t('enrolled_msg'));
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
@@ -42,6 +45,46 @@ if (is_post()) {
     }
     if ($act === 'del_pickup' && get_child($id)) {
         q('DELETE FROM authorized_pickups WHERE id=? AND child_id=? AND creche_id=?', [(int)post('pickup_id'), $id, cid()]);
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'add_vaccine' && get_child($id) && post('name') !== '') {
+        q('INSERT INTO vaccinations (creche_id,child_id,name,due_on,done_on) VALUES (?,?,?,?,?)', [cid(), $id, post('name'), post('due_on') ?: null, post('done_on') ?: null]);
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'vaccine_done' && get_child($id)) {
+        q('UPDATE vaccinations SET done_on=CURDATE() WHERE id=? AND child_id=? AND creche_id=?', [(int)post('vid'), $id, cid()]);
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'del_vaccine' && get_child($id)) {
+        q('DELETE FROM vaccinations WHERE id=? AND child_id=? AND creche_id=?', [(int)post('vid'), $id, cid()]);
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'upload_doc' && get_child($id)) {
+        $f = $_FILES['doc'] ?? null;
+        $ok = $f && $f['error'] === UPLOAD_ERR_OK && $f['size'] > 0 && $f['size'] <= 5 * 1024 * 1024 && is_uploaded_file($f['tmp_name']);
+        $mime = $ok ? (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) : '';
+        $ext = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
+        if ($ok && $ext) {
+            $dir = dirname(__DIR__) . '/storage/documents/' . cid();
+            if (!is_dir($dir)) mkdir($dir, 0750, true);
+            $stored = bin2hex(random_bytes(16)) . '.' . $ext;
+            if (move_uploaded_file($f['tmp_name'], $dir . '/' . $stored)) {
+                $type = in_array(post('doc_type'), ['birth', 'vaccine', 'medical', 'id', 'other'], true) ? post('doc_type') : 'other';
+                q('INSERT INTO child_documents (creche_id,child_id,doc_type,original_name,stored_name,mime,size) VALUES (?,?,?,?,?,?,?)',
+                    [cid(), $id, $type, mb_substr(preg_replace('/[^\p{L}\p{N}._ -]/u', '_', basename((string)$f['name'])), 0, 180), $stored, $mime, (int)$f['size']]);
+                flash(t('saved'));
+            }
+        } else {
+            flash(t('doc_bad'), 'err');
+        }
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'del_doc' && get_child($id)) {
+        $d = row('SELECT * FROM child_documents WHERE id=? AND child_id=? AND creche_id=?', [(int)post('doc_id'), $id, cid()]);
+        if ($d) {
+            @unlink(dirname(__DIR__) . '/storage/documents/' . cid() . '/' . $d['stored_name']);
+            q('DELETE FROM child_documents WHERE id=?', [$d['id']]);
+        }
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'link' && get_child($id)) {
@@ -63,7 +106,7 @@ if (is_post()) {
 if ($a === 'form') {
     $c = $id ? get_child($id) : null;
     if ($id && !$c) { http_response_code(404); exit('404'); }
-    $c ??= ['first_name' => '', 'last_name' => '', 'birth_date' => '', 'gender' => 'M', 'section' => '', 'enroll_date' => date('Y-m-d'), 'leave_date' => '', 'monthly_fee' => '', 'allergies' => '', 'notes' => '', 'status' => ($_GET['st'] ?? '') === 'waiting' ? 'waiting' : 'active', 'reg_no' => next_reg_no(), 'school_year' => school_year_of(), 'registration_fee' => '', 'transport_fee' => '', 'medical_notes' => '', 'leave_reason' => ''];
+    $c ??= ['first_name' => '', 'last_name' => '', 'birth_date' => '', 'gender' => 'M', 'section' => '', 'enroll_date' => date('Y-m-d'), 'leave_date' => '', 'monthly_fee' => '', 'allergies' => '', 'notes' => '', 'status' => ($_GET['st'] ?? '') === 'waiting' ? 'waiting' : 'active', 'reg_no' => next_reg_no(), 'school_year' => school_year_of(), 'registration_fee' => '', 'transport_fee' => '', 'medical_notes' => '', 'leave_reason' => '', 'transport_info' => '', 'activities' => ''];
     ?>
     <h1><?= e($id ? t('edit') : t('add')) ?> — <?= e(t('children')) ?></h1>
     <form method="post" class="card grid2">
@@ -83,6 +126,8 @@ if ($a === 'form') {
       <label><?= e(t('transport_fee')) ?><input type="number" min="0" name="transport_fee" value="<?= e($c['transport_fee']) ?>"></label>
       <label><?= e(t('leave_reason')) ?><input name="leave_reason" value="<?= e($c['leave_reason']) ?>"></label>
       <label class="span2"><?= e(t('medical_notes')) ?><input name="medical_notes" value="<?= e($c['medical_notes']) ?>"></label>
+      <label><?= e(t('transport_info')) ?><input name="transport_info" value="<?= e($c['transport_info']) ?>"></label>
+      <label><?= e(t('activities')) ?><input name="activities" value="<?= e($c['activities']) ?>"></label>
       <label class="span2"><?= e(t('allergies')) ?><input name="allergies" value="<?= e($c['allergies']) ?>"></label>
       <label class="span2"><?= e(t('notes')) ?><textarea name="notes" rows="3"><?= e($c['notes']) ?></textarea></label>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('children')) ?>"><?= e(t('cancel')) ?></a></div>
@@ -97,6 +142,8 @@ if ($a === 'file') {
     if (!$c) { http_response_code(404); exit('404'); }
     $links = rows('SELECT p.*, cp.relation, cp.can_pickup FROM parents p JOIN child_parent cp ON cp.parent_id=p.id WHERE cp.child_id=? ORDER BY p.id', [$id]);
     $allParents = rows('SELECT id, full_name FROM parents WHERE creche_id=? ORDER BY full_name', [cid()]);
+    $vaccines = rows('SELECT * FROM vaccinations WHERE child_id=? AND creche_id=? ORDER BY done_on IS NULL DESC, COALESCE(due_on, done_on)', [$id, cid()]);
+    $docs = rows('SELECT * FROM child_documents WHERE child_id=? AND creche_id=? ORDER BY id DESC', [$id, cid()]);
     $authPickups = rows('SELECT * FROM authorized_pickups WHERE child_id=? AND creche_id=?', [$id, cid()]);
     $att = rows('SELECT * FROM attendance WHERE child_id=? ORDER BY day DESC LIMIT 15', [$id]);
     $pay = rows('SELECT * FROM payments WHERE child_id=? ORDER BY paid_at DESC, id DESC LIMIT 15', [$id]);
@@ -120,6 +167,7 @@ if ($a === 'file') {
       <div><span class="muted"><?= e(t('school_year')) ?></span><br><?= e($c['school_year'] ?: '—') ?></div>
       <div><span class="muted"><?= e(t('registration_fee')) ?> / <?= e(t('transport_fee')) ?></span><br><?= e(money($c['registration_fee'])) ?> / <?= e(money($c['transport_fee'])) ?></div>
       <?php if ($c['medical_notes']): ?><div class="span2"><span class="muted"><?= e(t('medical_notes')) ?></span><br><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span></div><?php endif; ?>
+      <?php if ($c['transport_info'] || $c['activities']): ?><div class="span2"><span class="muted"><?= e(t('transport_info')) ?> / <?= e(t('activities')) ?></span><br><?= e($c['transport_info'] ?: '—') ?> · <?= e($c['activities'] ?: '—') ?></div><?php endif; ?>
       <?php if ($c['status'] === 'left' && $c['leave_reason']): ?><div class="span2"><span class="muted"><?= e(t('leave_reason')) ?></span><br><?= e($c['leave_reason']) ?></div><?php endif; ?>
       <?php if ($c['notes']): ?><div class="span2"><span class="muted"><?= e(t('notes')) ?></span><br><?= nl2br(e($c['notes'])) ?></div><?php endif; ?>
     </div>
@@ -155,6 +203,32 @@ if ($a === 'file') {
       <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="add_pickup">
         <input name="full_name" placeholder="<?= e(t('full_name')) ?>" required><input name="relation" placeholder="<?= e(t('relation')) ?>"><input name="phone" class="ltr" placeholder="<?= e(t('phone')) ?>">
         <button class="btn small primary"><?= e(t('add_pickup')) ?></button></form>
+    </div>
+
+    <h3>💉 <?= e(t('vaccinations')) ?></h3>
+    <div class="card">
+      <?php foreach ($vaccines as $v): $overdue = !$v['done_on'] && $v['due_on'] && $v['due_on'] < date('Y-m-d'); ?>
+        <div class="row between line wrap"><span><strong><?= e($v['name']) ?></strong>
+          <?php if ($v['done_on']): ?><span class="tag ok">✓ <?= e($v['done_on']) ?></span><?php else: ?><span class="tag <?= $overdue ? 'bad' : 'mid' ?>"><?= e(t('due_on')) ?> <?= e($v['due_on'] ?: '—') ?></span><?php endif; ?></span>
+          <span class="row"><?php if (!$v['done_on']): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="vaccine_done"><input type="hidden" name="vid" value="<?= (int)$v['id'] ?>"><button class="btn small primary"><?= e(t('mark_done')) ?></button></form><?php endif; ?>
+          <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="del_vaccine"><input type="hidden" name="vid" value="<?= (int)$v['id'] ?>"><button class="btn small danger">✕</button></form></span></div>
+      <?php endforeach; if (!$vaccines) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="add_vaccine">
+        <input name="name" placeholder="<?= e(t('vaccine_name')) ?>" required><input type="date" name="due_on" title="<?= e(t('due_on')) ?>"><input type="date" name="done_on" title="<?= e(t('done_on')) ?>">
+        <button class="btn small primary"><?= e(t('add')) ?></button></form>
+    </div>
+
+    <h3>📎 <?= e(t('documents')) ?></h3>
+    <div class="card">
+      <?php foreach ($docs as $d): ?>
+        <div class="row between line"><span><span class="tag"><?= e(t('doc_' . $d['doc_type'])) ?></span>
+          <a target="_blank" href="<?= e(url('doc', ['id' => $d['id']])) ?>"><?= e($d['original_name']) ?></a> <span class="muted"><?= e(round($d['size'] / 1024)) ?> Ko</span></span>
+          <form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="del_doc"><input type="hidden" name="doc_id" value="<?= (int)$d['id'] ?>"><button class="btn small danger">✕</button></form></div>
+      <?php endforeach; if (!$docs) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
+      <form method="post" enctype="multipart/form-data" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="upload_doc">
+        <select name="doc_type"><option value="birth"><?= e(t('doc_birth')) ?></option><option value="vaccine"><?= e(t('doc_vaccine')) ?></option><option value="medical"><?= e(t('doc_medical')) ?></option><option value="id"><?= e(t('doc_id')) ?></option><option value="other"><?= e(t('doc_other')) ?></option></select>
+        <input type="file" name="doc" accept="application/pdf,image/*" capture="environment" required>
+        <button class="btn small primary"><?= e(t('upload')) ?> / <?= e(t('scan_doc')) ?></button></form>
     </div>
 
     <div class="grid2">

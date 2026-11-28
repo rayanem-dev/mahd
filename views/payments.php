@@ -18,8 +18,10 @@ if (is_post()) {
         if ($c && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
             q('INSERT INTO payments (creche_id,child_id,period,amount,paid_at,method,note,created_by,kind) VALUES (?,?,?,?,?,?,?,?,?)',
                 [cid(), $c['id'], post('period'), $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null, user()['id'], $pk]);
+            $payId = db()->lastInsertId();
+            enqueue_message('paid', $c, ['period' => post('period')]);
             flash(t('saved'));
-            redirect(url('payments', ['kind' => $pk, 'period' => post('period'), 'receipt' => db()->lastInsertId()]));
+            redirect(url('payments', ['kind' => $pk, 'period' => post('period'), 'receipt' => $payId]));
         }
         flash(t('amount') . ' ?', 'err');
         redirect(url('payments', ['kind' => $pk, 'period' => $period]));

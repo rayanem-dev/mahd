@@ -8,3 +8,5 @@
 - 2026-11-28 · déploiement GitHub Actions → FTPS + `deploy-migrate.php` (jeton) · hébergement mutualisé sans SSH garanti ; `config.php` jamais écrasé
 - 2026-11-28 · migrations SQL numérotées + table `schema_migrations` · mises à jour de schéma automatiques au déploiement
 - 2026-11-28 · liste d'attente = `children.status='waiting'` ; droits d'inscription par année scolaire (`period` = `AAAA-AA`)
+- 2026-11-28 · messages « automatiques » = file `messages.status='pending'` + clic d'envoi · pas d'API WhatsApp payante ; dédoublonnage par `dedupe`
+- 2026-11-28 · documents enfants hors `public/` (`storage/`), servis par `doc.php` authentifié · jamais d'URL directe

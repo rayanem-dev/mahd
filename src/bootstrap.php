@@ -189,6 +189,9 @@ function default_templates(): array
         'departure' => ['on' => '1', 'body' => t('tpl_departure')],
         'absence'  => ['on' => '1', 'body' => t('tpl_absence')],
         'payment'  => ['on' => '1', 'body' => t('tpl_payment')],
+        'welcome'  => ['on' => '1', 'body' => t('tpl_welcome')],
+        'birthday' => ['on' => '1', 'body' => t('tpl_birthday')],
+        'paid'     => ['on' => '1', 'body' => t('tpl_paid')],
     ];
 }
 function template(string $kind): array
@@ -212,3 +215,32 @@ function main_parent(int $childId): ?array
     return row('SELECT p.* FROM parents p JOIN child_parent cp ON cp.parent_id=p.id WHERE cp.child_id=? AND p.creche_id=? ORDER BY cp.can_pickup DESC, p.id LIMIT 1', [$childId, cid()]);
 }
 function get_child(int $id): ?array { return row('SELECT * FROM children WHERE id=? AND creche_id=?', [$id, cid()]); }
+
+/**
+ * Met un message en file « à envoyer » (jamais d'envoi automatique : l'utilisateur ouvre WhatsApp en un clic).
+ * Retourne l'id du message, ou null si le modèle est désactivé, si le parent n'a pas de téléphone, ou si $dedupe existe déjà.
+ */
+function enqueue_message(string $kind, array $child, array $vars = [], ?string $dedupe = null): ?int
+{
+    $tpl = template($kind);
+    $parent = main_parent((int)$child['id']);
+    if (!$tpl['on'] || !$parent || phone_digits($parent['phone']) === '') return null;
+    $body = render_tpl($tpl['body'], $vars + ['child' => child_name($child), 'creche' => creche()['name'], 'time' => date('H:i'), 'period' => date('Y-m'), 'remaining' => '']);
+    try {
+        q("INSERT INTO messages (creche_id,parent_id,child_id,kind,body,created_by,status,dedupe) VALUES (?,?,?,?,?,?,'pending',?)",
+            [cid(), $parent['id'], $child['id'], $kind, $body, user()['id'] ?? null, $dedupe]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') return null;   // déjà en file / déjà envoyé (dedupe)
+        throw $e;
+    }
+    return (int)db()->lastInsertId();
+}
+/** Anniversaires du jour : 1 message en file par enfant et par an. */
+function ensure_birthday_messages(): void
+{
+    if (!template('birthday')['on']) return;
+    foreach (rows('SELECT * FROM children WHERE creche_id=? AND status="active" AND birth_date IS NOT NULL AND DATE_FORMAT(birth_date,"%m-%d")=DATE_FORMAT(CURDATE(),"%m-%d")', [cid()]) as $c) {
+        enqueue_message('birthday', $c, [], 'birthday-' . $c['id'] . '-' . date('Y'));
+    }
+}
+function pending_count(): int { return (int)val("SELECT COUNT(*) FROM messages WHERE creche_id=? AND status='pending'", [cid()]); }

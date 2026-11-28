@@ -3,7 +3,7 @@
 Chaque push sur `main` lance `.github/workflows/deploy.yml` :
 1. **test** : syntaxe PHP + migrations sur une MySQL vierge (`tests/smoke.php`) ;
 2. **deploy** : envoi FTPS des fichiers modifiés, puis appel de `deploy-migrate.php` qui applique les nouvelles migrations `sql/migrations/*.sql`.
-Si le test échoue, rien n'est déployé. `config.php` n'est jamais écrasé.
+Si le test échoue, rien n'est déployé. `config.php` et `storage/` (documents des enfants) ne sont jamais écrasés.
 
 ## Mise en place (une fois)
 1. **Sous-domaine** (cPanel → Domaines) : `mahd.jawladev.com`, racine du document = `<dossier>/public` (ex. `mahd.jawladev.com/public`). Activer HTTPS (AutoSSL).
@@ -25,6 +25,9 @@ Si le test échoue, rien n'est déployé. `config.php` n'est jamais écrasé.
 ## Migrations
 - Ajouter un fichier `sql/migrations/NNN_nom.sql` (numéro croissant, instructions séparées par `;` en fin de ligne, jamais modifier un fichier déjà déployé).
 - Jamais de suppression de données sans accord du propriétaire. Faire une sauvegarde MySQL (cPanel) avant une migration destructive.
+
+## Sauvegardes
+Sauvegarder régulièrement la base MySQL **et** le dossier `storage/` (cPanel → Sauvegarde).
 
 ## Retour arrière
 Les fichiers : `git revert` du commit fautif puis push (redéploie l'état précédent). Les migrations ne sont pas annulées automatiquement : prévoir une migration corrective.

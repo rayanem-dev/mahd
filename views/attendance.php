@@ -72,8 +72,9 @@ if (is_post()) {
         $res = punch($c, $day, $now, who());
         flash($msgDone($res) . ' : ' . child_name($c), $res === 'done' ? 'warn' : 'ok');
         $tpl = $res === 'in' ? 'arrival' : ($res === 'out' ? 'departure' : null);
-        if ($tpl && template($tpl)['on'] && ($mp = main_parent((int)$c['id'])) && $mp['phone']) {
-            $_SESSION['suggest'] = ['child' => (int)$c['id'], 'parent' => (int)$mp['id'], 'kind' => $tpl];
+        if ($tpl && $day === date('Y-m-d')) {
+            $mid = enqueue_message($tpl, $c);
+            if ($mid) $_SESSION['suggest'] = $mid;
         }
     }
     redirect(url('attendance', ['day' => $day]));
@@ -81,14 +82,8 @@ if (is_post()) {
 
 $suggest = null;
 if (!empty($_SESSION['suggest'])) {
-    $sg = $_SESSION['suggest'];
+    $suggest = row("SELECT m.*, p.full_name FROM messages m JOIN parents p ON p.id=m.parent_id WHERE m.id=? AND m.creche_id=? AND m.status='pending'", [(int)$_SESSION['suggest'], cid()]);
     unset($_SESSION['suggest']);
-    $c = get_child($sg['child']);
-    $p = row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$sg['parent'], cid()]);
-    if ($c && $p) {
-        $body = render_tpl(template($sg['kind'])['body'], ['child' => child_name($c), 'creche' => creche()['name'], 'time' => date('H:i')]);
-        $suggest = ['p' => $p, 'c' => $c, 'kind' => $sg['kind'], 'body' => $body];
-    }
 }
 
 $kids = rows('SELECT c.*, a.check_in, a.check_out, a.status att_status, a.dropped_by, a.picked_by FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=?
@@ -121,11 +116,9 @@ function who_widget(int $childId): void
 </div>
 
 <?php if ($suggest): ?>
-<div class="alert ok row between wrap"><span>💬 <?= e(t('send_msg')) ?> — <?= e($suggest['p']['full_name']) ?></span>
-<form method="post" action="<?= e(url('messages')) ?>" target="_blank"><?= csrf_field() ?>
-<input type="hidden" name="act" value="send"><input type="hidden" name="parent_id" value="<?= (int)$suggest['p']['id'] ?>"><input type="hidden" name="child_id" value="<?= (int)$suggest['c']['id'] ?>">
-<input type="hidden" name="kind" value="<?= e($suggest['kind']) ?>"><input type="hidden" name="body" value="<?= e($suggest['body']) ?>">
-<button class="btn small primary"><?= e(t('open_whatsapp')) ?></button></form></div>
+<div class="alert ok row between wrap"><span>💬 <?= e(t('k_' . $suggest['kind'])) ?> — <?= e($suggest['full_name']) ?></span>
+<form method="post" action="<?= e(url('messages')) ?>" target="_blank"><?= csrf_field() ?><input type="hidden" name="act" value="send_queued"><input type="hidden" name="id" value="<?= (int)$suggest['id'] ?>">
+<button class="btn small primary"><?= e(t('send_now')) ?></button></form></div>
 <?php endif; ?>
 
 <?php if ($isToday): ?>
