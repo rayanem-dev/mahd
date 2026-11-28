@@ -1,0 +1,183 @@
+<?php
+declare(strict_types=1);
+
+$GLOBALS['cfg'] = is_file(__DIR__ . '/../config.php') ? require __DIR__ . '/../config.php' : null;
+if ($GLOBALS['cfg'] === null && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'install.php') {
+    header('Location: install.php');
+    exit;
+}
+$GLOBALS['cfg'] = $GLOBALS['cfg'] ?? ['timezone' => 'Africa/Algiers', 'default_lang' => 'ar', 'base_url' => ''];
+date_default_timezone_set($GLOBALS['cfg']['timezone']);
+
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
+session_start();
+
+require __DIR__ . '/lang.php';
+
+/* ---------- Base de données ---------- */
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo === null) {
+        $c = $GLOBALS['cfg'];
+        $pdo = new PDO(
+            "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4",
+            $c['db_user'],
+            $c['db_pass'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        );
+        $pdo->exec("SET time_zone = '" . date('P') . "'");
+    }
+    return $pdo;
+}
+function q(string $sql, array $params = []): PDOStatement
+{
+    $st = db()->prepare($sql);
+    $st->execute($params);
+    return $st;
+}
+function row(string $sql, array $p = []): ?array { $r = q($sql, $p)->fetch(); return $r ?: null; }
+function rows(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
+function val(string $sql, array $p = []) { $r = q($sql, $p)->fetchColumn(); return $r === false ? null : $r; }
+
+/* ---------- Helpers ---------- */
+function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function url(string $p = 'dashboard', array $args = []): string
+{
+    $args = ['p' => $p] + $args;
+    return ($GLOBALS['cfg']['base_url'] ?? '') . '/index.php?' . http_build_query($args);
+}
+function redirect(string $to): never { header('Location: ' . $to); exit; }
+function flash(?string $msg = null, string $type = 'ok')
+{
+    if ($msg !== null) { $_SESSION['flash'][] = [$type, $msg]; return; }
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+function csrf(): string
+{
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
+    return $_SESSION['csrf'];
+}
+function csrf_field(): string { return '<input type="hidden" name="_csrf" value="' . e(csrf()) . '">'; }
+function check_csrf(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $ok = isset($_POST['_csrf']) && hash_equals($_SESSION['csrf'] ?? '', (string)$_POST['_csrf']);
+        if (!$ok) { http_response_code(419); exit('Session expirée / انتهت الجلسة'); }
+    }
+}
+function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
+function post(string $k, $d = ''): string { return trim((string)($_POST[$k] ?? $d)); }
+function money($n): string
+{
+    $cur = setting('currency_label', 'DA');
+    return number_format((float)$n, 0, ',', ' ') . ' ' . $cur;
+}
+function age_label($birth): string
+{
+    if (!$birth) return '';
+    $d = (new DateTime($birth))->diff(new DateTime());
+    $m = $d->y * 12 + $d->m;
+    return $m < 24 ? $m . ' ' . t('months') : $d->y . ' ' . t('years');
+}
+function phone_digits(?string $phone): string
+{
+    $d = preg_replace('/\D+/', '', (string)$phone);
+    $cc = setting('country_code', '213');
+    if ($d === '') return '';
+    if (str_starts_with($d, '00')) return substr($d, 2);
+    if (str_starts_with($d, '0')) return $cc . substr($d, 1);
+    return $d;
+}
+
+/* ---------- Authentification & multi-crèche ---------- */
+function user(): ?array
+{
+    static $u = false;
+    if ($u === false) {
+        $u = isset($_SESSION['uid']) ? row('SELECT * FROM users WHERE id=? AND active=1', [$_SESSION['uid']]) : null;
+    }
+    return $u;
+}
+function require_login(): array
+{
+    $u = user();
+    if (!$u) redirect(url('login'));
+    return $u;
+}
+function is_super(): bool { return (user()['role'] ?? '') === 'super'; }
+function is_director(): bool { return in_array(user()['role'] ?? '', ['super', 'director'], true); }
+function require_director(): void { if (!is_director()) { http_response_code(403); exit(t('forbidden')); } }
+
+/** Identifiant de la crèche courante : tout est filtré dessus (isolation multi-crèche). */
+function cid(): int
+{
+    $u = user();
+    if (!$u) return 0;
+    if ($u['role'] === 'super') {
+        $id = (int)($_SESSION['creche_id'] ?? 0);
+        if (!$id || !val('SELECT id FROM creches WHERE id=?', [$id])) {
+            $id = (int)val('SELECT id FROM creches ORDER BY id LIMIT 1');
+            $_SESSION['creche_id'] = $id;
+        }
+        return $id;
+    }
+    return (int)$u['creche_id'];
+}
+function creche(): ?array { static $c = []; $id = cid(); return $c[$id] ??= row('SELECT * FROM creches WHERE id=?', [$id]); }
+
+function setting(string $k, $default = null)
+{
+    static $cache = [];
+    $id = cid();
+    if (!isset($cache[$id])) {
+        $cache[$id] = $id ? array_column(rows('SELECT k,v FROM settings WHERE creche_id=?', [$id]), 'v', 'k') : [];
+    }
+    return $cache[$id][$k] ?? $default;
+}
+function set_setting(string $k, string $v): void
+{
+    q('INSERT INTO settings (creche_id,k,v) VALUES (?,?,?) ON DUPLICATE KEY UPDATE v=VALUES(v)', [cid(), $k, $v]);
+}
+
+/* ---------- Domaine ---------- */
+function next_reg_no(): int { return (int)val('SELECT COALESCE(MAX(reg_no),0)+1 FROM children WHERE creche_id=?', [cid()]); }
+function new_code(): string
+{
+    do { $c = strtoupper(bin2hex(random_bytes(5))); } while (val('SELECT id FROM children WHERE code=?', [$c]));
+    return $c;
+}
+function child_name(array $c): string { return trim($c['first_name'] . ' ' . $c['last_name']); }
+
+function default_templates(): array
+{
+    return [
+        'arrival'  => ['on' => '1', 'body' => t('tpl_arrival')],
+        'departure' => ['on' => '1', 'body' => t('tpl_departure')],
+        'absence'  => ['on' => '1', 'body' => t('tpl_absence')],
+        'payment'  => ['on' => '1', 'body' => t('tpl_payment')],
+    ];
+}
+function template(string $kind): array
+{
+    $d = default_templates()[$kind] ?? ['on' => '1', 'body' => ''];
+    return ['on' => setting("tpl_{$kind}_on", $d['on']) === '1', 'body' => setting("tpl_{$kind}_body", $d['body'])];
+}
+function render_tpl(string $body, array $vars): string
+{
+    $map = [];
+    foreach ($vars as $k => $v) $map['{' . $k . '}'] = (string)$v;
+    return strtr($body, $map);
+}
+function wa_link(string $phone, string $text): string
+{
+    return 'https://wa.me/' . phone_digits($phone) . '?text=' . rawurlencode($text);
+}
+/** Parent principal (premier lié) d'un enfant. */
+function main_parent(int $childId): ?array
+{
+    return row('SELECT p.* FROM parents p JOIN child_parent cp ON cp.parent_id=p.id WHERE cp.child_id=? AND p.creche_id=? ORDER BY cp.can_pickup DESC, p.id LIMIT 1', [$childId, cid()]);
+}
+function get_child(int $id): ?array { return row('SELECT * FROM children WHERE id=? AND creche_id=?', [$id, cid()]); }

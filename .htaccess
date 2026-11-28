@@ -1,0 +1,5 @@
+# Si le dépôt entier est à la racine web : bloquer l'accès aux dossiers internes
+RedirectMatch 403 ^/(src|views|sql)/
+<Files "config.php">
+  Require all denied
+</Files>

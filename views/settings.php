@@ -1,0 +1,37 @@
+<?php
+require_director();
+if (is_post()) {
+    q('UPDATE creches SET name=?, phone=?, address=?, currency=?, open_time=?, close_time=? WHERE id=?',
+        [post('name', creche()['name']), post('phone') ?: null, post('address') ?: null, post('currency_label', 'DA'), post('open_time', '06:30') . ':00', post('close_time', '18:30') . ':00', cid()]);
+    set_setting('currency_label', post('currency_label', 'DA'));
+    set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
+    set_setting('sections', post('sections'));
+    foreach (array_keys(default_templates()) as $k) {
+        set_setting("tpl_{$k}_on", isset($_POST["on_$k"]) ? '1' : '0');
+        set_setting("tpl_{$k}_body", post("body_$k"));
+    }
+    flash(t('saved'));
+    redirect(url('settings'));
+}
+$c = creche();
+?>
+<h1><?= e(t('settings')) ?></h1>
+<form method="post" class="card grid2"><?= csrf_field() ?>
+  <label><?= e(t('creche_name')) ?><input name="name" value="<?= e($c['name']) ?>" required></label>
+  <label><?= e(t('phone')) ?><input name="phone" class="ltr" value="<?= e($c['phone']) ?>"></label>
+  <label class="span2"><?= e(t('address')) ?><input name="address" value="<?= e($c['address']) ?>"></label>
+  <label><?= e(t('currency')) ?><input name="currency_label" value="<?= e(setting('currency_label', 'DA')) ?>"></label>
+  <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>
+  <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>
+  <label><?= e(t('close_time')) ?><input type="time" name="close_time" value="<?= e(substr($c['close_time'], 0, 5)) ?>"></label>
+  <label class="span2"><?= e(t('sections')) ?><input name="sections" value="<?= e(setting('sections', '')) ?>"></label>
+  <h3 class="span2"><?= e(t('messages')) ?></h3>
+  <p class="span2 muted"><?= e(t('variables')) ?> : <code>{child} {creche} {time} {period} {remaining}</code></p>
+  <?php foreach (default_templates() as $k => $_): $tp = template($k); ?>
+  <div class="span2 card inner">
+    <label class="check"><input type="checkbox" name="on_<?= $k ?>" <?= $tp['on'] ? 'checked' : '' ?>> <?= e(t('k_' . $k)) ?> — <?= e(t('enabled')) ?></label>
+    <textarea name="body_<?= $k ?>" rows="2"><?= e($tp['body']) ?></textarea>
+  </div>
+  <?php endforeach; ?>
+  <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div>
+</form>
