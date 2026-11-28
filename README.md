@@ -23,6 +23,9 @@ Sans framework ni Composer : copier les fichiers sur l'hébergement suffit.
 
 Si `public/` ne peut pas être la racine web, mettre le contenu de `public/` à la racine et ajuster les chemins `../src` / `../views` dans `index.php` et `install.php`, ou protéger `src/`, `views/`, `sql/` et `config.php` (`Require all denied` via `.htaccess`).
 
+## Déploiement automatique
+Push sur `main` → tests → FTPS vers l'hébergement → migrations SQL. Mise en place : `docs/DEPLOIEMENT.md`.
+
 ## Notes
 - WhatsApp : aucun compte API requis ; le bouton ouvre WhatsApp avec le message pré-rempli (envoi manuel).
 - Scan caméra : nécessite HTTPS et un navigateur supportant `BarcodeDetector` (Chrome Android). Un lecteur USB (qui « tape » le code) fonctionne partout.

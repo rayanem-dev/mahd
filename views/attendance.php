@@ -1,14 +1,20 @@
 <?php
+$tab = ($_GET['tab'] ?? 'kids') === 'team' ? 'team' : 'kids';
 $day = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['day'] ?? '')) ? $_GET['day'] : date('Y-m-d');
 $isToday = $day === date('Y-m-d');
 $now = date('H:i:s');
+$lateAfter = late_after() . ':00';
 
-/** Pointage : première lecture = arrivée, deuxième = départ. */
+/** Pointage enfant : 1re lecture = arrivée (ou fin d'un statut malade/justifié), 2e = départ. */
 function punch(array $c, string $day, string $now, string $by = ''): string
 {
     $r = row('SELECT * FROM attendance WHERE child_id=? AND day=?', [$c['id'], $day]);
     if (!$r) {
         q('INSERT INTO attendance (creche_id,child_id,day,check_in,dropped_by) VALUES (?,?,?,?,?)', [cid(), $c['id'], $day, $now, $by ?: null]);
+        return 'in';
+    }
+    if ($r['check_in'] === null) {
+        q("UPDATE attendance SET check_in=?, dropped_by=?, status='present' WHERE id=?", [$now, $by ?: null, $r['id']]);
         return 'in';
     }
     if ($r['check_out'] === null) {
@@ -17,22 +23,54 @@ function punch(array $c, string $day, string $now, string $by = ''): string
     }
     return 'done';
 }
+function punch_staff(array $s, string $day, string $now): string
+{
+    $r = row('SELECT * FROM staff_attendance WHERE staff_id=? AND day=?', [$s['id'], $day]);
+    if (!$r) { q('INSERT INTO staff_attendance (creche_id,staff_id,day,check_in) VALUES (?,?,?,?)', [cid(), $s['id'], $day, $now]); return 'in'; }
+    if ($r['check_out'] === null) { q('UPDATE staff_attendance SET check_out=? WHERE id=?', [$now, $r['id']]); return 'out'; }
+    return 'done';
+}
+function who(): string { return post('by_other') !== '' ? post('by_other') : post('by'); }
 
 if (is_post()) {
     $act = post('act');
     $c = null;
+    $msgDone = fn(string $res) => $res === 'in' ? t('checked_in') : ($res === 'out' ? t('checked_out') : t('already_done'));
     if ($act === 'scan') {
-        $c = row('SELECT * FROM children WHERE creche_id=? AND status="active" AND (code=? OR reg_no=?)', [cid(), strtoupper(post('code')), (int)post('code')]);
-        if (!$c) { flash(t('unknown_code'), 'err'); redirect(url('attendance')); }
-        $day = date('Y-m-d');
-    } elseif (in_array($act, ['in', 'out'], true)) {
+        $code = strtoupper(post('code'));
+        $c = row('SELECT * FROM children WHERE creche_id=? AND status="active" AND (code=? OR reg_no=?)', [cid(), $code, (int)$code]);
+        if ($c) {
+            $day = date('Y-m-d');
+        } elseif ($st = row('SELECT * FROM staff WHERE creche_id=? AND status="active" AND code=?', [cid(), $code])) {
+            $res = punch_staff($st, date('Y-m-d'), $now);
+            flash($msgDone($res) . ' : ' . $st['full_name'], $res === 'done' ? 'warn' : 'ok');
+            redirect(url('attendance', ['tab' => 'team']));
+        } else {
+            flash(t('unknown_code'), 'err');
+            redirect(url('attendance'));
+        }
+    } elseif (in_array($act, ['in', 'out', 'sick', 'excused', 'reset'], true)) {
         $c = get_child((int)post('child_id'));
         $day = post('day', $day);
+        if ($c && $act === 'sick' || $c && $act === 'excused') {
+            $ex = row('SELECT id FROM attendance WHERE child_id=? AND day=?', [$c['id'], $day]);
+            if ($ex) q('UPDATE attendance SET status=? WHERE id=?', [$act, $ex['id']]);
+            else q('INSERT INTO attendance (creche_id,child_id,day,status) VALUES (?,?,?,?)', [cid(), $c['id'], $day, $act]);
+            flash(t('saved') . ' : ' . child_name($c));
+            redirect(url('attendance', ['day' => $day]));
+        }
+        if ($c && $act === 'reset') {
+            q('DELETE FROM attendance WHERE child_id=? AND day=? AND creche_id=?', [$c['id'], $day, cid()]);
+            redirect(url('attendance', ['day' => $day]));
+        }
+    } elseif (in_array($act, ['sin', 'sout'], true)) {
+        $s = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [(int)post('staff_id'), cid()]);
+        if ($s) { punch_staff($s, post('day', $day), $now); }
+        redirect(url('attendance', ['tab' => 'team', 'day' => post('day', $day)]));
     }
     if ($c) {
-        $res = punch($c, $day, $now, post('by'));
-        $msg = $res === 'in' ? t('checked_in') : ($res === 'out' ? t('checked_out') : t('already_done'));
-        flash($msg . ' : ' . child_name($c), $res === 'done' ? 'warn' : 'ok');
+        $res = punch($c, $day, $now, who());
+        flash($msgDone($res) . ' : ' . child_name($c), $res === 'done' ? 'warn' : 'ok');
         $tpl = $res === 'in' ? 'arrival' : ($res === 'out' ? 'departure' : null);
         if ($tpl && template($tpl)['on'] && ($mp = main_parent((int)$c['id'])) && $mp['phone']) {
             $_SESSION['suggest'] = ['child' => (int)$c['id'], 'parent' => (int)$mp['id'], 'kind' => $tpl];
@@ -43,23 +81,44 @@ if (is_post()) {
 
 $suggest = null;
 if (!empty($_SESSION['suggest'])) {
-    $s = $_SESSION['suggest'];
+    $sg = $_SESSION['suggest'];
     unset($_SESSION['suggest']);
-    $c = get_child($s['child']);
-    $p = row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$s['parent'], cid()]);
+    $c = get_child($sg['child']);
+    $p = row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$sg['parent'], cid()]);
     if ($c && $p) {
-        $body = render_tpl(template($s['kind'])['body'], ['child' => child_name($c), 'creche' => creche()['name'], 'time' => date('H:i')]);
-        $suggest = ['p' => $p, 'c' => $c, 'kind' => $s['kind'], 'body' => $body];
+        $body = render_tpl(template($sg['kind'])['body'], ['child' => child_name($c), 'creche' => creche()['name'], 'time' => date('H:i')]);
+        $suggest = ['p' => $p, 'c' => $c, 'kind' => $sg['kind'], 'body' => $body];
     }
 }
 
-$kids = rows('SELECT c.*, a.check_in, a.check_out FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=?
-              WHERE c.creche_id=? AND c.status="active" AND c.enroll_date<=? ORDER BY c.reg_no', [$day, cid(), $day]);
-$present = $left = $absent = 0;
-foreach ($kids as $k) { if (!$k['check_in']) $absent++; elseif ($k['check_out']) $left++; else $present++; }
+$kids = rows('SELECT c.*, a.check_in, a.check_out, a.status att_status, a.dropped_by, a.picked_by FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=?
+              WHERE c.creche_id=? AND c.status="active" AND c.enroll_date<=? ORDER BY c.section, c.reg_no', [$day, cid(), $day]);
+$cnt = ['present' => 0, 'left' => 0, 'late' => 0, 'sick' => 0, 'excused' => 0, 'absent' => 0];
+foreach ($kids as $k) {
+    if ($k['att_status'] === 'sick' && !$k['check_in']) $cnt['sick']++;
+    elseif ($k['att_status'] === 'excused' && !$k['check_in']) $cnt['excused']++;
+    elseif (!$k['check_in']) $cnt['absent']++;
+    elseif ($k['check_out']) $cnt['left']++;
+    else $cnt['present']++;
+    if ($k['check_in'] && $k['check_in'] > $lateAfter) $cnt['late']++;
+}
+$staff = rows('SELECT s.*, sa.check_in, sa.check_out FROM staff s LEFT JOIN staff_attendance sa ON sa.staff_id=s.id AND sa.day=? WHERE s.creche_id=? AND s.status="active" ORDER BY s.full_name', [$day, cid()]);
+$staffPresent = count(array_filter($staff, fn($s) => $s['check_in'] && !$s['check_out']));
+
+/** Sélecteur « qui dépose / récupère » : personnes autorisées + saisie libre. */
+function who_widget(int $childId): void
+{
+    echo '<select name="by" class="by"><option value="">' . e(t('select_who')) . '</option>';
+    foreach (pickups($childId) as $pk) echo '<option value="' . e($pk['name']) . '">' . e($pk['name']) . ($pk['rel'] ? ' (' . e($pk['rel']) . ')' : '') . '</option>';
+    echo '</select><input name="by_other" class="by" placeholder="' . e(t('name_other')) . '">';
+}
 ?>
 <div class="row between wrap"><h1><?= e(t('attendance')) ?></h1>
-<form method="get" class="row"><input type="hidden" name="p" value="attendance"><input type="date" name="day" value="<?= e($day) ?>" onchange="this.form.submit()"></form></div>
+<form method="get" class="row"><input type="hidden" name="p" value="attendance"><input type="hidden" name="tab" value="<?= e($tab) ?>"><input type="date" name="day" value="<?= e($day) ?>" onchange="this.form.submit()"></form></div>
+<div class="tabs">
+  <a class="<?= $tab === 'kids' ? 'on' : '' ?>" href="<?= e(url('attendance', ['day' => $day])) ?>"><?= e(t('kids_tab')) ?> <span class="muted">(<?= $cnt['present'] ?>/<?= count($kids) ?>)</span></a>
+  <a class="<?= $tab === 'team' ? 'on' : '' ?>" href="<?= e(url('attendance', ['tab' => 'team', 'day' => $day])) ?>"><?= e(t('team')) ?> <span class="muted">(<?= $staffPresent ?>/<?= count($staff) ?>)</span></a>
+</div>
 
 <?php if ($suggest): ?>
 <div class="alert ok row between wrap"><span>💬 <?= e(t('send_msg')) ?> — <?= e($suggest['p']['full_name']) ?></span>
@@ -78,29 +137,56 @@ foreach ($kids as $k) { if (!$k['check_in']) $absent++; elseif ($k['check_out'])
 </form>
 <?php endif; ?>
 
-<div class="stats">
-  <div class="stat g"><b><?= $present ?></b><?= e(t('present_now')) ?></div>
-  <div class="stat"><b><?= $left ?></b><?= e(t('left_today')) ?></div>
-  <div class="stat r"><b><?= $absent ?></b><?= e(t('absent')) ?></div>
+<?php if ($tab === 'team'): ?>
+<div class="card"><table>
+<tr><th><?= e(t('full_name')) ?></th><th><?= e(t('job')) ?></th><th><?= e(t('check_in')) ?></th><th><?= e(t('check_out')) ?></th><th></th></tr>
+<?php foreach ($staff as $s): ?>
+<tr><td><?= e($s['full_name']) ?></td><td><?= e($s['job']) ?></td>
+<td class="ltr"><?= $s['check_in'] ? e(substr($s['check_in'], 0, 5)) : '<span class="tag warn">' . e(t('absent')) . '</span>' ?></td>
+<td class="ltr"><?= $s['check_out'] ? e(substr($s['check_out'], 0, 5)) : '—' ?></td>
+<td><?php if (!$s['check_in'] || !$s['check_out']): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="staff_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="day" value="<?= e($day) ?>">
+<button class="btn small <?= $s['check_in'] ? '' : 'primary' ?>" name="act" value="<?= $s['check_in'] ? 'sout' : 'sin' ?>"><?= e($s['check_in'] ? t('mark_out') : t('mark_in')) ?></button></form><?php endif; ?></td></tr>
+<?php endforeach; ?></table></div>
+<?php return; endif; ?>
+
+<div class="chips">
+  <span class="tag ok">● <?= e(t('present_now')) ?> <?= $cnt['present'] ?></span>
+  <span class="tag"><?= e(t('left_today')) ?> <?= $cnt['left'] ?></span>
+  <span class="tag mid">⏰ <?= e(t('late')) ?> <?= $cnt['late'] ?></span>
+  <span class="tag bad">✗ <?= e(t('absent')) ?> <?= $cnt['absent'] ?></span>
+  <span class="tag bad">🤒 <?= e(t('sick')) ?> <?= $cnt['sick'] ?></span>
+  <span class="tag mid">✓ <?= e(t('excused')) ?> <?= $cnt['excused'] ?></span>
 </div>
 
+<?php $groups = []; foreach ($kids as $k) $groups[$k['section'] ?: t('group_none')][] = $k; ?>
+<?php foreach ($groups as $gname => $gk): ?>
+<div class="group"><?= e($gname) ?> (<?= count($gk) ?>)</div>
 <div class="card"><table>
-<tr><th><?= e(t('reg_no')) ?></th><th><?= e(t('children')) ?></th><th><?= e(t('check_in')) ?></th><th><?= e(t('check_out')) ?></th><th></th></tr>
-<?php foreach ($kids as $k):
-  $mp = main_parent((int)$k['id']); ?>
+<?php foreach ($gk as $k):
+  $mp = main_parent((int)$k['id']);
+  $noIn = !$k['check_in'];
+  $isLate = $k['check_in'] && $k['check_in'] > $lateAfter; ?>
 <tr>
   <td><span class="badge"><?= str_pad((string)$k['reg_no'], 3, '0', STR_PAD_LEFT) ?></span></td>
-  <td><?= e(child_name($k)) ?></td>
-  <td class="ltr"><?= $k['check_in'] ? e(substr($k['check_in'], 0, 5)) : '<span class="tag warn">' . e(t('absent')) . '</span>' ?></td>
-  <td class="ltr"><?= $k['check_out'] ? e(substr($k['check_out'], 0, 5)) : '—' ?></td>
-  <td class="row">
-    <?php if (!$k['check_in'] || !$k['check_out']): ?>
-    <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="day" value="<?= e($day) ?>">
-      <?php if (!$k['check_in']): ?><button class="btn small primary" name="act" value="in"><?= e(t('mark_in')) ?></button>
-      <?php else: ?><input name="by" placeholder="<?= e(t('picked_by')) ?>" class="by"><button class="btn small" name="act" value="out"><?= e(t('mark_out')) ?></button><?php endif; ?>
+  <td><?= e(child_name($k)) ?><?php if ($k['allergies'] || $k['medical_notes']): ?> <span class="tag bad" title="<?= e($k['allergies'] . ' ' . $k['medical_notes']) ?>">⚠</span><?php endif; ?></td>
+  <td class="ltr"><?php
+    if ($noIn && $k['att_status'] === 'sick') echo '<span class="tag bad">🤒 ' . e(t('sick')) . '</span>';
+    elseif ($noIn && $k['att_status'] === 'excused') echo '<span class="tag mid">✓ ' . e(t('excused')) . '</span>';
+    elseif ($noIn) echo '<span class="tag warn">' . e(t('absent')) . '</span>';
+    else echo e(substr($k['check_in'], 0, 5)) . ($isLate ? ' <span class="tag mid">' . e(t('late')) . '</span>' : '') . ($k['dropped_by'] ? ' <span class="muted">' . e($k['dropped_by']) . '</span>' : '');
+  ?></td>
+  <td class="ltr"><?= $k['check_out'] ? e(substr($k['check_out'], 0, 5)) . ' <span class="muted">' . e($k['picked_by']) . '</span>' : '—' ?></td>
+  <td>
+    <form method="post" class="row wrap"><?= csrf_field() ?><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="day" value="<?= e($day) ?>">
+      <?php if ($noIn): ?>
+        <?php who_widget((int)$k['id']); ?><button class="btn small primary" name="act" value="in"><?= e(t('mark_in')) ?></button>
+        <button class="btn small" name="act" value="sick">🤒</button><button class="btn small" name="act" value="excused" title="<?= e(t('excused')) ?>">✓</button>
+      <?php elseif (!$k['check_out']): ?>
+        <?php who_widget((int)$k['id']); ?><button class="btn small" name="act" value="out"><?= e(t('mark_out')) ?></button>
+      <?php endif; ?>
+      <?php if ($k['att_status'] !== null || $k['check_in']): ?><button class="btn small danger" name="act" value="reset" title="<?= e(t('reset')) ?>" onclick="return confirm('<?= e(t('reset')) ?> ?')">↺</button><?php endif; ?>
     </form>
-    <?php endif; ?>
-    <?php if (!$k['check_in'] && $mp && $mp['phone'] && $isToday && template('absence')['on']):
+    <?php if ($noIn && !in_array($k['att_status'], ['sick', 'excused'], true) && $mp && $mp['phone'] && $isToday && template('absence')['on']):
       $body = render_tpl(template('absence')['body'], ['child' => child_name($k), 'creche' => creche()['name'], 'time' => date('H:i')]); ?>
     <form method="post" action="<?= e(url('messages')) ?>" target="_blank"><?= csrf_field() ?><input type="hidden" name="act" value="send">
       <input type="hidden" name="parent_id" value="<?= (int)$mp['id'] ?>"><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="kind" value="absence"><input type="hidden" name="body" value="<?= e($body) ?>">
@@ -109,3 +195,4 @@ foreach ($kids as $k) { if (!$k['check_in']) $absent++; elseif ($k['check_out'])
   </td>
 </tr>
 <?php endforeach; ?></table></div>
+<?php endforeach; ?>

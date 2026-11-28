@@ -15,4 +15,5 @@ Suis `agents/mahd/PROMPT.md`. En fin de tâche : mets à jour `docs/PASSATION.md
 
 ## Projet en 5 lignes
 Mahd = gestion de crèches multi-crèches, PHP 8 + MySQL, sans framework, interface ar (RTL) / fr. `public/index.php` = routeur, `views/<module>.php` = un module, `src/bootstrap.php` = BDD/auth/multi-crèche, `sql/schema.sql`.
+Schéma : `sql/schema.sql` + migrations `sql/migrations/NNN_*.sql` (jamais modifier une migration déployée). Déploiement automatique à chaque push sur `main` (`docs/DEPLOIEMENT.md`).
 Règle d'or : toute requête SQL est filtrée par `cid()` (isolation entre crèches) et utilise des requêtes préparées ; tout POST passe par `check_csrf()`.

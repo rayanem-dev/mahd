@@ -9,15 +9,17 @@ if (is_post()) {
         $f = [
             post('first_name'), post('last_name'), post('birth_date') ?: null, post('gender') === 'F' ? 'F' : 'M', post('section') ?: null,
             post('enroll_date') ?: date('Y-m-d'), post('leave_date') ?: null, (float)post('monthly_fee', '0'),
-            post('allergies') ?: null, post('notes') ?: null, post('status') === 'left' ? 'left' : 'active',
+            post('allergies') ?: null, post('notes') ?: null, in_array(post('status'), ['active', 'waiting', 'left'], true) ? post('status') : 'active',
+            preg_match('/^\d{4}-\d{2}$/', post('school_year')) ? post('school_year') : school_year_of(post('enroll_date') ?: null),
+            (float)post('registration_fee', '0'), (float)post('transport_fee', '0'), post('medical_notes') ?: null, post('leave_reason') ?: null,
         ];
         if ($f[0] === '' || $f[1] === '') { flash(t('first_name') . ' ?', 'err'); redirect(url('children', ['a' => 'form', 'id' => $id])); }
         if ($id && get_child($id)) {
-            q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
+            q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=?,school_year=?,registration_fee=?,transport_fee=?,medical_notes=?,leave_reason=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
         } else {
             $reg = (int)post('reg_no') ?: next_reg_no();
             if (val('SELECT id FROM children WHERE creche_id=? AND reg_no=?', [cid(), $reg])) $reg = next_reg_no();
-            q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
+            q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,school_year,registration_fee,transport_fee,medical_notes,leave_reason,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
             $id = (int)db()->lastInsertId();
         }
         flash(t('saved'));
@@ -27,6 +29,20 @@ if (is_post()) {
         q('DELETE FROM children WHERE id=? AND creche_id=?', [$id, cid()]);
         flash(t('deleted'));
         redirect(url('children'));
+    }
+    if ($act === 'enroll' && get_child($id)) {
+        q("UPDATE children SET status='active', enroll_date=CURDATE() WHERE id=? AND creche_id=? AND status='waiting'", [$id, cid()]);
+        flash(t('enrolled_msg'));
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'add_pickup' && get_child($id) && post('full_name') !== '') {
+        q('INSERT INTO authorized_pickups (creche_id,child_id,full_name,relation,phone) VALUES (?,?,?,?,?)', [cid(), $id, post('full_name'), post('relation') ?: null, post('phone') ?: null]);
+        flash(t('saved'));
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'del_pickup' && get_child($id)) {
+        q('DELETE FROM authorized_pickups WHERE id=? AND child_id=? AND creche_id=?', [(int)post('pickup_id'), $id, cid()]);
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'link' && get_child($id)) {
         $pid = (int)post('parent_id');
@@ -47,7 +63,7 @@ if (is_post()) {
 if ($a === 'form') {
     $c = $id ? get_child($id) : null;
     if ($id && !$c) { http_response_code(404); exit('404'); }
-    $c ??= ['first_name' => '', 'last_name' => '', 'birth_date' => '', 'gender' => 'M', 'section' => '', 'enroll_date' => date('Y-m-d'), 'leave_date' => '', 'monthly_fee' => '', 'allergies' => '', 'notes' => '', 'status' => 'active', 'reg_no' => next_reg_no()];
+    $c ??= ['first_name' => '', 'last_name' => '', 'birth_date' => '', 'gender' => 'M', 'section' => '', 'enroll_date' => date('Y-m-d'), 'leave_date' => '', 'monthly_fee' => '', 'allergies' => '', 'notes' => '', 'status' => ($_GET['st'] ?? '') === 'waiting' ? 'waiting' : 'active', 'reg_no' => next_reg_no(), 'school_year' => school_year_of(), 'registration_fee' => '', 'transport_fee' => '', 'medical_notes' => '', 'leave_reason' => ''];
     ?>
     <h1><?= e($id ? t('edit') : t('add')) ?> — <?= e(t('children')) ?></h1>
     <form method="post" class="card grid2">
@@ -61,7 +77,12 @@ if ($a === 'form') {
       <label><?= e(t('enroll_date')) ?><input type="date" name="enroll_date" value="<?= e($c['enroll_date']) ?>"></label>
       <label><?= e(t('leave_date')) ?><input type="date" name="leave_date" value="<?= e($c['leave_date']) ?>"></label>
       <?php if (!$id): ?><label><?= e(t('reg_no')) ?><input type="number" name="reg_no" value="<?= e($c['reg_no']) ?>"></label><?php endif; ?>
-      <label><?= e(t('status')) ?><select name="status"><option value="active" <?= $c['status'] === 'active' ? 'selected' : '' ?>><?= e(t('active')) ?></option><option value="left" <?= $c['status'] === 'left' ? 'selected' : '' ?>><?= e(t('left')) ?></option></select></label>
+      <label><?= e(t('status')) ?><select name="status"><option value="active" <?= $c['status'] === 'active' ? 'selected' : '' ?>><?= e(t('active')) ?></option><option value="waiting" <?= $c['status'] === 'waiting' ? 'selected' : '' ?>><?= e(t('waiting')) ?></option><option value="left" <?= $c['status'] === 'left' ? 'selected' : '' ?>><?= e(t('left')) ?></option></select></label>
+      <label><?= e(t('school_year')) ?><input name="school_year" pattern="\d{4}-\d{2}" placeholder="2026-27" value="<?= e($c['school_year']) ?>"></label>
+      <label><?= e(t('registration_fee')) ?><input type="number" min="0" name="registration_fee" value="<?= e($c['registration_fee']) ?>"></label>
+      <label><?= e(t('transport_fee')) ?><input type="number" min="0" name="transport_fee" value="<?= e($c['transport_fee']) ?>"></label>
+      <label><?= e(t('leave_reason')) ?><input name="leave_reason" value="<?= e($c['leave_reason']) ?>"></label>
+      <label class="span2"><?= e(t('medical_notes')) ?><input name="medical_notes" value="<?= e($c['medical_notes']) ?>"></label>
       <label class="span2"><?= e(t('allergies')) ?><input name="allergies" value="<?= e($c['allergies']) ?>"></label>
       <label class="span2"><?= e(t('notes')) ?><textarea name="notes" rows="3"><?= e($c['notes']) ?></textarea></label>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('children')) ?>"><?= e(t('cancel')) ?></a></div>
@@ -76,6 +97,7 @@ if ($a === 'file') {
     if (!$c) { http_response_code(404); exit('404'); }
     $links = rows('SELECT p.*, cp.relation, cp.can_pickup FROM parents p JOIN child_parent cp ON cp.parent_id=p.id WHERE cp.child_id=? ORDER BY p.id', [$id]);
     $allParents = rows('SELECT id, full_name FROM parents WHERE creche_id=? ORDER BY full_name', [cid()]);
+    $authPickups = rows('SELECT * FROM authorized_pickups WHERE child_id=? AND creche_id=?', [$id, cid()]);
     $att = rows('SELECT * FROM attendance WHERE child_id=? ORDER BY day DESC LIMIT 15', [$id]);
     $pay = rows('SELECT * FROM payments WHERE child_id=? ORDER BY paid_at DESC, id DESC LIMIT 15', [$id]);
     ?>
@@ -85,6 +107,7 @@ if ($a === 'file') {
         <a class="btn" href="<?= e(url('children', ['a' => 'form', 'id' => $id])) ?>"><?= e(t('edit')) ?></a>
         <a class="btn" target="_blank" href="<?= e(url('card', ['id' => $id])) ?>"><?= e(t('print_card')) ?></a>
         <a class="btn" href="<?= e(url('payments', ['child' => $id])) ?>"><?= e(t('payments')) ?></a>
+        <?php if ($c['status'] === 'waiting'): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="enroll"><button class="btn primary"><?= e(t('enroll_now')) ?></button></form><?php endif; ?>
       </div>
     </div>
     <div class="card grid2">
@@ -93,7 +116,11 @@ if ($a === 'file') {
       <div><span class="muted"><?= e(t('enroll_date')) ?></span><br><?= e($c['enroll_date']) ?></div>
       <div><span class="muted"><?= e(t('monthly_fee')) ?></span><br><?= e(money($c['monthly_fee'])) ?></div>
       <div><span class="muted"><?= e(t('allergies')) ?></span><br><?= e($c['allergies'] ?: '—') ?></div>
-      <div><span class="muted"><?= e(t('status')) ?></span><br><?= e($c['status'] === 'active' ? t('active') : t('left')) ?></div>
+      <div><span class="muted"><?= e(t('status')) ?></span><br><?= e(['active' => t('active'), 'waiting' => t('waiting'), 'left' => t('left')][$c['status']]) ?></div>
+      <div><span class="muted"><?= e(t('school_year')) ?></span><br><?= e($c['school_year'] ?: '—') ?></div>
+      <div><span class="muted"><?= e(t('registration_fee')) ?> / <?= e(t('transport_fee')) ?></span><br><?= e(money($c['registration_fee'])) ?> / <?= e(money($c['transport_fee'])) ?></div>
+      <?php if ($c['medical_notes']): ?><div class="span2"><span class="muted"><?= e(t('medical_notes')) ?></span><br><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span></div><?php endif; ?>
+      <?php if ($c['status'] === 'left' && $c['leave_reason']): ?><div class="span2"><span class="muted"><?= e(t('leave_reason')) ?></span><br><?= e($c['leave_reason']) ?></div><?php endif; ?>
       <?php if ($c['notes']): ?><div class="span2"><span class="muted"><?= e(t('notes')) ?></span><br><?= nl2br(e($c['notes'])) ?></div><?php endif; ?>
     </div>
 
@@ -118,6 +145,18 @@ if ($a === 'file') {
       </form>
     </div>
 
+    <h3><?= e(t('pickups')) ?></h3>
+    <div class="card">
+      <?php foreach (pickups($id) as $pk): ?><span class="tag"><?= e($pk['name']) ?><?= $pk['rel'] ? ' · ' . e($pk['rel']) : '' ?></span> <?php endforeach; ?>
+      <?php foreach ($authPickups as $ap): ?>
+        <form method="post" class="row line"><?= csrf_field() ?><input type="hidden" name="act" value="del_pickup"><input type="hidden" name="pickup_id" value="<?= (int)$ap['id'] ?>">
+          <span><?= e($ap['full_name']) ?> <span class="muted"><?= e($ap['relation']) ?> <span class="ltr"><?= e($ap['phone']) ?></span></span></span><button class="btn small danger">✕</button></form>
+      <?php endforeach; ?>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="add_pickup">
+        <input name="full_name" placeholder="<?= e(t('full_name')) ?>" required><input name="relation" placeholder="<?= e(t('relation')) ?>"><input name="phone" class="ltr" placeholder="<?= e(t('phone')) ?>">
+        <button class="btn small primary"><?= e(t('add_pickup')) ?></button></form>
+    </div>
+
     <div class="grid2">
       <div><h3><?= e(t('attendance')) ?></h3><div class="card"><table>
         <?php foreach ($att as $r): ?><tr><td><?= e($r['day']) ?></td><td class="ltr"><?= e(substr((string)$r['check_in'], 0, 5)) ?> → <?= e(substr((string)$r['check_out'], 0, 5)) ?: '…' ?></td></tr><?php endforeach; if (!$att) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?>
@@ -135,19 +174,29 @@ if ($a === 'file') {
 /* ---------- Liste ---------- */
 $s = trim((string)($_GET['s'] ?? ''));
 $sec = trim((string)($_GET['sec'] ?? ''));
-$st = ($_GET['st'] ?? 'active') === 'left' ? 'left' : 'active';
-$sql = 'SELECT * FROM children WHERE creche_id=? AND status=?';
+$st = (string)($_GET['st'] ?? 'active');
+if (!in_array($st, ['active', 'waiting', 'left'], true)) $st = 'active';
+$years = school_years();
+$yr = in_array($_GET['yr'] ?? '', $years, true) ? $_GET['yr'] : '';
+$counts = array_column(rows('SELECT status, COUNT(*) n FROM children WHERE creche_id=? GROUP BY status', [cid()]), 'n', 'status');
+$sql = 'SELECT DISTINCT c.* FROM children c LEFT JOIN child_parent cp ON cp.child_id=c.id LEFT JOIN parents p ON p.id=cp.parent_id WHERE c.creche_id=? AND c.status=?';
 $p = [cid(), $st];
-if ($s !== '') { $sql .= ' AND (first_name LIKE ? OR last_name LIKE ? OR reg_no = ?)'; array_push($p, "%$s%", "%$s%", (int)$s); }
-if ($sec !== '') { $sql .= ' AND section=?'; $p[] = $sec; }
-$list = rows($sql . ' ORDER BY reg_no', $p);
+if ($s !== '') {
+    $sql .= ' AND (c.first_name LIKE ? OR c.last_name LIKE ? OR c.reg_no = ? OR p.full_name LIKE ? OR p.phone LIKE ?)';
+    array_push($p, "%$s%", "%$s%", (int)$s, "%$s%", "%$s%");
+}
+if ($sec !== '') { $sql .= ' AND c.section=?'; $p[] = $sec; }
+if ($yr !== '') { $sql .= ' AND c.school_year=?'; $p[] = $yr; }
+$list = rows($sql . ' ORDER BY c.reg_no', $p);
+$tabs = ['active' => t('tab_registered'), 'waiting' => t('tab_waiting'), 'left' => t('tab_left')];
 ?>
-<div class="row between"><h1><?= e(t('children')) ?> <span class="muted">(<?= count($list) ?>)</span></h1>
-<a class="btn primary" href="<?= e(url('children', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div>
-<form class="row wrap" method="get"><input type="hidden" name="p" value="children">
-  <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search')) ?>">
+<div class="row between"><h1><?= e(t('children')) ?></h1>
+<a class="btn primary" href="<?= e(url('children', ['a' => 'form', 'st' => $st])) ?>">+ <?= e(t('add')) ?></a></div>
+<div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $st === $k ? 'on' : '' ?>" href="<?= e(url('children', ['st' => $k, 'yr' => $yr])) ?>"><?= e($label) ?> <span class="muted">(<?= (int)($counts[$k] ?? 0) ?>)</span></a><?php endforeach; ?></div>
+<form class="row wrap" method="get"><input type="hidden" name="p" value="children"><input type="hidden" name="st" value="<?= e($st) ?>">
+  <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search_hint')) ?>" class="grow">
+  <select name="yr" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('school_year')) ?></option><?php foreach ($years as $y): ?><option <?= $y === $yr ? 'selected' : '' ?>><?= e($y) ?></option><?php endforeach; ?></select>
   <select name="sec" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('section')) ?></option><?php foreach ($sections as $x): ?><option <?= $x === $sec ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?></select>
-  <select name="st" onchange="this.form.submit()"><option value="active" <?= $st === 'active' ? 'selected' : '' ?>><?= e(t('active')) ?></option><option value="left" <?= $st === 'left' ? 'selected' : '' ?>><?= e(t('left')) ?></option></select>
   <button class="btn"><?= e(t('search')) ?></button></form>
 <div class="cards">
 <?php foreach ($list as $c): $mp = main_parent((int)$c['id']); ?>
@@ -156,6 +205,7 @@ $list = rows($sql . ' ORDER BY reg_no', $p);
     <h3><?= e(child_name($c)) ?></h3>
     <div class="muted"><?= e(age_label($c['birth_date'])) ?></div>
     <div class="muted ltr"><?= e($mp['phone'] ?? '') ?></div>
+    <div class="top-gap"><?php if ($c['allergies']): ?><span class="tag bad">⚠ <?= e($c['allergies']) ?></span> <?php endif; ?><?php if ($c['medical_notes']): ?><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span><?php endif; ?></div>
     <div class="row top-gap"><a class="btn small primary" href="<?= e(url('children', ['a' => 'file', 'id' => $c['id']])) ?>"><?= e(t('file')) ?></a>
     <a class="btn small" href="<?= e(url('children', ['a' => 'form', 'id' => $c['id']])) ?>"><?= e(t('edit')) ?></a></div>
   </div>

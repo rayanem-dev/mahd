@@ -1,7 +1,15 @@
 <?php
-$c = get_child((int)($_GET['id'] ?? 0));
-if (!$c) { http_response_code(404); exit('404'); }
-$mp = main_parent((int)$c['id']);
+$isStaff = isset($_GET['staff']);
+if ($isStaff) {
+    $st = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [(int)$_GET['staff'], cid()]);
+    if (!$st) { http_response_code(404); exit('404'); }
+    $c = ['id' => $st['id'], 'reg_no' => '', 'first_name' => $st['full_name'], 'last_name' => '', 'section' => $st['job'], 'code' => $st['code']];
+    $mp = ['phone' => $st['phone']];
+} else {
+    $c = get_child((int)($_GET['id'] ?? 0));
+    if (!$c) { http_response_code(404); exit('404'); }
+    $mp = main_parent((int)$c['id']);
+}
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><title><?= e(child_name($c)) ?></title>
 <link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
@@ -10,7 +18,7 @@ $mp = main_parent((int)$c['id']);
   <div class="idhead"><?= e(creche()['name']) ?> · Mahd</div>
   <div class="idbody">
     <div class="idinfo">
-      <div class="badge big"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></div>
+      <?php if (!$isStaff): ?><div class="badge big"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></div><?php else: ?><div class="tag"><?= e(t('staff_card')) ?></div><?php endif; ?>
       <h2><?= e(child_name($c)) ?></h2>
       <div><?= e($c['section']) ?></div>
       <div class="ltr"><?= e($mp['phone'] ?? '') ?></div>

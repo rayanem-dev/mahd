@@ -50,3 +50,7 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 @media print{.top,.side,.noprint,.btn{display:none!important}.shell{display:block}main{padding:0}body{background:#fff}.idcard{border-color:#000;margin:0}}
 @media(max-width:800px){.burger{display:block}.side{display:none;position:fixed;top:52px;bottom:0;z-index:4;box-shadow:0 8px 24px #0003}.nav-open .side{display:block}
 .grid2,.split{grid-template-columns:1fr}.span2{grid-column:auto}main{padding:12px}table{font-size:.85rem}}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}.tabs a{padding:8px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink)}.tabs a.on{background:var(--pri);border-color:var(--pri);color:#fff}.tabs a.on .muted{color:#dfe9f5}
+.bar{height:8px;background:#e8e4ee;border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--ok)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chips .tag{font-size:.85rem;padding:5px 12px}
+.group{margin:14px 0 6px;font-weight:700;color:var(--muted)}

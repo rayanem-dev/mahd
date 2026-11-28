@@ -146,9 +146,40 @@ function set_setting(string $k, string $v): void
 function next_reg_no(): int { return (int)val('SELECT COALESCE(MAX(reg_no),0)+1 FROM children WHERE creche_id=?', [cid()]); }
 function new_code(): string
 {
-    do { $c = strtoupper(bin2hex(random_bytes(5))); } while (val('SELECT id FROM children WHERE code=?', [$c]));
+    do {
+        $c = strtoupper(bin2hex(random_bytes(5)));
+    } while (val('SELECT id FROM children WHERE code=?', [$c]) || val('SELECT id FROM staff WHERE code=?', [$c]));
     return $c;
 }
+/** Code d'année scolaire (ex. 2026-27) : l'année commence en août. */
+function school_year_of(?string $date = null): string
+{
+    $d = new DateTime($date ?: 'now');
+    $y = (int)$d->format('Y');
+    if ((int)$d->format('n') < 8) $y--;
+    return $y . '-' . substr((string)($y + 1), 2);
+}
+function school_years(): array
+{
+    $ys = array_column(rows('SELECT DISTINCT school_year FROM children WHERE creche_id=? AND school_year IS NOT NULL', [cid()]), 'school_year');
+    $ys[] = school_year_of();
+    $ys = array_unique($ys);
+    rsort($ys);
+    return $ys;
+}
+/** Personnes habilitées à récupérer l'enfant : parents liés (can_pickup) + personnes autorisées ajoutées. */
+function pickups(int $childId): array
+{
+    $out = [];
+    foreach (rows('SELECT p.full_name, cp.relation FROM parents p JOIN child_parent cp ON cp.parent_id=p.id WHERE cp.child_id=? AND cp.can_pickup=1 AND p.creche_id=?', [$childId, cid()]) as $r) {
+        $out[] = ['name' => $r['full_name'], 'rel' => $r['relation']];
+    }
+    foreach (rows('SELECT full_name, relation FROM authorized_pickups WHERE child_id=? AND creche_id=?', [$childId, cid()]) as $r) {
+        $out[] = ['name' => $r['full_name'], 'rel' => (string)$r['relation']];
+    }
+    return $out;
+}
+function late_after(): string { return (string)setting('late_after', '09:00'); }
 function child_name(array $c): string { return trim($c['first_name'] . ' ' . $c['last_name']); }
 
 function default_templates(): array

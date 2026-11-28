@@ -1,0 +1,83 @@
+# Déploiement automatique : push sur main -> tests -> envoi FTP/FTPS -> migrations SQL distantes.
+# Secrets requis (Settings -> Secrets and variables -> Actions) : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR, DEPLOY_TOKEN
+# Optionnels : FTP_PROTOCOL (ftps par défaut), APP_URL (https://mahd.jawladev.com par défaut). Voir docs/DEPLOIEMENT.md
+name: Déploiement
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: mahd
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Syntaxe PHP
+        run: |
+          fail=0
+          for f in $(git ls-files '*.php'); do php -l "$f" >/dev/null || fail=1; done
+          exit $fail
+      - name: Migrations sur MySQL vierge
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: mahd
+          DB_USER: root
+          DB_PASS: root
+        run: php tests/smoke.php
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      APP_URL: ${{ secrets.APP_URL || 'https://mahd.jawladev.com' }}
+    steps:
+      - name: Secrets de déploiement absents
+        if: env.FTP_SERVER == ''
+        run: |
+          echo "::warning::Secrets FTP non configures, deploiement ignore (voir docs/DEPLOIEMENT.md)."
+      - uses: actions/checkout@v6
+        if: env.FTP_SERVER != ''
+      - name: Envoi des fichiers (FTP-Deploy)
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          server-dir: ${{ secrets.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            agents/**
+            docs/**
+            tests/**
+            CLAUDE.md
+            AGENTS.md
+            README.md
+            config.php
+      - name: Migrations SQL distantes
+        if: env.FTP_SERVER != ''
+        run: |
+          if [ -z "$DEPLOY_TOKEN" ]; then echo "::warning::DEPLOY_TOKEN absent : migrations non lancées."; exit 0; fi
+          code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --retry 3 --retry-delay 5 -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" "$APP_URL/deploy-migrate.php")
+          cat /tmp/resp.json; echo
+          if [ "$code" = "503" ]; then echo "::notice::Application pas encore installée (ouvrir /install.php)."; exit 0; fi
+          [ "$code" = "200" ] || { echo "::error::deploy-migrate.php a répondu $code"; exit 1; }

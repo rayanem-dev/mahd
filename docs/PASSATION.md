@@ -8,8 +8,9 @@ Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergemen
 ## Modules en place
 Tableau de bord · Enfants (dossier, carte QR) · Parents · Personnel · Présences (scan QR / saisie) · Paiements (mensuels, reçus) · Communication (WhatsApp `wa.me`, journal) · Réglages (modèles de messages) · Multi-crèches (rôles super / director / staff).
 
-## Installation
-Base MySQL → `public/install.php` (crée `config.php`, tables, 1re crèche, super admin) → supprimer `install.php`. Racine web = `public/`.
+## Installation et déploiement
+Base MySQL → `public/install.php` (crée `config.php`, tables, migrations, 1re crèche, super admin, **secret de déploiement**). Racine web = `public/`.
+Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) → FTPS → `deploy-migrate.php` (voir `docs/DEPLOIEMENT.md`). Cible : https://mahd.jawladev.com. Secrets GitHub à créer par le propriétaire : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`, `DEPLOY_TOKEN`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
@@ -18,16 +19,18 @@ Base MySQL → `public/install.php` (crée `config.php`, tables, 1re crèche, su
 ## À savoir / pièges
 - Pas d'envoi WhatsApp automatique (lien pré-rempli seulement).
 - Scan caméra : HTTPS + `BarcodeDetector` (Chrome Android). Lecteur USB OK partout.
-- Pas de migrations numérotées encore : `sql/schema.sql` = installation neuve ; futurs changements dans `sql/migrations/`.
+- Schéma = `sql/schema.sql` (base v0) + `sql/migrations/NNN_*.sql` (suivies dans `schema_migrations`). Tout changement de schéma = nouvelle migration, jamais modifier une migration déployée.
+- Les `if (in_array($_GET['x'] ?? 'défaut', …) ? $_GET['x'] : …)` sont un piège (valeur nulle si absent) : caster d'abord `(string)($_GET['x'] ?? 'défaut')`.
 
 ## Écarts avec la vidéo de référence (NexoCrèche) — feuille de route
-Source : vidéo promo de 75 s fournie par le propriétaire (modules vus : tableau de bord, enfants, dossier enfant, carte, présences, personnel, paiements, communication). Mahd couvre le **noyau** ; il manque :
+Source : vidéo promo de 75 s fournie par le propriétaire.
 
-**Priorité 1 (utilité quotidienne)**
-- Présences : statuts retard / malade / absent justifié ; regroupement par section ; retard > 20 min signalé ; départ = choix de la personne **autorisée** (liste des personnes habilitées) + heure modifiable ; présences du **personnel** (onglet Équipe).
-- Enfants : onglets inscrits / **liste d'attente** / transferts-sorties ; **année scolaire** (ex. 2026-2027) ; recherche par n°, nom, parent ou téléphone ; étiquettes médicales (allergies, traitement) visibles sur la carte.
-- Paiements : droits d'inscription et transport (en plus de la mensualité) ; **promesse de paiement** (date) ; relance WhatsApp par ligne ; barre de progression encaissé / attendu.
-- Personnel : bouton « payer le salaire » avec historique ; carte personnel avec QR.
+**Priorité 1 — FAIT (2026-11-28, migration `001_priorite1.sql`)**
+- Présences : statuts retard / malade / justifié, regroupement par section, choix de la personne autorisée (+ saisie libre) à l'arrivée et au départ, onglet Équipe (présences du personnel, scan du code personnel).
+- Enfants : onglets inscrits / liste d'attente (bouton « inscrire définitivement ») / sorties ; année scolaire ; recherche par n°, nom, parent, téléphone ; notes médicales ; personnes autorisées à récupérer.
+- Paiements : 3 types (mensualité, droits d'inscription par année scolaire, transport) ; promesse de paiement avec date (rouge si dépassée) ; barre de progression ; relance WhatsApp par ligne.
+- Personnel : paiement du salaire avec historique ; statut « salaire payé » du mois ; carte personnel (QR).
+- Réglage « retard après » (défaut 09:00).
 
 **Priorité 2**
 - Tableau de bord : capacité par section (barres), alerte ratio éducatrices/enfants, menu du jour, alertes médicales du jour.

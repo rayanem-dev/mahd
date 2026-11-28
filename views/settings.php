@@ -6,6 +6,7 @@ if (is_post()) {
     set_setting('currency_label', post('currency_label', 'DA'));
     set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
     set_setting('sections', post('sections'));
+    set_setting('late_after', preg_match('/^\d{2}:\d{2}$/', post('late_after')) ? post('late_after') : '09:00');
     foreach (array_keys(default_templates()) as $k) {
         set_setting("tpl_{$k}_on", isset($_POST["on_$k"]) ? '1' : '0');
         set_setting("tpl_{$k}_body", post("body_$k"));
@@ -24,6 +25,7 @@ $c = creche();
   <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>
   <label><?= e(t('close_time')) ?><input type="time" name="close_time" value="<?= e(substr($c['close_time'], 0, 5)) ?>"></label>
+  <label><?= e(t('late_after')) ?><input type="time" name="late_after" value="<?= e(late_after()) ?>"></label>
   <label class="span2"><?= e(t('sections')) ?><input name="sections" value="<?= e(setting('sections', '')) ?>"></label>
   <h3 class="span2"><?= e(t('messages')) ?></h3>
   <p class="span2 muted"><?= e(t('variables')) ?> : <code>{child} {creche} {time} {period} {remaining}</code></p>

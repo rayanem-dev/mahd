@@ -78,5 +78,6 @@ function t(string $k): string
             'new_password' => 'Nouveau mot de passe (vide = inchangé)', 'name' => 'Nom', 'welcome' => 'Bonjour', 'prev' => 'Précédent', 'next' => 'Suivant',
         ],
     ];
+    $all = array_replace_recursive($all, require __DIR__ . '/lang_extra.php');
     return $all[lang()][$k] ?? $all['fr'][$k] ?? $k;
 }
