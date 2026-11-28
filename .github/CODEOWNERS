@@ -1,0 +1,8 @@
+# Tout changement doit être approuvé par le propriétaire (avec "Require review from Code Owners" sur main).
+*                @rayanem-dev
+/CLAUDE.md       @rayanem-dev
+/AGENTS.md       @rayanem-dev
+/agents/         @rayanem-dev
+/.github/        @rayanem-dev
+/docs/           @rayanem-dev
+/sql/            @rayanem-dev

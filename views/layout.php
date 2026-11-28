@@ -10,11 +10,11 @@ $other = lang() === 'ar' ? 'fr' : 'ar';
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e(creche()['name'] ?? t('app')) ?> — <?= e(t('app')) ?></title>
-<link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
+<link rel="icon" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/favicon.png"><link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
 <body>
 <header class="top">
   <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="menu">☰</button>
-  <strong class="brand">🧸 <?= e(creche()['name'] ?? t('app')) ?></strong>
+  <strong class="brand"><img src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-mark.png" alt="Mahd"> <?= e(creche()['name'] ?? t('app')) ?></strong>
   <span class="grow"></span>
   <span class="muted"><?= e(user()['name']) ?></span>
   <a class="btn small" href="?p=<?= e($page) ?>&lang=<?= $other ?>"><?= strtoupper($other) ?></a>

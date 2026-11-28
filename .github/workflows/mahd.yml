@@ -1,0 +1,37 @@
+# Réveille l'agent Mahd quand quelqu'un écrit "@mahd" dans une issue, une PR ou un commentaire.
+# Seuls les utilisateurs avec accès en écriture au dépôt peuvent le déclencher (contrôle intégré de l'action).
+name: Mahd
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+concurrency:
+  group: mahd-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  mahd:
+    if: >-
+      (github.event_name == 'issues' && contains(format('{0} {1}', github.event.issue.title, github.event.issue.body), '@mahd')) ||
+      (github.event_name != 'issues' && contains(github.event.comment.body, '@mahd'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@mahd"
+          claude_args: |
+            --max-turns 25
+            --append-system-prompt "Tu es Mahd, agent responsable de ce depot. Lis CLAUDE.md puis agents/mahd/PROMPT.md et docs/PASSATION.md avant d'agir. Tu travailles uniquement via branche mahd/* et PR, jamais sur main."

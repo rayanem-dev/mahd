@@ -1,0 +1,28 @@
+# Compactage hebdomadaire de la mémoire de Mahd (passation + décisions) via une PR.
+name: Mahd — compactage
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: >-
+            Tu es Mahd. Applique agents/mahd/COMPACTION.md à docs/PASSATION.md et docs/DECISIONS.md.
+            Si rien ne mérite d'être compacté, ne fais rien. Sinon crée la branche mahd/compactage-$(date +%F),
+            commit, pousse et ouvre une PR (aucun changement de code).
+          claude_args: |
+            --max-turns 12
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git:*),Bash(gh pr create:*),Bash(date:*),Bash(wc:*)"

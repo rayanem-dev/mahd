@@ -1,4 +1,4 @@
-# Crèche Manager
+# Mahd — برنامج تسيير الحضانات
 
 Logiciel web de gestion de crèches **multi-crèches** (PHP 8 + MySQL), interface **arabe (RTL) / français**.
 Sans framework ni Composer : copier les fichiers sur l'hébergement suffit.
@@ -35,3 +35,7 @@ src/      bootstrap.php (BDD, auth, multi-crèche, helpers), lang.php (ar/fr)
 views/    une vue par module
 sql/      schema.sql
 ```
+
+## Mahd, l'agent responsable du dépôt
+Ce dépôt est tenu par l'agent IA **Mahd** : lui seul modifie les fichiers (branche + PR, approbation du propriétaire requise).
+Tout autre agent ou personne passe par une issue contenant `@mahd`. Voir `CLAUDE.md`, `agents/mahd/`, `docs/PASSATION.md` et `docs/ACTIVATION.md` (mise en route GitHub).

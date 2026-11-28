@@ -1,0 +1,20 @@
+name: Demande à Mahd
+description: Bug, amélioration ou question — Mahd (l'agent du dépôt) la traite.
+labels: [mahd]
+body:
+  - type: markdown
+    attributes:
+      value: "Mahd est le seul à modifier ce dépôt. Sa réponse : faisable / à préciser / refusée."
+  - type: textarea
+    id: demande
+    attributes:
+      label: Demande
+      description: Une phrase, puis ce que tu attends. Garde le message @mahd ci-dessous.
+      value: "@mahd "
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [Bug, Nouvelle fonction, Question, Texte / traduction]

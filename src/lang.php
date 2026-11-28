@@ -12,7 +12,7 @@ function t(string $k): string
     static $all = null;
     $all ??= [
         'ar' => [
-            'app' => 'تسيير الحضانة', 'login' => 'تسجيل الدخول', 'logout' => 'خروج', 'email' => 'البريد الإلكتروني', 'password' => 'كلمة المرور',
+            'app' => 'مهد', 'login' => 'تسجيل الدخول', 'logout' => 'خروج', 'email' => 'البريد الإلكتروني', 'password' => 'كلمة المرور',
             'bad_login' => 'بيانات الدخول غير صحيحة', 'forbidden' => 'غير مسموح',
             'dashboard' => 'لوحة القيادة', 'children' => 'الأطفال', 'parents' => 'الأولياء', 'staff' => 'الموظفون', 'attendance' => 'الحضور',
             'payments' => 'المدفوعات', 'messages' => 'التواصل', 'settings' => 'الإعدادات', 'creches' => 'الحضانات', 'users' => 'المستخدمون',
@@ -45,7 +45,7 @@ function t(string $k): string
             'new_password' => 'كلمة مرور جديدة (اتركها فارغة للإبقاء)', 'name' => 'الاسم', 'welcome' => 'مرحبا', 'prev' => 'السابق', 'next' => 'التالي',
         ],
         'fr' => [
-            'app' => 'Gestion de crèche', 'login' => 'Connexion', 'logout' => 'Déconnexion', 'email' => 'E-mail', 'password' => 'Mot de passe',
+            'app' => 'Mahd', 'login' => 'Connexion', 'logout' => 'Déconnexion', 'email' => 'E-mail', 'password' => 'Mot de passe',
             'bad_login' => 'Identifiants incorrects', 'forbidden' => 'Accès refusé',
             'dashboard' => 'Tableau de bord', 'children' => 'Enfants', 'parents' => 'Parents', 'staff' => 'Personnel', 'attendance' => 'Présences',
             'payments' => 'Paiements', 'messages' => 'Communication', 'settings' => 'Réglages', 'creches' => 'Crèches', 'users' => 'Utilisateurs',

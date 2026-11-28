@@ -1,0 +1,25 @@
+# Refuse les PR qui touchent aux fichiers de gouvernance si l'auteur n'est ni le propriétaire ni Mahd.
+name: Garde des fichiers protégés
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les chemins protégés
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          case "$AUTHOR" in rayanem-dev|'claude[bot]'|'mahd[bot]') echo "Auteur autorisé: $AUTHOR"; exit 0;; esac
+          bad=$(gh pr diff "$PR" --repo "${{ github.repository }}" --name-only | grep -E '^(CLAUDE\.md|AGENTS\.md|agents/|\.github/|docs/|sql/)' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Fichiers protégés modifiés par $AUTHOR. Ouvre une issue @mahd à la place:"
+            echo "$bad"
+            exit 1
+          fi

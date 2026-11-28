@@ -7,7 +7,7 @@ $mp = main_parent((int)$c['id']);
 <link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
 <body class="cardpage">
 <div class="idcard">
-  <div class="idhead">🧸 <?= e(creche()['name']) ?></div>
+  <div class="idhead"><?= e(creche()['name']) ?> · Mahd</div>
   <div class="idbody">
     <div class="idinfo">
       <div class="badge big"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></div>

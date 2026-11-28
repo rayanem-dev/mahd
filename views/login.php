@@ -10,9 +10,9 @@ if (is_post()) {
 }
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e(t('login')) ?></title><link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
+<title>Mahd — <?= e(t('login')) ?></title><link rel="icon" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/favicon.png"><link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
 <body class="auth"><form method="post" class="card auth-card">
-<h2>🧸 <?= e(t('app')) ?></h2>
+<img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() ?>.png" alt="Mahd">
 <?php foreach (flash() as [$type, $msg]): ?><p class="alert <?= e($type) ?>"><?= e($msg) ?></p><?php endforeach; ?>
 <?= csrf_field() ?>
 <label><?= e(t('email')) ?><input type="email" name="email" required autofocus></label>

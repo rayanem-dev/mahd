@@ -34,9 +34,9 @@ if (is_post()) {
 }
 ?><!doctype html>
 <html lang="fr" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Installation</title><link rel="stylesheet" href="assets/app.css"></head>
+<title>Installation — Mahd</title><link rel="stylesheet" href="assets/app.css"></head>
 <body class="auth"><form method="post" class="card auth-card">
-<h2>Installation — Crèche Manager</h2>
+<h2>Installation — Mahd</h2>
 <?php if ($err): ?><p class="alert err"><?= e($err) ?></p><?php endif; ?>
 <?= csrf_field() ?>
 <h4>MySQL</h4>
