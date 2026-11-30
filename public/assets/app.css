@@ -73,3 +73,8 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 /* bas de page JawlaDev : ses sélecteurs sont des <label> ; neutraliser le style générique des libellés */
 .bdp-prefs label.bdp-pf{flex-direction:row;align-items:center;font-size:.78rem}
 .bdp-prefs select{height:26px;line-height:26px;width:auto}
+
+/* téléphone : en-tête compact (nom de la crèche sur une ligne, nom de l'utilisateur masqué) */
+.brand{min-width:0}.brand b,.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.top{padding:8px 10px;gap:8px}.top>.muted{display:none}.brand{font-size:.95rem;flex:1}}
+@media(max-width:640px){.top .grow{display:none}}

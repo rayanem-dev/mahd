@@ -10,3 +10,6 @@
 - 2026-11-28 · liste d'attente = `children.status='waiting'` ; droits d'inscription par année scolaire (`period` = `AAAA-AA`)
 - 2026-11-28 · messages « automatiques » = file `messages.status='pending'` + clic d'envoi · pas d'API WhatsApp payante ; dédoublonnage par `dedupe`
 - 2026-11-28 · documents enfants hors `public/` (`storage/`), servis par `doc.php` authentifié · jamais d'URL directe
+- 2026-11-29 · bas de page/installer de `lib` copiés tels quels, version unique `APP_VERSION` = `version.json` · contrat vitrine JawlaDev
+- 2026-11-29 · démo publique = crèche fictive isolée recréée automatiquement · contrat vitrine « demo/demo » sans risque pour les vraies crèches
+- 2026-11-29 · kit commercial généré par scripts depuis la démo (`kit/src`) · rester à jour sans retoucher à la main

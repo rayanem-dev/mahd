@@ -1,0 +1,1 @@
+Bonjour, je vous présente Mahd, un logiciel de gestion de crèche : dossiers, présences par QR code, paiements, messages aux parents. Essai gratuit en un clic, sans compte : https://mahd.jawladev.com/

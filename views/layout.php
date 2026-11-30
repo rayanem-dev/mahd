@@ -13,7 +13,7 @@ if (is_super()) $nav['creches'] = ['🏫', t('creches')];
 <body>
 <header class="top">
   <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="menu">☰</button>
-  <strong class="brand"><img src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-mark.png" alt="Mahd"> <?= e(creche()['name'] ?? t('app')) ?></strong>
+  <strong class="brand"><img src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-mark.png" alt="Mahd"> <span><?= e(creche()['name'] ?? t('app')) ?></span></strong>
   <span class="grow"></span>
   <span class="muted"><?= e(user()['name']) ?></span>
   <span id="install"></span>

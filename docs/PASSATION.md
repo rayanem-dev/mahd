@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-11-28 (passation + écarts avec la vidéo)_
+_Dernière mise à jour : 2026-11-30 (contrat vitrine : bas de page, démo, légal, kit)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -11,6 +11,14 @@ Tableau de bord · Enfants (dossier, carte QR) · Parents · Personnel · Prése
 ## Installation et déploiement
 Base MySQL → `public/install.php` (crée `config.php`, tables, migrations, 1re crèche, super admin, **secret de déploiement**). Racine web = `public/`.
 Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) → FTPS → `deploy-migrate.php` (voir `docs/DEPLOIEMENT.md`). Cible : https://mahd.jawladev.com. Secrets GitHub à créer par le propriétaire : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`, `DEPLOY_TOKEN`.
+
+## Contrat JawlaDev (2026-11-29)
+- **Bas de page** : briques `basdepage` et `boutoninstaller` copiées de `rayanem-dev/lib` (`public/assets/`, `public/sw.js`), branchées par `src/chrome.php` (langue pilotée par le serveur, `?lang=`). Version = `APP_VERSION` (`src/bootstrap.php`) **identique** à `public/version.json` (contrôlé par `tests/smoke.php`) : à incrémenter à chaque livraison (`AAAA.MM.JJ.n`).
+- **Contrat** : `public/version.json`, `icon-512.png`, `manifest.json`, icônes, `.htaccess` (HTTPS, CORS `https://jawladev.com`, `camera=(self)` pour le scan). Aucune adresse github.io.
+- **Démo en un clic** (`src/demo.php`, `config.php` : `'demo' => true`) : bouton « Essayer la démo » ou `demo` / `demo` ; crèche fictive isolée, recréée si > 30 min ou si la langue change ; compte `demo` non modifiable.
+- **Légal** : pages publiques `?p=confidentialite` et `?p=conditions` (`src/legal.php`, FR/AR ; loi 18-07, ANPDP) : **à faire valider par un juriste**.
+- **Kit vitrine** : `kit/` (voir `kit/LISEZMOI.md`). Annonce « prête pour la vitrine » = au propriétaire / à la session vitrine après vérification de l'adresse.
+- Thème sombre : variables `:root[data-theme="dark"]` dans `app.css`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

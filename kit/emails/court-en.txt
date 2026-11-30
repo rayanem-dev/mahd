@@ -1,0 +1,1 @@
+Hello, I'd like to introduce Mahd, daycare management software: children's files, QR-code attendance, payments, messages to parents. Free trial in one click, no account: https://mahd.jawladev.com/

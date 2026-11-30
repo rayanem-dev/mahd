@@ -1,0 +1,189 @@
+{
+ "pitch": {
+  "fr": {
+   "intro": "Mahd réunit en un seul outil les dossiers des enfants, les présences par QR code, les paiements et les messages aux parents. Utilisable sur ordinateur et téléphone, en français et en arabe.",
+   "groups": [
+    {
+     "title": "Tableau de bord",
+     "items": [
+      "Présents du jour, impayés, encaissements du mois",
+      "Capacité par section et alerte si le nombre d'enfants par éducatrice est dépassé",
+      "Menu du jour, alertes médicales des enfants présents, vaccins en retard",
+      "Messages en attente d'envoi"
+     ]
+    },
+    {
+     "title": "Enfants et dossiers",
+     "items": [
+      "Fiche enfant : parents, personnes autorisées à récupérer, allergies, notes médicales",
+      "Carnet de vaccination avec rappels, documents scannés ou importés",
+      "Liste d'attente, inscription définitive, sorties, année scolaire",
+      "Recherche par numéro, nom, parent ou téléphone"
+     ]
+    },
+    {
+     "title": "Présences par QR code",
+     "items": [
+      "Carte de l'enfant avec QR code et code-barres, prête à imprimer",
+      "Scan à l'entrée (lecteur ou caméra du téléphone) ou saisie du numéro",
+      "Retard, absence, maladie, absence justifiée ; qui dépose, qui récupère",
+      "Présences du personnel suivies de la même façon"
+     ]
+    },
+    {
+     "title": "Paiements",
+     "items": [
+      "Mensualités, droits d'inscription par année scolaire, transport",
+      "Promesses de paiement avec date, en rouge quand elles sont dépassées",
+      "Reçus numérotés et barre de progression de l'encaissement",
+      "Relance du parent en un clic"
+     ]
+    },
+    {
+     "title": "Messages aux parents",
+     "items": [
+      "Messages prêts à l'emploi : arrivée, départ, bienvenue, anniversaire, paiement reçu",
+      "File « À envoyer » : un clic ouvre WhatsApp avec le texte déjà rédigé",
+      "Modèles modifiables, avis à toute une section",
+      "Journal des messages envoyés"
+     ]
+    },
+    {
+     "title": "Personnel et plusieurs crèches",
+     "items": [
+      "Fiche du personnel, carte à QR code, présences",
+      "Paiement des salaires avec historique",
+      "Plusieurs crèches sur un même compte, chacune isolée des autres",
+      "Rôles : administrateur, directeur, personnel"
+     ]
+    }
+   ],
+   "outro": "Vos données restent celles de votre crèche : isolées des autres crèches, jamais revendues, ni publicité. Messages WhatsApp envoyés depuis votre propre téléphone."
+  },
+  "en": {
+   "intro": "Mahd brings children's records, QR-code attendance, payments and parent messages into one tool. Works on computer and phone, in French and Arabic.",
+   "groups": [
+    {
+     "title": "Dashboard",
+     "items": [
+      "Today's attendance, unpaid fees, this month's collections",
+      "Capacity by section and an alert when there are too many children per educator",
+      "Today's menu, medical alerts for children present, overdue vaccines",
+      "Messages waiting to be sent"
+     ]
+    },
+    {
+     "title": "Children and files",
+     "items": [
+      "Child record: parents, authorised pick-up people, allergies, medical notes",
+      "Vaccination booklet with reminders, scanned or uploaded documents",
+      "Waiting list, final enrolment, departures, school year",
+      "Search by number, name, parent or phone"
+     ]
+    },
+    {
+     "title": "QR-code attendance",
+     "items": [
+      "Child card with QR code and barcode, ready to print",
+      "Scan at the door (reader or phone camera) or type the number",
+      "Late, absent, sick, excused; who drops off, who picks up",
+      "Staff attendance tracked the same way"
+     ]
+    },
+    {
+     "title": "Payments",
+     "items": [
+      "Monthly fees, registration fees by school year, transport",
+      "Payment promises with a date, red when overdue",
+      "Numbered receipts and a collection progress bar",
+      "Remind a parent in one click"
+     ]
+    },
+    {
+     "title": "Messages to parents",
+     "items": [
+      "Ready-made messages: arrival, departure, welcome, birthday, payment received",
+      "“To send” queue: one click opens WhatsApp with the text already written",
+      "Editable templates, notices to a whole section",
+      "Log of messages sent"
+     ]
+    },
+    {
+     "title": "Staff and several daycares",
+     "items": [
+      "Staff record, QR card, attendance",
+      "Salary payments with history",
+      "Several daycares on one account, each isolated from the others",
+      "Roles: administrator, director, staff"
+     ]
+    }
+   ],
+   "outro": "Your data stays your daycare's: isolated from other daycares, never resold, no advertising. WhatsApp messages are sent from your own phone."
+  },
+  "ar": {
+   "intro": "يجمع مهد في أداة واحدة ملفات الأطفال والحضور برمز QR والمدفوعات والرسائل إلى الأولياء. يعمل على الحاسوب والهاتف، بالعربية والفرنسية.",
+   "groups": [
+    {
+     "title": "لوحة القيادة",
+     "items": [
+      "حاضرون اليوم، غير المدفوع، المحصَّل هذا الشهر",
+      "الطاقة حسب القسم وتنبيه عند تجاوز عدد الأطفال لكل مربية",
+      "قائمة اليوم، تنبيهات طبية للأطفال الحاضرين، تلقيحات متأخرة",
+      "الرسائل في انتظار الإرسال"
+     ]
+    },
+    {
+     "title": "الأطفال والملفات",
+     "items": [
+      "ملف الطفل : الأولياء، المرخّص لهم بالاستلام، الحساسية، الملاحظات الطبية",
+      "دفتر التلقيح مع التذكير، ووثائق ممسوحة أو مرفوعة",
+      "قائمة انتظار، تسجيل نهائي، خروج، سنة دراسية",
+      "بحث بالرقم أو الاسم أو الولي أو الهاتف"
+     ]
+    },
+    {
+     "title": "الحضور برمز QR",
+     "items": [
+      "بطاقة الطفل برمز QR وشريط الرمز، جاهزة للطباعة",
+      "مسح عند الباب (قارئ أو كاميرا الهاتف) أو كتابة الرقم",
+      "تأخر، غياب، مرض، غياب مبرَّر ؛ من أوصل ومن استلم",
+      "حضور الموظفين يُتابَع بالطريقة نفسها"
+     ]
+    },
+    {
+     "title": "المدفوعات",
+     "items": [
+      "الاشتراكات الشهرية، رسوم التسجيل حسب السنة الدراسية، النقل",
+      "وعود الدفع بتاريخ، تظهر بالأحمر عند تجاوزه",
+      "وصولات مرقّمة وشريط تقدّم التحصيل",
+      "تذكير الولي بنقرة واحدة"
+     ]
+    },
+    {
+     "title": "الرسائل إلى الأولياء",
+     "items": [
+      "رسائل جاهزة : وصول، مغادرة، ترحيب، عيد ميلاد، استلام دفعة",
+      "قائمة « للإرسال » : نقرة واحدة تفتح واتساب والنص جاهز",
+      "نماذج قابلة للتعديل وإعلانات لقسم كامل",
+      "سجل الرسائل المرسلة"
+     ]
+    },
+    {
+     "title": "الموظفون وعدة حضانات",
+     "items": [
+      "ملف الموظف وبطاقة QR والحضور",
+      "دفع الأجور مع السجل",
+      "عدة حضانات في حساب واحد، كل واحدة معزولة عن الأخرى",
+      "الأدوار : مدير النظام، المدير، الموظف"
+     ]
+    }
+   ],
+   "outro": "بياناتك تبقى ملكا لحضانتك : معزولة عن بقية الحضانات، لا تُباع ولا إعلانات. رسائل واتساب تُرسل من هاتفك أنت."
+  }
+ },
+ "tagline": {
+  "fr": "Toute votre crèche, simplement.",
+  "en": "Your whole daycare, made simple.",
+  "ar": "حضانتك كلها، ببساطة."
+ }
+}

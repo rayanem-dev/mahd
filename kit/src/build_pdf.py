@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""Manuel (PDF), flyer A5 recto-verso, dépliant A4 à 2 plis : HTML -> PDF avec Chromium."""
+import sys, os, base64, io, html
+sys.path.insert(0, os.path.dirname(__file__))
+from content import L, URL, VITRINE, MAIL, BLUE, NAVY, PEACH, INK
+import segno
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'docs')
+A = os.path.join(ROOT, 'public', 'assets')
+def b64(path, mime='image/png'): return f"data:{mime};base64," + base64.b64encode(open(path, 'rb').read()).decode()
+def shot(key, lang, crop=True):
+    im = Image.open(os.path.join(CAP, f"{key}-{'ar' if lang=='ar' else 'fr'}.png")).convert('RGB')
+    if key == 'carte': im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
+    elif crop: im = im.crop((0, 0, im.width, int(im.width*9/16)))
+    im.thumbnail((1500, 1500)); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=84); return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+def qr():
+    buf = io.BytesIO(); segno.make(URL, error='m').save(buf, kind='svg', scale=6, border=1, dark=NAVY, light='#fff'); return "data:image/svg+xml;base64," + base64.b64encode(buf.getvalue()).decode()
+def mobile(lang):
+    return b64(os.path.join(CAP, f"mobile-presences-{'ar' if lang=='ar' else 'fr'}.png"))
+e = html.escape
+CSS = """
+@font-face{font-family:x;src:local('DejaVu Sans')}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter','Noto Sans Arabic','DejaVu Sans',Arial,sans-serif;color:%(INK)s;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{page-break-after:always;position:relative;overflow:hidden}.pg:last-child{page-break-after:auto}
+h1,h2,h3{margin:0;color:%(NAVY)s}.mut{color:#55657a}.bl{color:%(BLUE)s}
+img{display:block}.shot{width:100%%;border:1px solid #cfd9e6;border-radius:8px}
+ul{margin:0;padding-inline-start:1.2em}li{margin:.35em 0}
+""" % dict(INK=INK, NAVY=NAVY, BLUE=BLUE)
+
+def manual(lang):
+    C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png'))
+    h = [f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}@page{{size:A4;margin:0}}.pg{{width:210mm;height:297mm;padding:18mm 18mm 16mm}}"
+         ".cover{background:@N@;color:#fff;display:flex;flex-direction:column;justify-content:center}.cover h1{color:#fff;font-size:34pt;margin:10mm 0 3mm}.cover .card{background:#fff;border-radius:6mm;padding:8mm;width:64mm}"
+         ".foot{position:absolute;bottom:8mm;inset-inline:18mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#7a8794}"
+         ".step{display:flex;align-items:center;gap:4mm;margin-bottom:5mm}.n{background:@B@;color:#fff;border-radius:50%;width:11mm;height:11mm;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15pt;flex:none}"
+         "p{font-size:11.5pt;line-height:1.6}.role{background:#eef3f9;border-radius:3mm;padding:4mm 5mm;margin:3mm 0}</style></head><body>".replace('@N@', NAVY).replace('@B@', BLUE)]
+    h.append(f"<div class='pg cover'><div class='card'><img src='{logo}' style='width:100%'></div><h1>{e(C['manual'])}</h1><div style='font-size:15pt;color:{PEACH}'>{e(C['slogan'])}</div><div style='margin-top:14mm;font-size:12pt;color:#d6e3f2'><bdi dir='ltr'>{e(URL)}</bdi><br><bdi dir='ltr'>{e(MAIL)}</bdi></div></div>")
+    h.append(f"<div class='pg'><h1>{e(C['solution_t'])}</h1><p>{e(C['intro'])}</p><h2 style='margin-top:9mm'>{e('Qui fait quoi' if lang=='fr' else ('Who does what' if lang=='en' else 'من يفعل ماذا'))}</h2>"
+             + "".join(f"<div class='role'><b>{e(a)}</b><br>{e(b_)}</div>" for a, b_ in C['man_roles'])
+             + f"<h2 style='margin-top:9mm'>{e(C['steps_t'])}</h2><ol>" + "".join(f"<li style='font-size:12pt'>{e(s)}</li>" for s in C['steps']) + f"</ol><p class='mut' style='margin-top:8mm'>{e(C['note'])}</p><div class='foot'><span>Mahd · JawlaDev</span><span><bdi dir='ltr'>{e(URL)}</bdi></span></div></div>")
+    for i, (title, body, key) in enumerate(C['howto'], 1):
+        w = '62%' if key == 'carte' else '100%'
+        h.append(f"<div class='pg'><div class='step'><div class='n'>{i}</div><h1 style='font-size:21pt'>{e(title)}</h1></div><p>{e(body)}</p>"
+                 f"<div style='margin-top:6mm;width:{w};{'margin-inline:auto;' if key=='carte' else ''}'><img class='shot' src='{shot(key, lang, crop=(key != 'carte' and False))}'></div>"
+                 f"<p class='mut' style='font-size:9.5pt;margin-top:3mm'>{e(C['note'])}</p><div class='foot'><span>Mahd · {e(C['manual'])}</span><span>{i}/{len(C['howto'])}</span></div></div>")
+    h.append(f"<div class='pg cover' style='text-align:center;align-items:center'><h1 style='font-size:30pt'>{e(C['cta'])}</h1><div style='font-size:13pt;color:{PEACH};margin:3mm 0 8mm'>{e(C['cta_s'])}</div><div class='card' style='width:58mm'><img src='{qr()}' style='width:100%'></div><div style='margin-top:8mm;font-size:15pt;font-weight:700'><bdi dir='ltr'>{e(URL)}</bdi></div><div style='margin-top:3mm;font-size:12pt;color:#d6e3f2'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></div><p style='max-width:140mm;color:#d6e3f2;font-size:10.5pt;margin-top:10mm'>{e(C['priv'])}</p></div></body></html>")
+    return "".join(h), None
+
+def flyer(lang):
+    C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
+    top = [C['themes'][i] for i in (2, 3, 4, 0)]
+    h = [f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}@page{{size:148mm 210mm;margin:0}}.pg{{width:148mm;height:210mm}}"
+         ".rec{background:@N@;color:#fff;padding:12mm 11mm;display:flex;flex-direction:column}.rec h1{color:#fff;font-size:23pt;line-height:1.15;margin:6mm 0 3mm}"
+         ".ver{padding:12mm 11mm}.f{display:flex;gap:3mm;margin:3.2mm 0;align-items:flex-start}.dot{background:@B@;color:#fff;border-radius:50%;width:6mm;height:6mm;flex:none;display:flex;align-items:center;justify-content:center;font-size:9pt}"
+         ".f b{font-size:10.5pt;color:@N@}.f span{font-size:9pt;color:#55657a;display:block;line-height:1.35}</style></head><body>".replace('@N@', NAVY).replace('@B@', BLUE)]
+    h.append(f"<div class='pg rec'><div style='background:#fff;border-radius:5mm;padding:4mm;width:46mm'><img src='{logo}' style='width:100%'></div><h1>{e(C['slogan'])}</h1><div style='font-size:10.5pt;color:#d6e3f2;line-height:1.5'>{e(C['intro'])}</div>"
+             f"<div style='margin-top:6mm;border-radius:3mm;overflow:hidden;border:1.5px solid #5b7da3'><img src='{shot('dashboard', lang)}' style='width:100%'></div>"
+             f"<div style='margin-top:auto;display:flex;align-items:center;gap:6mm'><div style='background:#fff;border-radius:3mm;padding:2mm;width:30mm'><img src='{qr()}' style='width:100%'></div><div><div style='font-size:14pt;font-weight:700'>{e(C['cta'])}</div><div style='font-size:9.5pt;color:{PEACH};margin:1mm 0'>{e(C['cta_s'])}</div><div style='font-size:9.5pt'><bdi dir='ltr'>{e(URL.replace('https://',''))}</bdi></div></div></div></div>")
+    h.append(f"<div class='pg ver'><h2 style='font-size:17pt'>{e(C['bullets_t'])}</h2>" + "".join(f"<div class='f'><div class='dot'>{i}</div><div><b>{e(t)}</b><span>{e(s)}</span></div></div>" for i, (t, k, s, pts) in enumerate(top, 1))
+             + f"<div style='display:flex;gap:5mm;margin-top:5mm;align-items:center'><div style='width:36mm;flex:none;border-radius:4mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div><ul style='font-size:9.5pt;color:#33465c'>" + "".join(f"<li>{e(b_)}</li>" for b_ in C['bullets']) + "</ul></div>"
+             f"<div style='position:absolute;bottom:10mm;inset-inline:11mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dbe3ec;padding-top:3mm;font-size:9pt;color:#55657a'><span>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></span><img src='{mark}' style='height:9mm'></div></div></body></html>")
+    return "".join(h), None
+
+def brochure(lang):
+    C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
+    col = lambda inner, bg='#fff', fg=INK: f"<div class='c' style='background:{bg};color:{fg}'>{inner}</div>"
+    th = C['themes']
+    def feat(i):
+        t, k, s, pts = th[i]
+        return f"<h3 style='font-size:11.5pt;margin-top:3.5mm'>{e(t)}</h3><div style='font-size:8.5pt;color:#33465c;line-height:1.4'>{e(s)}</div>"
+    # page 1 (extérieur) : [rabat | dos | couverture] ; page 2 (intérieur) : 3 colonnes
+    cover = col(f"<div style='background:#fff;border-radius:4mm;padding:4mm;width:52mm;margin:6mm auto 0'><img src='{logo}' style='width:100%'></div><h1 style='color:#fff;font-size:19pt;text-align:center;margin:8mm 0 3mm'>{e(C['slogan'])}</h1><div style='font-size:9.5pt;color:#d6e3f2;text-align:center;line-height:1.5'>{e(C['intro'])}</div><div style='margin:8mm auto 0;width:48mm;border-radius:3mm;overflow:hidden'><img src='{shot('dashboard', lang)}' style='width:100%'></div>", NAVY, '#fff')
+    back = col(f"<h2 style='font-size:14pt;color:#fff'>{e(C['cta'])}</h2><div style='font-size:9pt;color:{PEACH};margin:2mm 0 6mm'>{e(C['cta_s'])}</div><div style='background:#fff;border-radius:3mm;padding:3mm;width:42mm'><img src='{qr()}' style='width:100%'></div><div style='margin-top:5mm;font-size:10.5pt;font-weight:700'><bdi dir='ltr'>{e(URL.replace('https://',''))}</bdi></div><div style='margin-top:6mm;font-size:8.5pt;color:#d6e3f2;line-height:1.45'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi><br><bdi dir='ltr'>{e(VITRINE.replace('https://',''))}</bdi></div><img src='{mark}' style='height:14mm;margin-top:10mm'>", BLUE, '#fff')
+    flap = col(f"<h2 style='font-size:14pt'>{e(C['problem_t'])}</h2>" + "".join(f"<div style='font-size:9pt;margin:3mm 0;padding-inline-start:3mm;border-inline-start:1.2mm solid {BLUE};line-height:1.4'>{e(p)}</div>" for p in C['problem']) + f"<h2 style='font-size:13pt;margin-top:8mm'>{e(C['bullets_t'])}</h2><ul style='font-size:8.8pt;color:#33465c'>" + "".join(f"<li>{e(b_)}</li>" for b_ in C['bullets']) + "</ul>", '#f6f8fb')
+    c1 = col(f"<h2 style='font-size:14pt'>{e(C['solution_t'])}</h2>" + feat(0) + feat(1) + f"<div style='margin-top:4mm;border-radius:2mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{shot('enfants', lang)}' style='width:100%'></div>")
+    c2 = col(feat(2) + feat(3) + f"<div style='margin-top:4mm;width:34mm;margin-inline:auto;border-radius:3mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div>", '#eef3f9')
+    c3 = col(feat(4) + feat(5) + f"<h2 style='font-size:13pt;margin-top:7mm'>{e(C['steps_t'])}</h2><ol style='font-size:8.8pt;padding-inline-start:1.3em'>" + "".join(f"<li>{e(s)}</li>" for s in C['steps']) + "</ol>")
+    out1 = [flap, back, cover]; out2 = [c1, c2, c3]
+    if d == 'rtl': out1 = out1[::-1]; out2 = out2[::-1]   # l'ordre visuel suit dir=rtl automatiquement : on garde l'ordre logique
+    out1 = [flap, back, cover]; out2 = [c1, c2, c3]
+    return (f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}@page{{size:297mm 210mm;margin:0}}.pg{{width:297mm;height:210mm;display:flex;direction:{d}}}.c{{width:99mm;height:210mm;padding:11mm 9mm;overflow:hidden}}</style></head><body>"
+            f"<div class='pg'>{''.join(out1)}</div><div class='pg'>{''.join(out2)}</div></body></html>"), None
+
+JOBS = [("manual", manual, "Mahd-manuel-{l}.pdf", dict(prefer_css_page_size=True)),
+        ("flyer", flyer, "Mahd-flyer-A5-recto-verso-{l}.pdf", dict(prefer_css_page_size=True)),
+        ("brochure", brochure, "Mahd-depliant-A4-2-plis-{l}.pdf", dict(prefer_css_page_size=True))]
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); only = sys.argv[1:] or [j[0] for j in JOBS]
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page()
+        for name, fn, pat, opt in JOBS:
+            if name not in only: continue
+            for lg in ('fr', 'en', 'ar'):
+                html_, _ = fn(lg); pg.set_content(html_, wait_until='load'); pg.wait_for_timeout(300)
+                path = os.path.join(OUT, pat.format(l=lg)); pg.pdf(path=path, print_background=True, **opt); print(path)
+        b.close()

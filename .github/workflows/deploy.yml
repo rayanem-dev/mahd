@@ -69,6 +69,7 @@ jobs:
             agents/**
             docs/**
             tests/**
+            kit/**
             CLAUDE.md
             AGENTS.md
             README.md

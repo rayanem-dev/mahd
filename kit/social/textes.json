@@ -1,0 +1,127 @@
+{
+ "lien": "https://jawladev.com/?s=<réseau>#mahd",
+ "packs": {
+  "fr": [
+   [
+    "Présentation",
+    "👶 Mahd : gérez votre crèche simplement.\n\n✅ Dossiers des enfants, allergies, vaccins, documents\n✅ Présences par QR code, arrivées et départs\n✅ Paiements suivis et relances en un clic\n✅ Messages prêts pour les parents\n\nEssayez la démo gratuite 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Fonction : présences par QR code",
+    "📱 Chaque enfant a sa carte QR : un scan à l'entrée, et l'arrivée est enregistrée.\nRetard, absence, maladie, qui dépose, qui récupère : tout est tracé.\n\nDécouvrez Mahd 👉 {lien}\n\n#Mahd #Crèche #Algérie #JawlaDev"
+   ],
+   [
+    "Essai",
+    "Vous dirigez une crèche ? Fini les cahiers et les paiements suivis de mémoire.\nEssayez Mahd en un clic, sans compte 👉 {lien}\n\n#Mahd #Crèche #Algérie #JawlaDev"
+   ]
+  ],
+  "en": [
+   [
+    "Presentation",
+    "👶 Mahd: run your daycare simply.\n\n✅ Children's files, allergies, vaccines, documents\n✅ QR-code attendance, arrivals and departures\n✅ Payments tracked, reminders in one click\n✅ Ready-made messages for parents\n\nTry the free demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "Feature: QR-code attendance",
+    "📱 Every child has a QR card: one scan at the door and the arrival is recorded.\nLate, absent, sick, who drops off, who picks up: everything is tracked.\n\nDiscover Mahd 👉 {lien}\n\n#Mahd #Daycare #Algeria #JawlaDev"
+   ],
+   [
+    "Trial",
+    "Do you run a daycare? No more notebooks and payments tracked from memory.\nTry Mahd in one click, no account 👉 {lien}\n\n#Mahd #Daycare #Algeria #JawlaDev"
+   ]
+  ],
+  "ar": [
+   [
+    "تقديم",
+    "👶 مهد : سيّر حضانتك ببساطة.\n\n✅ ملفات الأطفال والحساسية والتلقيحات والوثائق\n✅ الحضور برمز QR : الدخول والخروج\n✅ مدفوعات متابَعة وتذكير بنقرة واحدة\n✅ رسائل جاهزة للأولياء\n\nجرّب النسخة التجريبية المجانية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "ميزة : الحضور برمز QR",
+    "📱 لكل طفل بطاقة QR : مسح واحد عند الباب ويُسجَّل الوصول.\nتأخر، غياب، مرض، من أوصل ومن استلم : كل شيء مسجَّل.\n\nاكتشف مهد 👉 {lien}\n\n#مهد #حضانة #الجزائر #JawlaDev"
+   ],
+   [
+    "تجربة",
+    "تدير حضانة؟ وداعا للدفاتر والمدفوعات المتابَعة من الذاكرة.\nجرّب مهد بنقرة واحدة ودون حساب 👉 {lien}\n\n#مهد #حضانة #الجزائر #JawlaDev"
+   ]
+  ]
+ },
+ "series": {
+  "fr": [
+   [
+    "Tableau de bord",
+    "🏠 Tableau de bord : Votre crèche d'un coup d'œil\n\n• Présents du jour, impayés, encaissements du mois\n• Capacité par section et alerte si le nombre d'enfants par éducatrice est dépassé\n• Menu du jour, alertes médicales des enfants présents, vaccins en retard\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Enfants et dossiers",
+    "👶 Enfants et dossiers : Un dossier complet, retrouvé en deux secondes\n\n• Fiche enfant : parents, personnes autorisées à récupérer, allergies, notes médicales\n• Carnet de vaccination avec rappels, documents scannés ou importés\n• Liste d'attente, inscription définitive, sorties, année scolaire\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Présences par QR code",
+    "📱 Présences par QR code : Arrivées et départs en un geste\n\n• Carte de l'enfant avec QR code et code-barres, prête à imprimer\n• Scan à l'entrée (lecteur ou caméra du téléphone) ou saisie du numéro\n• Retard, absence, maladie, absence justifiée ; qui dépose, qui récupère\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Paiements",
+    "💳 Paiements : Rien n'est oublié, tout est relancé\n\n• Mensualités, droits d'inscription par année scolaire, transport\n• Promesses de paiement avec date, en rouge quand elles sont dépassées\n• Reçus numérotés et barre de progression de l'encaissement\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Messages aux parents",
+    "💬 Messages aux parents : Les parents sont informés, sans effort\n\n• Messages prêts à l'emploi : arrivée, départ, bienvenue, anniversaire, paiement reçu\n• File « À envoyer » : un clic ouvre WhatsApp avec le texte déjà rédigé\n• Modèles modifiables, avis à toute une section\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ],
+   [
+    "Personnel et plusieurs crèches",
+    "👩‍🏫 Personnel et plusieurs crèches : Équipe, salaires et sites sous contrôle\n\n• Fiche du personnel, carte à QR code, présences\n• Paiement des salaires avec historique\n• Plusieurs crèches sur un même compte, chacune isolée des autres\n\nEssayez la démo 👉 {lien}\n\n#Mahd #Crèche #GestionDeCrèche #Algérie #JawlaDev"
+   ]
+  ],
+  "en": [
+   [
+    "Dashboard",
+    "🏠 Dashboard: Your daycare at a glance\n\n• Today's attendance, unpaid fees, this month's collections\n• Capacity by section and an alert when there are too many children per educator\n• Today's menu, medical alerts for children present, overdue vaccines\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "Children and files",
+    "👶 Children and files: A complete file, found in two seconds\n\n• Child record: parents, authorised pick-up people, allergies, medical notes\n• Vaccination booklet with reminders, scanned or uploaded documents\n• Waiting list, final enrolment, departures, school year\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "QR-code attendance",
+    "📱 QR-code attendance: Arrivals and departures in one gesture\n\n• Child card with QR code and barcode, ready to print\n• Scan at the door (reader or phone camera) or type the number\n• Late, absent, sick, excused; who drops off, who picks up\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "Payments",
+    "💳 Payments: Nothing forgotten, everything followed up\n\n• Monthly fees, registration fees by school year, transport\n• Payment promises with a date, red when overdue\n• Numbered receipts and a collection progress bar\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "Messages to parents",
+    "💬 Messages to parents: Parents informed, effortlessly\n\n• Ready-made messages: arrival, departure, welcome, birthday, payment received\n• “To send” queue: one click opens WhatsApp with the text already written\n• Editable templates, notices to a whole section\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ],
+   [
+    "Staff and several daycares",
+    "👩‍🏫 Staff and several daycares: Team, salaries and sites under control\n\n• Staff record, QR card, attendance\n• Salary payments with history\n• Several daycares on one account, each isolated from the others\n\nTry the demo 👉 {lien}\n\n#Mahd #Daycare #Nursery #Algeria #JawlaDev"
+   ]
+  ],
+  "ar": [
+   [
+    "لوحة القيادة",
+    "🏠 لوحة القيادة : حضانتك في لمحة\n\n• حاضرون اليوم، غير المدفوع، المحصَّل هذا الشهر\n• الطاقة حسب القسم وتنبيه عند تجاوز عدد الأطفال لكل مربية\n• قائمة اليوم، تنبيهات طبية للأطفال الحاضرين، تلقيحات متأخرة\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "الأطفال والملفات",
+    "👶 الأطفال والملفات : ملف كامل تجده في ثانيتين\n\n• ملف الطفل : الأولياء، المرخّص لهم بالاستلام، الحساسية، الملاحظات الطبية\n• دفتر التلقيح مع التذكير، ووثائق ممسوحة أو مرفوعة\n• قائمة انتظار، تسجيل نهائي، خروج، سنة دراسية\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "الحضور برمز QR",
+    "📱 الحضور برمز QR : الدخول والخروج بحركة واحدة\n\n• بطاقة الطفل برمز QR وشريط الرمز، جاهزة للطباعة\n• مسح عند الباب (قارئ أو كاميرا الهاتف) أو كتابة الرقم\n• تأخر، غياب، مرض، غياب مبرَّر ؛ من أوصل ومن استلم\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "المدفوعات",
+    "💳 المدفوعات : لا شيء يُنسى وكل شيء يُتابَع\n\n• الاشتراكات الشهرية، رسوم التسجيل حسب السنة الدراسية، النقل\n• وعود الدفع بتاريخ، تظهر بالأحمر عند تجاوزه\n• وصولات مرقّمة وشريط تقدّم التحصيل\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "الرسائل إلى الأولياء",
+    "💬 الرسائل إلى الأولياء : الأولياء على اطلاع دون عناء\n\n• رسائل جاهزة : وصول، مغادرة، ترحيب، عيد ميلاد، استلام دفعة\n• قائمة « للإرسال » : نقرة واحدة تفتح واتساب والنص جاهز\n• نماذج قابلة للتعديل وإعلانات لقسم كامل\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ],
+   [
+    "الموظفون وعدة حضانات",
+    "👩‍🏫 الموظفون وعدة حضانات : الفريق والأجور والمواقع تحت السيطرة\n\n• ملف الموظف وبطاقة QR والحضور\n• دفع الأجور مع السجل\n• عدة حضانات في حساب واحد، كل واحدة معزولة عن الأخرى\n\nجرّب النسخة التجريبية 👉 {lien}\n\n#مهد #حضانة #تسيير_الحضانات #الجزائر #JawlaDev"
+   ]
+  ]
+ }
+}
