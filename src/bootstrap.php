@@ -14,6 +14,9 @@ session_start();
 
 require __DIR__ . '/lang.php';
 
+/** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
+const APP_VERSION = '2026.11.29.1';
+
 /* ---------- Base de données ---------- */
 function db(): PDO
 {
@@ -70,10 +73,11 @@ function check_csrf(): void
 }
 function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
 function post(string $k, $d = ''): string { return trim((string)($_POST[$k] ?? $d)); }
-function money($n): string
+/** Montant (ex. « 14 000 DA »). Affichage : isolé gauche→droite pour rester lisible en arabe ; $plain = true pour du texte brut (messages WhatsApp). */
+function money($n, bool $plain = false): string
 {
-    $cur = setting('currency_label', 'DA');
-    return number_format((float)$n, 0, ',', ' ') . ' ' . $cur;
+    $s = number_format((float)$n, 0, ',', ' ') . ' ' . setting('currency_label', 'DA');
+    return $plain ? $s : "\u{2066}" . $s . "\u{2069}";
 }
 function age_label($birth): string
 {
@@ -244,3 +248,6 @@ function ensure_birthday_messages(): void
     }
 }
 function pending_count(): int { return (int)val("SELECT COUNT(*) FROM messages WHERE creche_id=? AND status='pending'", [cid()]); }
+
+require __DIR__ . '/demo.php';
+require __DIR__ . '/chrome.php';

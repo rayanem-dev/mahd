@@ -10,12 +10,12 @@ $today = date('Y-m-d');
 $period = date('Y-m');
 $active = (int)val('SELECT COUNT(*) FROM children WHERE creche_id=? AND status="active"', [cid()]);
 $present = (int)val('SELECT COUNT(*) FROM attendance WHERE creche_id=? AND day=? AND check_in IS NOT NULL', [cid(), $today]);
-$stillHere = (int)val('SELECT COUNT(*) FROM attendance WHERE creche_id=? AND day=? AND check_out IS NULL', [cid(), $today]);
+$stillHere = (int)val('SELECT COUNT(*) FROM attendance WHERE creche_id=? AND day=? AND check_in IS NOT NULL AND check_out IS NULL', [cid(), $today]);
 $due = (float)val('SELECT COALESCE(SUM(monthly_fee),0) FROM children WHERE creche_id=? AND status="active" AND enroll_date<=LAST_DAY(?)', [cid(), $today]);
 $collected = (float)val('SELECT COALESCE(SUM(amount),0) FROM payments WHERE creche_id=? AND period=?', [cid(), $period]);
 $unpaidKids = rows('SELECT c.id, c.first_name, c.last_name, c.monthly_fee, COALESCE((SELECT SUM(amount) FROM payments p WHERE p.child_id=c.id AND p.period=?),0) paid
                     FROM children c WHERE c.creche_id=? AND c.status="active" AND c.monthly_fee>0 AND c.enroll_date<=LAST_DAY(?) HAVING paid < c.monthly_fee ORDER BY c.reg_no', [$period, cid(), $today]);
-$notPicked = rows('SELECT c.first_name, c.last_name, a.check_in FROM attendance a JOIN children c ON c.id=a.child_id WHERE a.creche_id=? AND a.day=? AND a.check_out IS NULL', [cid(), $today]);
+$notPicked = rows('SELECT c.first_name, c.last_name, a.check_in FROM attendance a JOIN children c ON c.id=a.child_id WHERE a.creche_id=? AND a.day=? AND a.check_in IS NOT NULL AND a.check_out IS NULL', [cid(), $today]);
 $birthdays = rows('SELECT first_name, last_name, DAY(birth_date) d FROM children WHERE creche_id=? AND status="active" AND MONTH(birth_date)=MONTH(?) ORDER BY d', [cid(), $today]);
 $staffCount = (int)val('SELECT COUNT(*) FROM staff WHERE creche_id=? AND status="active"', [cid()]);
 $closing = substr(creche()['close_time'], 0, 5);
@@ -69,7 +69,7 @@ $pend = pending_count();
   </div>
   <div class="card"><h3>🏫 <?= e(t('sections_cap')) ?></h3>
     <?php foreach ($secNames as $sn): $n = (int)($occ[$sn] ?? 0); $cap = (int)($caps[$sn] ?? 0); $pc = $cap > 0 ? min(100, round($n / $cap * 100)) : 0; ?>
-      <div class="row between"><span><?= e($sn) ?></span><span class="muted"><?= $n ?><?= $cap > 0 ? ' / ' . $cap : '' ?></span></div>
+      <div class="row between"><span><?= e($sn) ?></span><span class="muted"><bdi dir="ltr"><?= $n ?><?= $cap > 0 ? ' / ' . $cap : '' ?></bdi></span></div>
       <div class="bar"><i style="width:<?= $pc ?>%;background:<?= $cap > 0 && $n >= $cap ? 'var(--bad)' : 'var(--ok)' ?>"></i></div>
     <?php endforeach; if (!$secNames) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
   </div>

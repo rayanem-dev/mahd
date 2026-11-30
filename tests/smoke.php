@@ -26,6 +26,13 @@ foreach ($expect as $table => $cols) {
     $have = $pdo->query("SHOW COLUMNS FROM `$table`")->fetchAll(PDO::FETCH_COLUMN);
     foreach ($cols as $c) if (!in_array($c, $have, true)) $fail[] = "$table.$c manquant";
 }
+// contrat vitrine : version.json identique à APP_VERSION, fichiers PWA présents
+$src = file_get_contents(__DIR__ . '/../src/bootstrap.php');
+preg_match("/const APP_VERSION = '([^']+)'/", $src, $m);
+$vj = json_decode((string)@file_get_contents(__DIR__ . '/../public/version.json'), true);
+if (!isset($m[1]) || ($vj['version'] ?? null) !== $m[1]) $fail[] = 'public/version.json différent de APP_VERSION';
+foreach (['icon-512.png', 'icon-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'manifest.json', 'sw.js', '.htaccess'] as $f) if (!is_file(__DIR__ . '/../public/' . $f)) $fail[] = "public/$f manquant";
+if (preg_match('/github\.io|raw\.githubusercontent\.com/', (string)@shell_exec('cat ' . escapeshellarg(__DIR__ . '/../public/manifest.json')))) $fail[] = 'adresse GitHub dans le manifeste';
 // insertion de bout en bout
 $pdo->exec("INSERT INTO creches (name) VALUES ('CI')");
 $cid = (int)$pdo->lastInsertId();

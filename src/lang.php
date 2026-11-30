@@ -80,5 +80,6 @@ function t(string $k): string
     ];
     $all = array_replace_recursive($all, require __DIR__ . '/lang_extra.php');
     $all = array_replace_recursive($all, require __DIR__ . '/lang_extra2.php');
+    $all = array_replace_recursive($all, require __DIR__ . '/lang_extra3.php');
     return $all[lang()][$k] ?? $all['fr'][$k] ?? $k;
 }

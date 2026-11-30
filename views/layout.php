@@ -5,19 +5,18 @@ $nav = [
     'messages' => ['💬', t('messages')], 'settings' => ['⚙️', t('settings')],
 ];
 if (is_super()) $nav['creches'] = ['🏫', t('creches')];
-$other = lang() === 'ar' ? 'fr' : 'ar';
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e(creche()['name'] ?? t('app')) ?> — <?= e(t('app')) ?></title>
-<link rel="icon" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/favicon.png"><link rel="stylesheet" href="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.css"></head>
+<?= chrome_head() ?></head>
 <body>
 <header class="top">
   <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="menu">☰</button>
   <strong class="brand"><img src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-mark.png" alt="Mahd"> <?= e(creche()['name'] ?? t('app')) ?></strong>
   <span class="grow"></span>
   <span class="muted"><?= e(user()['name']) ?></span>
-  <a class="btn small" href="?p=<?= e($page) ?>&lang=<?= $other ?>"><?= strtoupper($other) ?></a>
+  <span id="install"></span>
   <a class="btn small" href="<?= e(url('logout')) ?>"><?= e(t('logout')) ?></a>
 </header>
 <div class="shell">
@@ -33,4 +32,5 @@ $other = lang() === 'ar' ? 'fr' : 'ar';
   </main>
 </div>
 <script src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.js"></script>
+<?= chrome_foot() ?>
 </body></html>

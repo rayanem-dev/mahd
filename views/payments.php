@@ -123,7 +123,7 @@ $today = date('Y-m-d');
       <input type="date" name="promised_date" value="<?= e($k['promised']) ?>" required title="<?= e(t('promise_date')) ?>"><button class="btn small">🤝 <?= e(t('promise')) ?></button>
     </form>
     <?php if ($mp && $mp['phone'] && template('payment')['on']):
-      $body = render_tpl(template('payment')['body'], ['child' => child_name($k), 'creche' => creche()['name'], 'period' => $period, 'remaining' => money($rest)]); ?>
+      $body = render_tpl(template('payment')['body'], ['child' => child_name($k), 'creche' => creche()['name'], 'period' => $period, 'remaining' => money($rest, true)]); ?>
     <form method="post" action="<?= e(url('messages')) ?>" target="_blank" class="top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="send">
       <input type="hidden" name="parent_id" value="<?= (int)$mp['id'] ?>"><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="kind" value="payment"><input type="hidden" name="body" value="<?= e($body) ?>">
       <button class="btn small"><?= e(t('k_payment')) ?> 💬</button></form>

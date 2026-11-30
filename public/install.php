@@ -18,6 +18,7 @@ if (is_post()) {
             'db_host' => post('db_host', 'localhost'), 'db_name' => post('db_name'), 'db_user' => post('db_user'), 'db_pass' => (string)($_POST['db_pass'] ?? ''),
             'base_url' => rtrim(post('base_url'), '/'), 'default_lang' => post('default_lang', 'ar') === 'fr' ? 'fr' : 'ar', 'timezone' => 'Africa/Algiers',
             'deploy_token' => bin2hex(random_bytes(20)),
+            'demo' => true,   // bouton « Essayer la démo » (crèche fictive isolée) ; false pour le désactiver
         ];
         $pdo = new PDO("mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4", $c['db_user'], $c['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         if (strlen($_POST['admin_pass'] ?? '') < 8) throw new Exception('Mot de passe admin : 8 caractères minimum.');

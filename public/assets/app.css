@@ -56,3 +56,20 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .group{margin:14px 0 6px;font-weight:700;color:var(--muted)}
 .idfoot{display:flex;justify-content:space-between;align-items:center;padding:0 12px;gap:8px}.idfoot svg{max-width:46mm;height:9mm;background:#fff;padding:2px;border-radius:4px}.idvalid{font-size:.62rem;color:#555}
 .menu-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ---- Thème sombre (bascule du bas de page : <html data-theme="dark">) ---- */
+:root[data-theme="dark"]{--bg:#0f1a28;--card:#16263a;--ink:#e8eef3;--muted:#9db0c2;--pri:#5b93cf;--pri-d:#8dbbea;--line:#27415a;--side:#0b1522;color-scheme:dark}
+:root[data-theme="dark"] .side,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .cardpage{background:var(--card)}
+:root[data-theme="dark"] .side a.on,:root[data-theme="dark"] .side a:hover{background:#1f3652}
+:root[data-theme="dark"] .card.inner{background:#12202f}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,:root[data-theme="dark"] .btn{background:#12202f;border-color:#2c4864;color:var(--ink)}
+:root[data-theme="dark"] .btn.primary{background:var(--pri);border-color:var(--pri);color:#06182b}
+:root[data-theme="dark"] .badge{background:#1f3652;border-color:#3f6fa3;color:#bcd6f0}
+:root[data-theme="dark"] .tag{background:#223a55}
+:root[data-theme="dark"] .tag.ok{background:#12372f;color:#6fe0bf}:root[data-theme="dark"] .tag.mid{background:#3b2f12;color:#f1c15c}:root[data-theme="dark"] .tag.bad,:root[data-theme="dark"] .tag.warn{background:#3d1d1d;color:#ff9a9a}
+:root[data-theme="dark"] .alert.ok{background:#12372f;color:#8be8cc}:root[data-theme="dark"] .alert.err{background:#3d1d1d;color:#ffb0b0}
+:root[data-theme="dark"] .bar{background:#223a55}
+
+/* bas de page JawlaDev : ses sélecteurs sont des <label> ; neutraliser le style générique des libellés */
+.bdp-prefs label.bdp-pf{flex-direction:row;align-items:center;font-size:.78rem}
+.bdp-prefs select{height:26px;line-height:26px;width:auto}

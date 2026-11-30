@@ -1,6 +1,7 @@
 <?php
 require_director();
 $id = (int)($_GET['id'] ?? 0);
+if (is_post() && val("SELECT 1 FROM users WHERE email='demo' AND id=?", [$id ?: (int)post('id')])) { flash(t('forbidden'), 'err'); redirect(url('users')); }
 /* Un directeur gère les comptes de sa crèche ; le super admin ceux de la crèche courante. */
 if (is_post()) {
     $act = post('act');
