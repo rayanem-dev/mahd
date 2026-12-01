@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-11-30 (contrat vitrine : bas de page, démo, légal, kit)_
+_Dernière mise à jour : 2026-12-01 (installateur durci : reconnexion MySQL 2006/2013, champs conservés)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -19,6 +19,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - **Légal** : pages publiques `?p=confidentialite` et `?p=conditions` (`src/legal.php`, FR/AR ; loi 18-07, ANPDP) : **à faire valider par un juriste**.
 - **Kit vitrine** : `kit/` (voir `kit/LISEZMOI.md`). Annonce « prête pour la vitrine » = au propriétaire / à la session vitrine après vérification de l'adresse.
 - Thème sombre : variables `:root[data-theme="dark"]` dans `app.css`.
+
+- **Installateur** (2026-12-01) : `MySQL server has gone away` (2006) sur hébergement mutualisé → une reconnexion automatique par instruction du schéma, message d'aide (essayer `127.0.0.1`, privilèges de l'utilisateur dans cPanel), formulaire repeuplé après erreur (sauf mots de passe). Version `2026.12.01.1`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
