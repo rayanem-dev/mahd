@@ -14,7 +14,7 @@ if (is_post()) {
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mahd — <?= e(t('login')) ?></title><?= chrome_head() ?></head>
 <body class="auth"><form method="post" class="card auth-card">
-<img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() ?>.png" alt="Mahd">
+<img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() === 'ar' ? 'ar' : 'fr' ?>.png" alt="Mahd">
 <?php foreach (flash() as [$type, $msg]): ?><p class="alert <?= e($type) ?>"><?= e($msg) ?></p><?php endforeach; ?>
 <?= csrf_field() ?>
 <label><?= e(t('login_id')) ?><input name="email" autocomplete="username" required autofocus></label>

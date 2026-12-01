@@ -1,6 +1,6 @@
 # Kit Mahd pour la vitrine JawlaDev (2026-11-29)
 
-Tout est généré à partir de la **démo fictive** (aucun client réel, aucune donnée personnelle ; les numéros affichés dans les captures sont inventés). Adresse : `https://mahd.jawladev.com/`, contact `contact@jawladev.com`. Aucun numéro de téléphone, aucune adresse GitHub (norme vitrine de novembre 2026).
+Tout est généré à partir de la **démo fictive** (aucun client réel, aucune donnée personnelle ; les numéros affichés dans les captures sont inventés). Adresse : `https://mahd.jawladev.com/`, contact `mahd@jawladev.com`. Aucun numéro de téléphone, aucune adresse GitHub (norme vitrine de novembre 2026).
 
 | Dossier | Contenu | Destination dans la vitrine |
 | --- | --- | --- |
@@ -13,4 +13,4 @@ Tout est généré à partir de la **démo fictive** (aucun client réel, aucune
 
 Régénérer : lancer l'application avec la démo (`'demo' => true`), refaire les captures, puis `python3 kit/src/build_*.py`.
 
-Limites connues : l'anglais réutilise les captures françaises (l'application n'a pas d'interface anglaise) ; l'aide intégrée « ? » de l'application n'est pas faite ; les traductions arabes doivent être relues par un locuteur arabe ; les e-mails sont signés « Rayane M. — JawlaDev » sans téléphone ni Gmail (la norme `kitcom` de `lib` en prévoit, la norme vitrine de novembre 2026 les interdit : à trancher par le propriétaire).
+Limites connues : l’anglais réutilise encore les captures françaises (l’interface anglaise existe depuis 2026-12-01 : refaire les captures en `?lang=en`) ; l'aide intégrée « ? » de l'application n'est pas faite ; les traductions arabes doivent être relues par un locuteur arabe ; les e-mails sont signés « JawlaDev » seul, sans téléphone ni Gmail (décision du propriétaire, 2026-12-01).

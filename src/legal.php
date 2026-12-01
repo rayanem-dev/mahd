@@ -1,6 +1,6 @@
 <?php
 // Textes légaux (confidentialité, conditions d'utilisation) : français et arabe. Format : [langue][document] = ['title','updated','sections'=>[[titre, [paragraphes ou ['•', items...]]]]]
-// Contact : contact@jawladev.com (boîte générale de la vitrine). Texte à faire valider par un juriste avant tout contrat client.
+// Contact : mahd@jawladev.com (boîte générale de la vitrine). Texte à faire valider par un juriste avant tout contrat client.
 return [
     'fr' => [
         'privacy' => [
@@ -30,7 +30,7 @@ return [
                 ['Conservation', ['Les données sont conservées tant que la crèche utilise Mahd, ou pendant la durée qu’elle choisit. À la fin du contrat ou sur demande, elles sont exportées puis supprimées ; les sauvegardes techniques disparaissent à l’expiration de leur durée de conservation.']],
                 ['Vos droits', ['Conformément à la loi algérienne n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, toute personne peut demander l’accès à ses données, leur rectification, leur suppression ou s’opposer à leur traitement. Les parents et le personnel adressent d’abord leur demande à la crèche ; JawlaDev l’aide à y répondre. Vous pouvez aussi saisir l’Autorité nationale de protection des données à caractère personnel (ANPDP).']],
                 ['Version de démonstration', ['La démo contient uniquement des données inventées et se remet à zéro automatiquement. N’y saisissez jamais de données réelles.']],
-                ['Contact', ['Pour toute question ou demande : contact@jawladev.com']],
+                ['Contact', ['Pour toute question ou demande : mahd@jawladev.com']],
             ],
         ],
         'terms' => [
@@ -51,7 +51,7 @@ return [
                 ['Démonstration', ['La démo est fournie à titre d’essai, avec des données fictives. Elle peut être réinitialisée à tout moment.']],
                 ['Fin d’utilisation', ['La crèche peut arrêter d’utiliser Mahd quand elle le souhaite. JawlaDev peut suspendre un compte en cas d’usage contraire à ces conditions ou à la loi.']],
                 ['Droit applicable', ['Ces conditions sont soumises au droit algérien.']],
-                ['Modifications et contact', ['Ces conditions peuvent évoluer ; la date de mise à jour est indiquée en haut de la page. Contact : contact@jawladev.com']],
+                ['Modifications et contact', ['Ces conditions peuvent évoluer ; la date de mise à jour est indiquée en haut de la page. Contact : mahd@jawladev.com']],
             ],
         ],
     ],
@@ -83,7 +83,7 @@ return [
                 ['مدة الاحتفاظ', ['تُحفظ البيانات ما دامت الحضانة تستعمل مهد أو للمدة التي تختارها. عند انتهاء التعاقد أو بطلب منها تُصدَّر ثم تُحذف، وتختفي النسخ الاحتياطية التقنية بانتهاء مدة حفظها.']],
                 ['حقوقك', ['طبقا للقانون الجزائري رقم 18-07 المؤرخ في 10 جوان 2018 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، يمكن لكل شخص طلب الاطلاع على بياناته أو تصحيحها أو حذفها أو الاعتراض على معالجتها. يوجّه الأولياء والموظفون طلبهم أولا إلى الحضانة وتساعدها JawlaDev في الرد. ويمكنكم أيضا اللجوء إلى السلطة الوطنية لحماية المعطيات ذات الطابع الشخصي.']],
                 ['النسخة التجريبية', ['تحتوي النسخة التجريبية على بيانات وهمية فقط وتُعاد تهيئتها تلقائيا. لا تُدخل فيها أبدا بيانات حقيقية.']],
-                ['اتصال', ['لأي سؤال أو طلب : contact@jawladev.com']],
+                ['اتصال', ['لأي سؤال أو طلب : mahd@jawladev.com']],
             ],
         ],
         'terms' => [
@@ -104,7 +104,7 @@ return [
                 ['النسخة التجريبية', ['النسخة التجريبية مقدَّمة للتجربة ببيانات وهمية، وقد تُعاد تهيئتها في أي وقت.']],
                 ['إنهاء الاستعمال', ['يمكن للحضانة التوقف عن استعمال مهد متى شاءت. ويمكن لـ JawlaDev تعليق حساب عند استعمال مخالف لهذه الشروط أو للقانون.']],
                 ['القانون الواجب التطبيق', ['تخضع هذه الشروط للقانون الجزائري.']],
-                ['التعديل والاتصال', ['قد تتغير هذه الشروط ويظهر تاريخ آخر تحديث أعلى الصفحة. للاتصال : contact@jawladev.com']],
+                ['التعديل والاتصال', ['قد تتغير هذه الشروط ويظهر تاريخ آخر تحديث أعلى الصفحة. للاتصال : mahd@jawladev.com']],
             ],
         ],
     ],
