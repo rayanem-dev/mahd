@@ -1,5 +1,5 @@
 <?php
-if (isset($_GET['lang']) && in_array($_GET['lang'], ['ar', 'fr'], true)) {
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['ar', 'fr', 'en'], true)) {
     $_SESSION['lang'] = $_GET['lang'];
 }
 $GLOBALS['lang'] = $_SESSION['lang'] ?? ($GLOBALS['cfg']['default_lang'] ?? 'ar');
@@ -81,5 +81,6 @@ function t(string $k): string
     $all = array_replace_recursive($all, require __DIR__ . '/lang_extra.php');
     $all = array_replace_recursive($all, require __DIR__ . '/lang_extra2.php');
     $all = array_replace_recursive($all, require __DIR__ . '/lang_extra3.php');
+    $all = array_replace_recursive($all, require __DIR__ . '/lang_en.php');
     return $all[lang()][$k] ?? $all['fr'][$k] ?? $k;
 }

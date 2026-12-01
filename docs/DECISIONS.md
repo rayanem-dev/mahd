@@ -13,3 +13,5 @@
 - 2026-11-29 · bas de page/installer de `lib` copiés tels quels, version unique `APP_VERSION` = `version.json` · contrat vitrine JawlaDev
 - 2026-11-29 · démo publique = crèche fictive isolée recréée automatiquement · contrat vitrine « demo/demo » sans risque pour les vraies crèches
 - 2026-11-29 · kit commercial généré par scripts depuis la démo (`kit/src`) · rester à jour sans retoucher à la main
+- 2026-12-01 · signature des e-mails « JawlaDev » seul, contact mahd@jawladev.com · norme vitrine, décision du propriétaire
+- 2026-12-01 · interface anglaise par repli sur le français pour les clés manquantes · pas de texte légal anglais sans validation juridique
