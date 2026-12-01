@@ -26,6 +26,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - **Kit** : e-mails signés « JawlaDev » seul ; contact `mahd@jawladev.com` (kit, pages légales) ; PDF et présentations régénérés. À refaire : captures `?lang=en` pour la version anglaise du kit.
 - **Secrets GitHub** à créer : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`, `DEPLOY_TOKEN` (après l'installation) ; options `FTP_PROTOCOL`, `APP_URL` ; `ANTHROPIC_API_KEY` pour l'agent Mahd (`mahd.yml`).
 
+- **Export des paiements** (2026-12-02) : onglet Paiements → « Exporter Excel » (CSV UTF-8, séparateur `;`, cellules neutralisées contre l'injection de formules) et « Version PDF / imprimer » (impression du navigateur). Retiré de « Autres étapes ». Version `2026.12.02.1`.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
@@ -59,4 +61,3 @@ Source : vidéo promo de 75 s fournie par le propriétaire.
 
 ## Autres étapes
 - Tests automatisés (aucun pour l'instant).
-- Export PDF / Excel des états de paiement.
