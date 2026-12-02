@@ -4,7 +4,7 @@
 set -e
 M=${MYSQL_CMD:-mysql}; export MYSQL_CMD="$M"   # CI : MYSQL_CMD="mysql -h127.0.0.1 -uroot -proot"
 R=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); trap 'kill $PID 2>/dev/null; rm -rf "$T"' EXIT
-$M -e "DROP DATABASE IF EXISTS iso; CREATE DATABASE iso CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'iso'@'127.0.0.1' IDENTIFIED BY 'iso'; GRANT ALL ON iso.* TO 'iso'@'127.0.0.1'"
+$M -e "DROP DATABASE IF EXISTS iso; CREATE DATABASE iso CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'iso'@'%' IDENTIFIED BY 'iso'; GRANT ALL ON iso.* TO 'iso'@'%'"
 mkdir "$T/app"; cp -r "$R/public" "$R/src" "$R/views" "$R/sql" "$T/app/"; mkdir "$T/app/storage"
 cat > "$T/app/config.php" <<'C'
 <?php return ['db_host'=>'127.0.0.1','db_name'=>'iso','db_user'=>'iso','db_pass'=>'iso','base_url'=>'','default_lang'=>'fr','timezone'=>'Africa/Algiers','deploy_token'=>'x','demo'=>true];
