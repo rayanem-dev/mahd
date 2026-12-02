@@ -79,7 +79,7 @@ jobs:
         if: env.FTP_SERVER != ''
         run: |
           if [ -z "$DEPLOY_TOKEN" ]; then echo "::warning::DEPLOY_TOKEN absent : migrations non lancées."; exit 0; fi
-          code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --retry 3 --retry-delay 5 -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" "$APP_URL/deploy-migrate.php")
+          code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --retry 3 --retry-delay 5 -X POST --data '' -H "X-Deploy-Token: $DEPLOY_TOKEN" "$APP_URL/deploy-migrate.php")
           cat /tmp/resp.json; echo
           if [ "$code" = "503" ]; then echo "::notice::Application pas encore installée (ouvrir /install.php)."; exit 0; fi
           [ "$code" = "200" ] || { echo "::error::deploy-migrate.php a répondu $code"; exit 1; }
