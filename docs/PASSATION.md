@@ -28,7 +28,7 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Export des paiements** (2026-12-02) : onglet Paiements → « Exporter Excel » (CSV UTF-8, séparateur `;`, cellules neutralisées contre l'injection de formules) et « Version PDF / imprimer » (impression du navigateur). Retiré de « Autres étapes ». Version `2026.12.02.1`.
 
-- **Racine du site** (2026-12-02) : l'hébergeur n'expose à PHP que le dossier racine. Racine du document = dossier du dépôt (pas `public/`) ; `.htaccess` racine = HTTPS + blocage de `src/ views/ sql/ storage/…` + réécriture vers `public/`. Symptôme si mal réglé : 500 et `require(.../src/bootstrap.php) No such file`. `public/diag.php` = diagnostic temporaire à supprimer.
+- **Racine du site** (2026-12-02) : l'hébergeur n'expose à PHP que le dossier racine. Racine du document = dossier du dépôt (pas `public/`) ; `.htaccess` racine = HTTPS + blocage de `src/ views/ sql/ storage/…` + réécriture vers `public/`. Symptôme si mal réglé : 500 et `require(.../src/bootstrap.php) No such file`. Diagnostic (`diag.php`, workflow FTP) retiré ; installation en cours.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
