@@ -1,5 +1,18 @@
-# Si le dépôt entier est à la racine web : bloquer l'accès aux dossiers internes
-RedirectMatch 403 ^/(src|views|sql)/
+# Racine du site = dossier du dépôt (certains hébergeurs n'exposent à PHP que le dossier racine : src/ et views/ doivent y rester visibles).
+# Ce fichier sert uniquement public/ : les adresses restent https://mahd.jawladev.com/install.php, /version.json, etc. (sans /public/).
+RewriteEngine On
+
+# HTTPS obligatoire.
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Dossiers internes : jamais servis.
+RewriteRule ^(src|views|sql|storage|agents|docs|tests|kit|\.github)(/|$) - [F,L]
+
+# Tout le reste est servi depuis public/ (sans boucle).
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]
+
 <Files "config.php">
   Require all denied
 </Files>
