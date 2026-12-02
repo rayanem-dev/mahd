@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-12-01 (interface anglaise, signature « JawlaDev », contact mahd@)_
+_Dernière mise à jour : 2026-12-02 (captures et kit anglais)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -29,6 +29,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - **Export des paiements** (2026-12-02) : onglet Paiements → « Exporter Excel » (CSV UTF-8, séparateur `;`, cellules neutralisées contre l'injection de formules) et « Version PDF / imprimer » (impression du navigateur). Retiré de « Autres étapes ». Version `2026.12.02.1`.
 
 - **Racine du site** (2026-12-02) : l'hébergeur n'expose à PHP que le dossier racine. Racine du document = dossier du dépôt (pas `public/`) ; `.htaccess` racine = HTTPS + blocage de `src/ views/ sql/ storage/…` + réécriture vers `public/`. Symptôme si mal réglé : 500 et `require(.../src/bootstrap.php) No such file`. Diagnostic (`diag.php`, workflow FTP) retiré ; installation en cours.
+
+- **Kit anglais** (2026-12-02) : démo en anglais (`src/demo.php`, libellés traduits), captures `kit/captures/*-en.png` générées par `kit/src/build_captures.py` (app locale + démo), manuel / flyer / dépliant / présentation / visuels / vidéo en anglais régénérés. Les captures fr/ar (2026-11-29) n'ont pas les boutons d'export des paiements. Version `2026.12.02.2`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

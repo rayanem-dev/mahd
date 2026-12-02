@@ -20,7 +20,7 @@ def qr_png(path, dark=NAVY):
     segno.make(URL, error='m').save(path, scale=14, border=1, dark=dark, light='#ffffff')
 
 def shot(key, lang, w=1600):
-    src = os.path.join(CAP, f"{key}-{'ar' if lang=='ar' else 'fr'}.png")
+    src = os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")
     im = Image.open(src).convert('RGB')
     if key == 'carte':   # petite carte : recadrer autour
         im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
