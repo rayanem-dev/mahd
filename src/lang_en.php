@@ -55,6 +55,7 @@ return [
         'documents' => 'File documents', 'doc_type' => 'Type', 'upload' => 'Upload', 'scan_doc' => 'Scan', 'doc_birth' => 'Birth certificate', 'doc_vaccine' => 'Health record',
         'doc_medical' => 'Medical certificate', 'doc_id' => 'Parent ID', 'doc_other' => 'Other', 'doc_bad' => 'File refused (PDF or image, 5 MB max)',
         'transport_info' => 'Transport (route / stop)', 'activities' => 'Activities', 'valid_until' => 'Valid until', 'save_menu' => 'Save the menu', 'tab_menu' => 'Menu', 'free' => 'free',
+        'export_excel' => 'Export to Excel', 'export_pdf' => 'PDF version / print', 'state_title' => 'Payments statement', 'promise_short' => 'Promise',
         'privacy' => 'Privacy', 'terms' => 'Terms of use', 'try_demo' => 'Try the demo', 'demo_hint' => 'One-click access · fictional data, reset automatically',
         'login_id' => 'Email or username', 'back' => 'Back',
         'bdp_version' => 'version', 'bdp_news' => 'what\'s new', 'bdp_refresh' => 'Refresh', 'bdp_refresh_t' => 'Reload the data from the server',
