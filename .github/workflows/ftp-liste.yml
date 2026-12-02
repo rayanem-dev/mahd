@@ -14,10 +14,11 @@ jobs:
       - name: Noms de fichiers du dossier FTP (aucun contenu, aucun secret affiché)
         run: |
           set -u
-          echo "FTP_DIR = [$D]"
+          B="ftp://$S/${D#/}"
+          echo "FTP_DIR commence par un slash : $([ "${D#/}" != "$D" ] && echo oui || echo non) ; se termine par un slash : $([ "${D%/}" != "$D" ] && echo oui || echo non)"
           for sub in "" "public/" "src/" "views/"; do
-            echo "== liste de [$D$sub]"
-            curl -sS --ssl-reqd --list-only --max-time 60 -u "$U:$P" "ftp://$S$D$sub" 2>&1 | head -60 || true
+            echo "== liste de FTP_DIR/$sub"
+            curl -sS --ssl-reqd --list-only --max-time 60 -u "$U:$P" "$B$sub" 2>&1 | head -60 || true
           done
           echo "== dossier courant du compte FTP (PWD)"
           curl -sS --ssl-reqd --max-time 60 -u "$U:$P" -Q "PWD" -I "ftp://$S/" 2>&1 | head -5 || true
