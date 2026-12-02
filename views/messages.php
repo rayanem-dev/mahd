@@ -14,7 +14,7 @@ if (is_post()) {
     if ($act === 'send_queued') {
         $m = row("SELECT m.*, p.phone FROM messages m JOIN parents p ON p.id=m.parent_id WHERE m.id=? AND m.creche_id=? AND m.status='pending'", [(int)post('id'), cid()]);
         if (!$m) { redirect(url('messages', ['tab' => 'queue'])); }
-        q("UPDATE messages SET status='sent', sent_at=NOW() WHERE id=?", [$m['id']]);
+        q("UPDATE messages SET status='sent', sent_at=NOW() WHERE id=? AND creche_id=?", [$m['id'], cid()]);
         redirect(wa_link($m['phone'], $m['body']));
     }
     if ($act === 'dismiss') {

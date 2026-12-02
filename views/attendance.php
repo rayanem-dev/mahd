@@ -14,11 +14,11 @@ function punch(array $c, string $day, string $now, string $by = ''): string
         return 'in';
     }
     if ($r['check_in'] === null) {
-        q("UPDATE attendance SET check_in=?, dropped_by=?, status='present' WHERE id=?", [$now, $by ?: null, $r['id']]);
+        q("UPDATE attendance SET check_in=?, dropped_by=?, status='present' WHERE id=? AND creche_id=?", [$now, $by ?: null, $r['id'], cid()]);
         return 'in';
     }
     if ($r['check_out'] === null) {
-        q('UPDATE attendance SET check_out=?, picked_by=? WHERE id=?', [$now, $by ?: null, $r['id']]);
+        q('UPDATE attendance SET check_out=?, picked_by=? WHERE id=? AND creche_id=?', [$now, $by ?: null, $r['id'], cid()]);
         return 'out';
     }
     return 'done';
@@ -27,7 +27,7 @@ function punch_staff(array $s, string $day, string $now): string
 {
     $r = row('SELECT * FROM staff_attendance WHERE staff_id=? AND day=?', [$s['id'], $day]);
     if (!$r) { q('INSERT INTO staff_attendance (creche_id,staff_id,day,check_in) VALUES (?,?,?,?)', [cid(), $s['id'], $day, $now]); return 'in'; }
-    if ($r['check_out'] === null) { q('UPDATE staff_attendance SET check_out=? WHERE id=?', [$now, $r['id']]); return 'out'; }
+    if ($r['check_out'] === null) { q('UPDATE staff_attendance SET check_out=? WHERE id=? AND creche_id=?', [$now, $r['id'], cid()]); return 'out'; }
     return 'done';
 }
 function who(): string { return post('by_other') !== '' ? post('by_other') : post('by'); }
@@ -54,7 +54,7 @@ if (is_post()) {
         $day = post('day', $day);
         if ($c && $act === 'sick' || $c && $act === 'excused') {
             $ex = row('SELECT id FROM attendance WHERE child_id=? AND day=?', [$c['id'], $day]);
-            if ($ex) q('UPDATE attendance SET status=? WHERE id=?', [$act, $ex['id']]);
+            if ($ex) q('UPDATE attendance SET status=? WHERE id=? AND creche_id=?', [$act, $ex['id'], cid()]);
             else q('INSERT INTO attendance (creche_id,child_id,day,status) VALUES (?,?,?,?)', [cid(), $c['id'], $day, $act]);
             flash(t('saved') . ' : ' . child_name($c));
             redirect(url('attendance', ['day' => $day]));
