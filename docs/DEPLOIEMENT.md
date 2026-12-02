@@ -6,7 +6,7 @@ Chaque push sur `main` lance `.github/workflows/deploy.yml` :
 Si le test échoue, rien n'est déployé. `config.php` et `storage/` (documents des enfants) ne sont jamais écrasés.
 
 ## Mise en place (une fois)
-1. **Sous-domaine** (cPanel → Domaines) : `mahd.jawladev.com`, racine du document = `<dossier>/public` (ex. `mahd.jawladev.com/public`). Activer HTTPS (AutoSSL).
+1. **Sous-domaine** : `mahd.jawladev.com`, racine du document = **le dossier du dépôt** (celui qui contient `public/`, `src/`, `views/`), PAS `public/` : l'hébergeur n'expose à PHP que la racine du site, donc `src/` et `views/` seraient introuvables (erreur 500). Le `.htaccess` de la racine sert `public/` en interne et bloque `src/`, `views/`, `sql/`. Activer HTTPS (AutoSSL).
 2. **Base MySQL** : créer base + utilisateur (cPanel → Bases de données MySQL).
 3. **Compte FTP** (cPanel → Comptes FTP) limité au dossier parent de `public` (ex. `/mahd.jawladev.com`).
 4. **Secrets GitHub** (Settings → Secrets and variables → Actions) :
