@@ -13,7 +13,7 @@ if (is_post()) {
             q('INSERT INTO parents (full_name,phone,address,job,creche_id) VALUES (?,?,?,?,?)', [...$f, cid()]);
             $id = (int)db()->lastInsertId();
             if ($fromChild && get_child($fromChild)) {
-                q('INSERT IGNORE INTO child_parent (child_id,parent_id,relation) VALUES (?,?,?)', [$fromChild, $id, post('relation', 'parent')]);
+                q('INSERT IGNORE INTO child_parent (child_id,parent_id,relation) SELECT c.id,p.id,? FROM children c JOIN parents p ON p.creche_id=c.creche_id WHERE c.id=? AND p.id=? AND c.creche_id=?', [post('relation', 'parent'), $fromChild, $id, cid()]);
             }
         }
         flash(t('saved'));

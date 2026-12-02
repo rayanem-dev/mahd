@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-12-03 (multisite : licences, évaluation, support)_
+_Dernière mise à jour : 2026-12-03 (isolation testée, sauvegardes)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -39,6 +39,10 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
   - **Accès support** : le super admin se connecte « à la place » d'un utilisateur (accès total, durée 30 min paramétrable, coupé automatiquement), bandeau « Retour à l'administration », journal `ms_audit` visible du directeur dans Réglages.
   - Couche BDD tolérante aux tables absentes (déploiement FTP avant migrations). Pas de relance automatique : bandeaux + liens `wa.me`.
   - À faire plus tard : enregistrer la brique `multisite` dans `lib` ; valider juridiquement les conditions (essai, licence, accès support) ; tests d'isolation de tous les modules, sauvegardes.
+
+- **Isolation + sauvegardes** (2026-12-03, version `2026.12.03.2`).
+  - Isolation : `tests/isolation.sh` (base jetable + serveur PHP local) lance `tests/isolation.py` (deux crèches ; A lit et écrit avec les identifiants de B sur toutes les pages : rien ne fuit, 0 ligne de B modifiée, 67 contrôles) puis `tests/backup.php` (45 contrôles). `tests/audit_sql.php` : toute requête sur une table métier doit contenir `creche_id` (liste blanche justifiée pour l'unicité globale e-mail / code QR). Les trois tournent en CI avant déploiement. Durcissement : les écritures par identifiant (présences, documents, liaisons parent/enfant, messages, utilisateurs) filtrent aussi par `creche_id`.
+  - Sauvegardes : Clients → onglet **Sauvegardes** (super admin) : sauvegarde manuelle, téléchargement, import, restauration (saisir RESTAURER ; une sauvegarde « avant-restauration » est faite d'abord ; SQL validé avant exécution, zip-slip bloqué). Contenu : `database.sql` + `documents/` + `manifest.json` dans `storage/backups/` (non déployé, bloqué au web). **Tâche planifiée** : l'hébergeur appelle chaque jour `https://mahd.jawladev.com/backup-cron.php?token=…` (adresse complète affichée dans l'onglet) ; les 14 dernières sauvegardes auto sont gardées. Alerte si la dernière a plus de 48 h. **Garder une copie hors du serveur** (téléchargement).
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

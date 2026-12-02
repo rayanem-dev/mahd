@@ -9,10 +9,10 @@ if (is_post()) {
         $role = in_array(post('role'), ['director', 'staff'], true) ? post('role') : 'staff';
         $pw = (string)($_POST['password'] ?? '');
         if ($id && ($u = row("SELECT * FROM users WHERE id=? AND creche_id=? AND role<>'super'", [$id, cid()]))) {
-            q('UPDATE users SET name=?, email=?, role=? WHERE id=?', [post('name'), post('email'), $role, $id]);
+            q('UPDATE users SET name=?, email=?, role=? WHERE id=? AND creche_id=?', [post('name'), post('email'), $role, $id, cid()]);
             if ($pw !== '') {
                 if (strlen($pw) < 8) { flash(t('password') . ' (8+)', 'err'); redirect(url('users')); }
-                q('UPDATE users SET password_hash=? WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $id]);
+                q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $id, cid()]);
             }
         } else {
             if (strlen($pw) < 8 || post('email') === '' || val('SELECT id FROM users WHERE email=?', [post('email')])) { flash(t('email') . ' / ' . t('password') . ' ?', 'err'); redirect(url('users')); }

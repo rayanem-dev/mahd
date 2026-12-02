@@ -38,6 +38,12 @@ jobs:
           DB_USER: root
           DB_PASS: root
         run: php tests/smoke.php
+      - name: Audit SQL (creche_id partout)
+        run: php tests/audit_sql.php
+      - name: Isolation entre crèches + sauvegardes
+        env:
+          MYSQL_CMD: mysql -h127.0.0.1 -uroot -proot
+        run: sh tests/isolation.sh
 
   deploy:
     needs: test

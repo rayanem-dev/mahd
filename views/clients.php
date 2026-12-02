@@ -1,10 +1,36 @@
 <?php
 /* multisite : gestion des clients (crèches) par l'éditeur : essai, licence, paiements, demandes d'évaluation, accès support. Super admin uniquement. */
 if (!is_super() || ms_in_support()) { http_response_code(403); exit(t('forbidden')); }
-$tab = in_array($_GET['tab'] ?? '', ['requests', 'payments', 'settings'], true) ? $_GET['tab'] : 'clients';
+$tab = in_array($_GET['tab'] ?? '', ['requests', 'payments', 'settings', 'backups'], true) ? $_GET['tab'] : 'clients';
 $a = (string)($_GET['a'] ?? '');
 $back = fn(string $t = 'clients') => url('clients', ['tab' => $t]);
 
+/* Sauvegardes : téléchargement (GET) */
+if ($a === 'bk_dl' && ($f = backup_path((string)($_GET['name'] ?? '')))) {
+    ms_audit('backup_download', basename($f));
+    header('Content-Type: application/zip'); header('Content-Length: ' . filesize($f)); header('Content-Disposition: attachment; filename="' . basename($f) . '"');
+    readfile($f); exit;
+}
+if (is_post() && str_starts_with(post('act'), 'bk_')) {
+    $act = post('act'); $bk = fn() => redirect(url('clients', ['tab' => 'backups']));
+    try {
+        if ($act === 'bk_now') { $f = backup_create(db(), 'manuel'); ms_audit('backup_create', basename($f)); flash(t('bk_done') . ' : ' . basename($f)); }
+        elseif ($act === 'bk_delete' && ($f = backup_path(post('name')))) { @unlink($f); ms_audit('backup_delete', basename($f)); flash(t('deleted')); }
+        elseif ($act === 'bk_restore' && ($f = backup_path(post('name')))) {
+            if (post('confirm') !== t('bk_confirm_word')) { flash(t('bk_confirm'), 'err'); $bk(); }
+            $r = backup_restore(db(), $f); ms_audit('backup_restore', basename($f));
+            session_unset();   // les comptes ont pu changer : on repart d'une session propre
+            flash(t('bk_restored') . ' : ' . $r['safety']); redirect(url('login'));
+        }
+        elseif ($act === 'bk_upload') {
+            $up = $_FILES['file'] ?? null;
+            if (!$up || $up['error'] !== UPLOAD_ERR_OK || !backup_inspect($up['tmp_name'])) { flash(t('bk_invalid'), 'err'); $bk(); }
+            $dest = backup_dir() . '/mahd-' . date('Ymd-His') . '-import.zip';
+            move_uploaded_file($up['tmp_name'], $dest) ? flash(t('saved')) : flash(t('bk_failed'), 'err');
+        }
+    } catch (Throwable $ex) { flash(t('bk_failed') . ' (' . $ex->getMessage() . ')', 'err'); }
+    $bk();
+}
 if (is_post()) {
     $act = post('act'); $id = (int)post('id');
     if ($act === 'enter' && val('SELECT id FROM creches WHERE id=?', [$id])) { $_SESSION['creche_id'] = $id; redirect(url('dashboard')); }
@@ -61,7 +87,7 @@ if ($a === 'doc') {
 }
 
 $created = $_SESSION['ms_created'] ?? null; unset($_SESSION['ms_created']);
-$tabs = ['clients' => t('ms_clients'), 'requests' => t('ms_requests'), 'payments' => t('ms_payments'), 'settings' => t('ms_settings')];
+$tabs = ['clients' => t('ms_clients'), 'requests' => t('ms_requests'), 'payments' => t('ms_payments'), 'settings' => t('ms_settings'), 'backups' => t('bk_tab')];
 $newReq = (int)val("SELECT COUNT(*) FROM ms_prospects WHERE statut='nouveau'");
 $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone) . '?text=' . rawurlencode($text);
 ?>
@@ -132,6 +158,25 @@ $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone)
 <tr><td><?= e($d['paid_at']) ?></td><td><?= e($d['creche_name']) ?></td><td><?= e(money($d['amount'])) ?></td><td class="muted"><?= (int)$d['months'] ?> <?= e(t('ms_months')) ?> · <?= e($d['period_from']) ?> → <?= e($d['period_to']) ?></td>
   <td><a class="btn small" target="_blank" href="<?= e(url('clients', ['tab' => 'payments', 'a' => 'doc', 'id' => $d['id']])) ?>"><?= e($d['doc_kind'] === 'facture' ? t('ms_doc_facture') : t('receipt')) ?> <?= (int)$d['doc_no'] ?></a></td></tr>
 <?php endforeach; if (!$pays) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+
+<?php elseif ($tab === 'backups'):
+$miss = backup_ready(); $list = backup_list(); $age = backup_age_hours();
+$cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) . '/backup-cron.php?token=' . backup_token();
+?>
+<?php if ($miss): ?><div class="alert err"><?= e(t('bk_missing')) ?> (<?= e($miss) ?>)</div><?php endif; ?>
+<?php if ($age === null): ?><div class="alert err"><?= e(t('bk_never')) ?></div><?php elseif ($age > 48): ?><div class="alert err"><?= e(str_replace('{h}', (string)$age, t('bk_old'))) ?></div><?php endif; ?>
+<p class="muted"><?= e(t('bk_hint')) ?></p>
+<form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_now"><button class="btn primary" <?= $miss ? 'disabled' : '' ?>>💾 <?= e(t('bk_now')) ?></button></form>
+<div class="card"><table>
+<?php foreach ($list as $b): ?>
+<tr><td class="ltr"><?= e($b['name']) ?></td><td class="muted"><?= e(round($b['size'] / 1024)) ?> Ko</td><td class="row">
+  <a class="btn small" href="<?= e(url('clients', ['tab' => 'backups', 'a' => 'bk_dl', 'name' => $b['name']])) ?>">⬇ <?= e(t('bk_download')) ?></a>
+  <form method="post" class="row" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="bk_delete"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><button class="btn small danger">✕</button></form>
+  <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_restore"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><input name="confirm" placeholder="<?= e(t('bk_confirm_word')) ?>" size="11" autocomplete="off"><button class="btn small"><?= e(t('bk_restore')) ?></button></form>
+</td></tr>
+<?php endforeach; if (!$list) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+<form method="post" enctype="multipart/form-data" class="card row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_upload"><input type="file" name="file" accept=".zip" required><button class="btn small"><?= e(t('bk_upload')) ?></button></form>
+<div class="card"><b><?= e(t('bk_cron')) ?></b><p class="muted small"><?= e(t('bk_cron_hint')) ?></p><code class="ltr" style="word-break:break-all"><?= e($cron) ?></code></div>
 
 <?php else: ?>
 <form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="config">

@@ -83,21 +83,21 @@ if (is_post()) {
         $d = row('SELECT * FROM child_documents WHERE id=? AND child_id=? AND creche_id=?', [(int)post('doc_id'), $id, cid()]);
         if ($d) {
             @unlink(dirname(__DIR__) . '/storage/documents/' . cid() . '/' . $d['stored_name']);
-            q('DELETE FROM child_documents WHERE id=?', [$d['id']]);
+            q('DELETE FROM child_documents WHERE id=? AND creche_id=?', [$d['id'], cid()]);
         }
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'link' && get_child($id)) {
         $pid = (int)post('parent_id');
         if ($pid && val('SELECT id FROM parents WHERE id=? AND creche_id=?', [$pid, cid()])) {
-            q('INSERT INTO child_parent (child_id,parent_id,relation,can_pickup) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE relation=VALUES(relation), can_pickup=VALUES(can_pickup)',
-                [$id, $pid, post('relation', 'parent'), post('can_pickup') === '0' ? 0 : 1]);
+            q('INSERT INTO child_parent (child_id,parent_id,relation,can_pickup) SELECT c.id,p.id,?,? FROM children c JOIN parents p ON p.creche_id=c.creche_id WHERE c.id=? AND p.id=? AND c.creche_id=? ON DUPLICATE KEY UPDATE relation=VALUES(relation), can_pickup=VALUES(can_pickup)',
+                [post('relation', 'parent'), post('can_pickup') === '0' ? 0 : 1, $id, $pid, cid()]);
             flash(t('saved'));
         }
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'unlink' && get_child($id)) {
-        q('DELETE FROM child_parent WHERE child_id=? AND parent_id=?', [$id, (int)post('parent_id')]);
+        q('DELETE cp FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE cp.child_id=? AND cp.parent_id=? AND c.creche_id=?', [$id, (int)post('parent_id'), cid()]);
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
 }
