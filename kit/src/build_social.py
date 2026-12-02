@@ -10,7 +10,7 @@ CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'so
 e = html.escape
 def b64(path): return "data:image/png;base64," + base64.b64encode(open(path, 'rb').read()).decode()
 def shot(key, lang, w=1500):
-    im = Image.open(os.path.join(CAP, f"{key}-{'ar' if lang=='ar' else 'fr'}.png")).convert('RGB')
+    im = Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
     im = im.crop((0, 0, im.width, int(im.width*10/16))) ; im.thumbnail((w, w)); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=86)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 HOST = URL.replace('https://', '').rstrip('/')

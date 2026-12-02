@@ -26,7 +26,7 @@ L = {
    manual="Manuel d'utilisation", man_roles=[("Directeur","Configure la crèche, suit les paiements, gère les comptes."),("Éducatrice / personnel","Fait l'appel, consulte les dossiers et les alertes."),("Administrateur","Crée les crèches et les directeurs.")],
    steps_lbl="Étape", note="Les captures montrent la démonstration : crèche et personnes fictives.",
    howto=[
-    ("Se connecter et choisir la langue","Ouvrez l'adresse de Mahd. Saisissez votre e-mail et votre mot de passe, ou cliquez sur « Essayer la démo ». La langue (français / arabe) et le mode clair ou sombre se changent en bas à droite de chaque page.","dashboard"),
+    ("Se connecter et choisir la langue","Ouvrez l'adresse de Mahd. Saisissez votre e-mail et votre mot de passe, ou cliquez sur « Essayer la démo ». La langue (français / arabe / anglais) et le mode clair ou sombre se changent en bas à droite de chaque page.","dashboard"),
     ("Lire le tableau de bord","Les cases du haut donnent les présents du jour, l'argent encaissé et à encaisser. Les alertes listent les enfants pas encore partis, les paiements en retard, les allergies des présents et les vaccins en retard.","dashboard"),
     ("Ajouter un enfant","Menu Enfants → Ajouter. Renseignez l'enfant, la section, les tarifs et le parent. Le dossier garde allergies, notes médicales, personnes autorisées, vaccins et documents. Un enfant en liste d'attente s'inscrit définitivement en un clic.","enfants"),
     ("Imprimer la carte QR","Dans le dossier de l'enfant, ouvrez la carte : elle porte le QR code, le code-barres et la date de validité. Imprimez-la et remettez-la au parent.","carte"),
@@ -54,7 +54,7 @@ L = {
    manual="User manual", man_roles=[("Director","Sets up the daycare, follows payments, manages accounts."),("Educator / staff","Takes attendance, reads records and alerts."),("Administrator","Creates daycares and directors.")],
    steps_lbl="Step", note="Screenshots show the demo: fictional daycare and people.",
    howto=[
-    ("Sign in and choose the language","Open Mahd's address. Enter your e-mail and password, or click “Try the demo”. Language (French / Arabic) and light or dark mode are switched at the bottom right of every page.","dashboard"),
+    ("Sign in and choose the language","Open Mahd's address. Enter your e-mail and password, or click “Try the demo”. Language (French / Arabic / English) and light or dark mode are switched at the bottom right of every page.","dashboard"),
     ("Read the dashboard","The top cards show today's attendance and money collected or still due. Alerts list children not yet collected, late payments, allergies of children present and overdue vaccines.","dashboard"),
     ("Add a child","Children menu → Add. Fill in the child, section, fees and parent. The record keeps allergies, medical notes, authorised people, vaccines and documents. A waiting-list child is enrolled for good in one click.","enfants"),
     ("Print the QR card","In the child's record, open the card: it carries the QR code, the barcode and the validity date. Print it and hand it to the parent.","carte"),
@@ -82,7 +82,7 @@ L = {
    manual="دليل الاستخدام", man_roles=[("المدير","يضبط الحضانة ويتابع المدفوعات ويدير الحسابات."),("المربية / الموظف","يسجّل الحضور ويطّلع على الملفات والتنبيهات."),("مدير النظام","ينشئ الحضانات والمديرين.")],
    steps_lbl="الخطوة", note="اللقطات من النسخة التجريبية : حضانة وأشخاص وهميون.",
    howto=[
-    ("تسجيل الدخول واختيار اللغة","افتح عنوان مهد. أدخل بريدك وكلمة المرور أو انقر « جرّب النسخة التجريبية ». تُغيَّر اللغة (عربية / فرنسية) والمظهر الفاتح أو الداكن من أسفل يمين كل صفحة.","dashboard"),
+    ("تسجيل الدخول واختيار اللغة","افتح عنوان مهد. أدخل بريدك وكلمة المرور أو انقر « جرّب النسخة التجريبية ». تُغيَّر اللغة (عربية / فرنسية / إنجليزية) والمظهر الفاتح أو الداكن من أسفل يمين كل صفحة.","dashboard"),
     ("قراءة لوحة القيادة","تعطي البطاقات العليا حاضري اليوم والمبلغ المحصَّل والمتبقي. وتسرد التنبيهات الأطفال الذين لم يغادروا بعد والمدفوعات المتأخرة وحساسية الحاضرين والتلقيحات المتأخرة.","dashboard"),
     ("إضافة طفل","قائمة الأطفال ← إضافة. املأ بيانات الطفل والقسم والتعريفة والولي. يحفظ الملف الحساسية والملاحظات الطبية والمرخّص لهم والتلقيحات والوثائق. ويُسجَّل طفل قائمة الانتظار نهائيا بنقرة واحدة.","enfants"),
     ("طباعة بطاقة QR","في ملف الطفل افتح البطاقة : تحمل رمز QR وشريط الرمز وتاريخ الصلاحية. اطبعها وسلّمها للولي.","carte"),

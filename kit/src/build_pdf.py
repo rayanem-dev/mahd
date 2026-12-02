@@ -12,14 +12,14 @@ CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'do
 A = os.path.join(ROOT, 'public', 'assets')
 def b64(path, mime='image/png'): return f"data:{mime};base64," + base64.b64encode(open(path, 'rb').read()).decode()
 def shot(key, lang, crop=True):
-    im = Image.open(os.path.join(CAP, f"{key}-{'ar' if lang=='ar' else 'fr'}.png")).convert('RGB')
+    im = Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
     if key == 'carte': im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
     elif crop: im = im.crop((0, 0, im.width, int(im.width*9/16)))
     im.thumbnail((1500, 1500)); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=84); return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 def qr():
     buf = io.BytesIO(); segno.make(URL, error='m').save(buf, kind='svg', scale=6, border=1, dark=NAVY, light='#fff'); return "data:image/svg+xml;base64," + base64.b64encode(buf.getvalue()).decode()
 def mobile(lang):
-    return b64(os.path.join(CAP, f"mobile-presences-{'ar' if lang=='ar' else 'fr'}.png"))
+    return b64(os.path.join(CAP, f"mobile-presences-{lang if lang in ('ar', 'en') else 'fr'}.png"))
 e = html.escape
 CSS = """
 @font-face{font-family:x;src:local('DejaVu Sans')}
