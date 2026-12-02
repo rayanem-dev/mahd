@@ -47,3 +47,12 @@ $c = creche();
   <?php endforeach; ?>
   <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div>
 </form>
+
+<?php if (is_director() && !ms_in_support()):
+  $log = rows("SELECT a.at, a.event, a.detail, u.name AS who FROM ms_audit a LEFT JOIN users u ON u.id=a.real_user_id WHERE a.creche_id=? AND a.event LIKE 'support\\_%' ORDER BY a.id DESC LIMIT 20", [cid()]); ?>
+<h3><?= e(t('ms_support_log')) ?></h3>
+<p class="muted"><?= e(t('ms_support_log_hint')) ?></p>
+<div class="card"><table>
+<?php foreach ($log as $l): ?><tr><td class="ltr"><?= e($l['at']) ?></td><td><?= e(t('ms_ev_' . $l['event'])) ?></td><td class="muted"><?= e((string)$l['who']) ?></td></tr>
+<?php endforeach; if (!$log) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+<?php endif; ?>

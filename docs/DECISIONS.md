@@ -15,3 +15,6 @@
 - 2026-11-29 · kit commercial généré par scripts depuis la démo (`kit/src`) · rester à jour sans retoucher à la main
 - 2026-12-01 · signature des e-mails « JawlaDev » seul, contact mahd@jawladev.com · norme vitrine, décision du propriétaire
 - 2026-12-01 · interface anglaise par repli sur le français pour les clés manquantes · pas de texte légal anglais sans validation juridique
+- 2026-12-03 · essai gratuit 14 j puis licence forfait mensuel ; grâce 7 j en lecture seule puis suspension · politique commerciale du propriétaire, durées paramétrables
+- 2026-12-03 · accès support super admin = accès total par défaut, limité dans le temps, journalisé et visible du directeur · demande du propriétaire ; transparence envers les clients
+- 2026-12-03 · logique de licence en fonctions pures + BDD tolérante aux tables absentes · testable sans base ; déploiement FTP avant migrations

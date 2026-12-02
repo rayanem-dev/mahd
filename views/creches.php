@@ -15,13 +15,15 @@ if (is_post()) {
             q("INSERT INTO users (creche_id,name,email,password_hash,role) VALUES (?,?,?,?, 'director')",
                 [$newId, post('admin_name', post('name')), post('admin_email'), password_hash($_POST['admin_pass'], PASSWORD_DEFAULT)]);
         }
+        ms_site_create($newId, 'essai');
         $_SESSION['creche_id'] = $newId;
         set_setting('sections', 'Bébés, Petits, Moyens, Grands');
         flash(t('saved'));
         redirect(url('dashboard'));
     }
     if ($act === 'toggle') {
-        q('UPDATE creches SET active = 1 - active WHERE id=?', [(int)post('id')]);
+        $cc = row('SELECT id,active FROM creches WHERE id=?', [(int)post('id')]);
+        if ($cc) ms_suspend((int)$cc['id'], (bool)$cc['active']);
         redirect(url('creches'));
     }
 }

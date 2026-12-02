@@ -21,6 +21,7 @@ if (is_post()) {
 <label><?= e(t('password')) ?><input type="password" name="password" required></label>
 <button class="btn primary"><?= e(t('login')) ?></button>
 <?php if (demo_enabled()): ?><button class="btn" name="demo" value="1" formnovalidate>▶ <?= e(t('try_demo')) ?></button><p class="muted center small"><?= e(t('demo_hint')) ?></p><?php endif; ?>
+<p class="center small"><a href="<?= e(url('evaluation')) ?>"><?= e(t('ms_request_eval')) ?></a></p>
 <p class="muted center small"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></p>
 <span id="install"></span>
 </form><?= chrome_foot() ?></body></html>
