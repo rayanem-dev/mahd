@@ -1,0 +1,148 @@
+<?php
+/* multisite : gestion des clients (crèches) par l'éditeur : essai, licence, paiements, demandes d'évaluation, accès support. Super admin uniquement. */
+if (!is_super() || ms_in_support()) { http_response_code(403); exit(t('forbidden')); }
+$tab = in_array($_GET['tab'] ?? '', ['requests', 'payments', 'settings'], true) ? $_GET['tab'] : 'clients';
+$a = (string)($_GET['a'] ?? '');
+$back = fn(string $t = 'clients') => url('clients', ['tab' => $t]);
+
+if (is_post()) {
+    $act = post('act'); $id = (int)post('id');
+    if ($act === 'enter' && val('SELECT id FROM creches WHERE id=?', [$id])) { $_SESSION['creche_id'] = $id; redirect(url('dashboard')); }
+    if ($act === 'support') {
+        if (ms_support_start((int)post('user_id'))) redirect(url('dashboard'));
+        flash(t('ms_no_user'), 'err'); redirect($back());
+    }
+    if ($act === 'extend') { ms_trial_extend($id, (int)post('days')) ? flash(t('saved')) : flash(t('ms_days') . ' ?', 'err'); redirect($back()); }
+    if ($act === 'pay') {
+        $pid = ms_payment_add($id, (int)post('amount'), (int)post('months'), post('method'), post('note'));
+        $pid ? flash(t('saved')) : flash(t('amount') . ' ?', 'err');
+        redirect($pid ? url('clients', ['tab' => 'payments', 'a' => 'doc', 'id' => $pid]) : $back());
+    }
+    if ($act === 'suspend' && val('SELECT id FROM creches WHERE id=?', [$id])) { ms_suspend($id, true); flash(t('saved')); redirect($back()); }
+    if ($act === 'reactivate' && val('SELECT id FROM creches WHERE id=?', [$id])) { ms_suspend($id, false); flash(t('saved')); redirect($back()); }
+    if ($act === 'price' && val('SELECT id FROM creches WHERE id=?', [$id])) {
+        $pr = post('prix') === '' ? null : max(0, (int)post('prix'));
+        q('INSERT INTO ms_sites (creche_id,statut,prix) VALUES (?, \'actif\', ?) ON DUPLICATE KEY UPDATE prix=VALUES(prix)', [$id, $pr ?: null]);
+        flash(t('saved')); redirect($back());
+    }
+    if ($act === 'convert') {
+        $r = ms_prospect_convert($id, max(1, (int)post('days')));
+        if ($r) {
+            $p = row('SELECT * FROM ms_prospects WHERE id=?', [$id]);
+            $_SESSION['ms_created'] = ['email' => $p['email'], 'pw' => $r[1], 'name' => $p['contact_name'], 'phone' => $p['phone'], 'days' => max(1, (int)post('days'))];
+            flash(t('saved'));
+        } else flash(t('email') . ' ✗', 'err');
+        redirect($back('requests'));
+    }
+    if ($act === 'refuse') { q("UPDATE ms_prospects SET statut='refuse' WHERE id=? AND statut='nouveau'", [$id]); flash(t('saved')); redirect($back('requests')); }
+    if ($act === 'config') {
+        foreach (['essai_jours' => [1, 365], 'grace_jours' => [0, 90], 'prix_defaut' => [0, 10000000], 'support_minutes' => [5, 240]] as $k => [$lo, $hi]) ms_cfg_set($k, (string)max($lo, min($hi, (int)post($k))));
+        ms_cfg_set('doc_kind', post('doc_kind') === 'facture' ? 'facture' : 'recu');
+        foreach (['editeur_nom', 'editeur_mentions', 'contact_email'] as $k) ms_cfg_set($k, mb_substr(post($k), 0, 500));
+        flash(t('saved')); redirect($back('settings'));
+    }
+}
+
+/* ---------- Document imprimable (reçu ou facture, selon le réglage au moment du paiement) ---------- */
+if ($a === 'doc') {
+    $d = row('SELECT * FROM ms_payments WHERE id=?', [(int)($_GET['id'] ?? 0)]);
+    if (!$d) { http_response_code(404); exit('404'); }
+    ?>
+    <div class="card receipt"><h2><?= e($d['doc_kind'] === 'facture' ? t('ms_doc_facture') : t('receipt')) ?> <?= e(t('ms_doc_no')) ?> <?= e(date('Y', strtotime($d['paid_at'])) . '-' . str_pad((string)$d['doc_no'], 4, '0', STR_PAD_LEFT)) ?></h2>
+    <p><strong><?= e(ms_cfg('editeur_nom')) ?></strong></p>
+    <?php if (ms_cfg('editeur_mentions') !== ''): ?><p class="muted"><?= nl2br(e(ms_cfg('editeur_mentions'))) ?></p><?php endif; ?>
+    <p><?= e(t('ms_clients')) ?> : <strong><?= e($d['creche_name']) ?></strong></p>
+    <p><?= e(t('ms_price')) ?> — <?= (int)$d['months'] ?> <?= e(t('ms_months')) ?> · <?= e(t('ms_period')) ?> : <?= e($d['period_from']) ?> → <?= e($d['period_to']) ?></p>
+    <p><?= e(t('amount')) ?> : <strong><?= e(money($d['amount'])) ?></strong> — <?= e(t($d['method'])) ?></p>
+    <p><?= e(t('date')) ?> : <?= e($d['paid_at']) ?></p>
+    <button class="btn primary noprint" onclick="window.print()"><?= e(t('print')) ?></button></div>
+    <?php
+    return;
+}
+
+$created = $_SESSION['ms_created'] ?? null; unset($_SESSION['ms_created']);
+$tabs = ['clients' => t('ms_clients'), 'requests' => t('ms_requests'), 'payments' => t('ms_payments'), 'settings' => t('ms_settings')];
+$newReq = (int)val("SELECT COUNT(*) FROM ms_prospects WHERE statut='nouveau'");
+$wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone) . '?text=' . rawurlencode($text);
+?>
+<h1><?= e(t('ms_clients')) ?></h1>
+<div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $tab === $k ? 'on' : '' ?>" href="<?= e($back($k)) ?>"><?= e($label) ?><?= $k === 'requests' && $newReq ? ' (' . $newReq . ')' : '' ?></a><?php endforeach; ?></div>
+
+<?php if ($created): $url = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')); ?>
+<div class="alert ok"><?= e(str_replace(['{email}', '{pw}'], [$created['email'], $created['pw']], t('ms_created_pw'))) ?>
+  <?php if ($created['phone']): ?><br><a class="btn small" target="_blank" rel="noopener" href="<?= e($wa($created['phone'], render_tpl(t('ms_welcome_msg'), ['name' => $created['name'], 'n' => (string)$created['days'], 'url' => $url, 'email' => $created['email'], 'pw' => $created['pw'], 'editeur' => ms_cfg('editeur_nom')]))) ?>">💬 WhatsApp</a><?php endif; ?></div>
+<?php endif; ?>
+
+<?php if ($tab === 'clients'):
+  $list = rows('SELECT c.*, (SELECT COUNT(*) FROM children k WHERE k.creche_id=c.id AND k.status="active") kids FROM creches c ORDER BY c.id');
+  $stateCls = ['essai' => 'mid', 'actif' => 'ok', 'grace' => 'mid', 'suspendu' => 'bad']; ?>
+<div class="card"><table>
+<tr><th><?= e(t('ms_clients')) ?></th><th><?= e(t('status')) ?></th><th><?= e(t('ms_end')) ?></th><th><?= e(t('children')) ?></th><th><?= e(t('ms_price')) ?></th><th></th></tr>
+<?php foreach ($list as $c):
+  $st = ms_state((int)$c['id']); $site = ms_site((int)$c['id']);
+  $users = rows("SELECT id,name,email,role FROM users WHERE creche_id=? AND role<>'super' AND active=1 ORDER BY role, name", [$c['id']]);
+  $soon = $st['days_left'] !== null && $st['days_left'] <= 7 && in_array($st['state'], ['essai', 'actif', 'grace'], true); ?>
+<tr class="<?= $st['state'] === 'suspendu' ? 'dim' : '' ?>">
+  <td><strong><?= e($c['name']) ?></strong><br><span class="muted ltr"><?= e((string)$c['phone']) ?></span></td>
+  <td><span class="tag <?= $stateCls[$st['state']] ?>"><?= e(t('ms_state_' . $st['state'])) ?></span></td>
+  <td><?= $st['end'] ? e($st['end']) . '<br><span class="muted">' . ($st['days_left'] >= 0 ? $st['days_left'] . ' ' . e(t('ms_left')) : '−' . abs($st['days_left']) . ' ' . e(t('ms_days'))) . '</span>' : e(t('ms_no_limit')) ?></td>
+  <td><?= (int)$c['kids'] ?></td>
+  <td><?= e(money(ms_price((int)$c['id']))) ?><?= !empty($site['prix']) ? ' <span class="muted">(' . e(t('ms_custom_price')) . ')</span>' : '' ?></td>
+  <td>
+    <details><summary class="btn small"><?= e(t('edit')) ?></summary>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="enter"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn small primary"><?= e(t('switch_creche')) ?></button></form>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="support">
+        <select name="user_id" required><option value="">— <?= e(t('ms_support_as')) ?> —</option><?php foreach ($users as $u): ?><option value="<?= (int)$u['id'] ?>"><?= e($u['name'] . ' (' . ($u['role'] === 'director' ? t('director') : t('staff_role')) . ')') ?></option><?php endforeach; ?></select>
+        <button class="btn small">🛟 <?= e(t('ms_support')) ?></button></form>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="extend"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+        <input type="number" name="days" min="1" max="365" class="amt" value="<?= (int)ms_cfg('essai_jours') ?>"> <?= e(t('ms_days')) ?> <button class="btn small"><?= e(t('ms_extend_trial')) ?></button></form>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="pay"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+        <input type="number" name="months" min="1" max="36" class="amt" value="1"> <?= e(t('ms_months')) ?>
+        <input type="number" name="amount" min="1" class="amt" value="<?= ms_price((int)$c['id']) ?>">
+        <select name="method"><option value="cash"><?= e(t('cash')) ?></option><option value="transfer"><?= e(t('transfer')) ?></option><option value="cheque"><?= e(t('cheque')) ?></option></select>
+        <button class="btn small primary"><?= e(t('ms_add_payment')) ?></button></form>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="price"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+        <input type="number" name="prix" min="0" class="amt" value="<?= e((string)($site['prix'] ?? '')) ?>" placeholder="<?= e(ms_cfg('prix_defaut')) ?>"> <button class="btn small"><?= e(t('ms_custom_price')) ?></button></form>
+      <form method="post" class="top-gap"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+        <?php if ($st['state'] === 'suspendu'): ?><input type="hidden" name="act" value="reactivate"><button class="btn small">▶ <?= e(t('ms_reactivate')) ?></button>
+        <?php else: ?><input type="hidden" name="act" value="suspend"><button class="btn small danger">⏸ <?= e(t('ms_suspend')) ?></button><?php endif; ?></form>
+    </details>
+    <?php if ($soon && $c['phone']): ?><a class="btn small top-gap" target="_blank" rel="noopener" href="<?= e($wa((string)$c['phone'], render_tpl(t('ms_remind_msg'), ['name' => $c['name'], 'what' => t($st['state'] === 'essai' ? 'ms_remind_trial' : 'ms_remind_license'), 'date' => (string)$st['end'], 'editeur' => ms_cfg('editeur_nom')]))) ?>">💬 <?= e(t('ms_remind')) ?></a><?php endif; ?>
+  </td></tr>
+<?php endforeach; ?></table></div>
+
+<?php elseif ($tab === 'requests'):
+  $reqs = rows('SELECT * FROM ms_prospects ORDER BY (statut="nouveau") DESC, id DESC LIMIT 200'); ?>
+<div class="card"><table>
+<?php foreach ($reqs as $r): ?>
+<tr><td><strong><?= e($r['creche_name']) ?></strong><br><span class="muted"><?= e($r['city'] ?? '') ?></span></td>
+  <td><?= e($r['contact_name']) ?><br><span class="muted ltr"><?= e($r['phone']) ?> · <?= e($r['email']) ?></span><?= $r['message'] ? '<br><span class="muted">' . e($r['message']) . '</span>' : '' ?></td>
+  <td><span class="tag <?= $r['statut'] === 'nouveau' ? 'mid' : ($r['statut'] === 'converti' ? 'ok' : 'bad') ?>"><?= e(t('ms_p_' . $r['statut'])) ?></span><br><span class="muted"><?= e(substr($r['created_at'], 0, 10)) ?></span></td>
+  <td><?php if ($r['statut'] === 'nouveau'): ?>
+    <form method="post" class="row wrap"><?= csrf_field() ?><input type="hidden" name="act" value="convert"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+      <input type="number" name="days" min="1" max="365" class="amt" value="<?= (int)ms_cfg('essai_jours') ?>"> <?= e(t('ms_days')) ?> <button class="btn small primary"><?= e(t('ms_convert')) ?></button></form>
+    <form method="post" class="top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="refuse"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="btn small danger"><?= e(t('ms_refuse')) ?></button></form>
+  <?php endif; ?></td></tr>
+<?php endforeach; if (!$reqs) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+
+<?php elseif ($tab === 'payments'):
+  $pays = rows('SELECT * FROM ms_payments ORDER BY id DESC LIMIT 300'); ?>
+<div class="card"><table>
+<?php foreach ($pays as $d): ?>
+<tr><td><?= e($d['paid_at']) ?></td><td><?= e($d['creche_name']) ?></td><td><?= e(money($d['amount'])) ?></td><td class="muted"><?= (int)$d['months'] ?> <?= e(t('ms_months')) ?> · <?= e($d['period_from']) ?> → <?= e($d['period_to']) ?></td>
+  <td><a class="btn small" target="_blank" href="<?= e(url('clients', ['tab' => 'payments', 'a' => 'doc', 'id' => $d['id']])) ?>"><?= e($d['doc_kind'] === 'facture' ? t('ms_doc_facture') : t('receipt')) ?> <?= (int)$d['doc_no'] ?></a></td></tr>
+<?php endforeach; if (!$pays) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+
+<?php else: ?>
+<form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="config">
+  <label><?= e(t('ms_set_essai_jours')) ?><input type="number" name="essai_jours" min="1" max="365" value="<?= e(ms_cfg('essai_jours')) ?>"></label>
+  <label><?= e(t('ms_set_grace')) ?><input type="number" name="grace_jours" min="0" max="90" value="<?= e(ms_cfg('grace_jours')) ?>"></label>
+  <label><?= e(t('ms_set_prix')) ?><input type="number" name="prix_defaut" min="0" value="<?= e(ms_cfg('prix_defaut')) ?>"></label>
+  <label><?= e(t('ms_set_doc')) ?><select name="doc_kind"><option value="recu" <?= ms_cfg('doc_kind') === 'recu' ? 'selected' : '' ?>><?= e(t('ms_doc_recu')) ?></option><option value="facture" <?= ms_cfg('doc_kind') === 'facture' ? 'selected' : '' ?>><?= e(t('ms_doc_facture')) ?></option></select></label>
+  <label><?= e(t('ms_set_support')) ?><input type="number" name="support_minutes" min="5" max="240" value="<?= e(ms_cfg('support_minutes')) ?>"></label>
+  <label><?= e(t('ms_set_editeur')) ?><input name="editeur_nom" value="<?= e(ms_cfg('editeur_nom')) ?>"></label>
+  <label><?= e(t('email')) ?><input type="email" name="contact_email" value="<?= e(ms_cfg('contact_email')) ?>"></label>
+  <label class="span2"><?= e(t('ms_set_mentions')) ?><textarea name="editeur_mentions" rows="3"><?= e(ms_cfg('editeur_mentions')) ?></textarea></label>
+  <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div>
+</form>
+<?php endif; ?>

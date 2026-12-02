@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-12-02 (captures et kit anglais)_
+_Dernière mise à jour : 2026-12-03 (multisite : licences, évaluation, support)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -31,6 +31,14 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - **Racine du site** (2026-12-02) : l'hébergeur n'expose à PHP que le dossier racine. Racine du document = dossier du dépôt (pas `public/`) ; `.htaccess` racine = HTTPS + blocage de `src/ views/ sql/ storage/…` + réécriture vers `public/`. Symptôme si mal réglé : 500 et `require(.../src/bootstrap.php) No such file`. Diagnostic (`diag.php`, workflow FTP) retiré ; installation en cours.
 
 - **Kit anglais** (2026-12-02) : démo en anglais (`src/demo.php`, libellés traduits), captures `kit/captures/*-en.png` générées par `kit/src/build_captures.py` (app locale + démo), manuel / flyer / dépliant / présentation / visuels / vidéo en anglais régénérés. Les captures fr/ar (2026-11-29) n'ont pas les boutons d'export des paiements. Version `2026.12.02.2`.
+
+- **Multisite** (2026-12-03, migration `003_multisite.sql`, version `2026.12.03.1`) : vente à plusieurs crèches.
+  - Parcours : démo publique → demande d'évaluation (`?p=evaluation`, anti-spam : honeypot + 3/heure/IP) → le super admin la convertit (page **Clients**, crée crèche + directeur, mot de passe provisoire affiché une seule fois, lien WhatsApp de bienvenue) → essai gratuit (14 j, paramétrable) → licence payante au forfait mensuel (5000 DA par défaut, prix par client possible).
+  - États (`src/multisite_core.php`, logique pure testée dans `tests/smoke.php`) : essai / actif / **grâce** (7 j après expiration, lecture seule : tout POST refusé) / suspendu (page `views/licence.php`). Les crèches existantes à la migration = actives sans limite.
+  - Paiements : onglet Clients → reçu simple ou facture (réglage), numérotation par type ; un paiement prolonge à partir de la fin en cours.
+  - **Accès support** : le super admin se connecte « à la place » d'un utilisateur (accès total, durée 30 min paramétrable, coupé automatiquement), bandeau « Retour à l'administration », journal `ms_audit` visible du directeur dans Réglages.
+  - Couche BDD tolérante aux tables absentes (déploiement FTP avant migrations). Pas de relance automatique : bandeaux + liens `wa.me`.
+  - À faire plus tard : enregistrer la brique `multisite` dans `lib` ; valider juridiquement les conditions (essai, licence, accès support) ; tests d'isolation de tous les modules, sauvegardes.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

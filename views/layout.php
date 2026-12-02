@@ -4,7 +4,7 @@ $nav = [
     'staff' => ['👩‍🏫', t('staff')], 'attendance' => ['🕘', t('attendance')], 'payments' => ['💰', t('payments')],
     'messages' => ['💬', t('messages')], 'settings' => ['⚙️', t('settings')],
 ];
-if (is_super()) $nav['creches'] = ['🏫', t('creches')];
+if (is_super()) { $nav['clients'] = ['📇', t('ms_clients')]; $nav['creches'] = ['🏫', t('creches')]; }
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,6 +19,17 @@ if (is_super()) $nav['creches'] = ['🏫', t('creches')];
   <span id="install"></span>
   <a class="btn small" href="<?= e(url('logout')) ?>"><?= e(t('logout')) ?></a>
 </header>
+<?php /* multisite : bandeau d'accès support ou d'état de licence */
+$msBar = null;
+if (ms_in_support()) $msBar = ['support', e(t('ms_support_mode')) . ' — ' . e(t('ms_support_connected')) . ' <strong>' . e(user()['name']) . '</strong> (' . e(creche()['name'] ?? '') . ') ' . e(t('ms_support_until')) . ' ' . e(date('H:i', (int)($_SESSION['ms_until'] ?? 0)))];
+elseif (!is_super() && cid()) {
+    $ms = ms_state(cid());
+    if ($ms['state'] === 'essai' && $ms['days_left'] !== null) $msBar = [$ms['days_left'] <= 3 ? 'warn' : 'info', e(str_replace('{n}', (string)$ms['days_left'], t('ms_banner_trial')))];
+    elseif ($ms['state'] === 'actif' && $ms['days_left'] !== null && $ms['days_left'] <= 7) $msBar = ['warn', e(str_replace('{date}', (string)$ms['end'], t('ms_banner_license')))];
+    elseif ($ms['state'] === 'grace') $msBar = ['bad', e(str_replace(['{date}', '{email}'], [(string)$ms['grace_end'], ms_cfg('contact_email')], t('ms_banner_grace')))];
+}
+if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
+  <?php if ($msBar[0] === 'support'): ?><form method="post" action="<?= e(url('support')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="stop"><button class="btn small"><?= e(t('ms_back_admin')) ?></button></form><?php endif; ?></div><?php endif; ?>
 <div class="shell">
   <nav class="side">
     <?php foreach ($nav as $k => [$ic, $label]): ?>
