@@ -27,7 +27,7 @@ if (is_post()) {
     try {
         $c = [
             'db_host' => post('db_host', 'localhost'), 'db_name' => post('db_name'), 'db_user' => post('db_user'), 'db_pass' => (string)($_POST['db_pass'] ?? ''),
-            'base_url' => rtrim(post('base_url'), '/'), 'default_lang' => post('default_lang', 'ar') === 'fr' ? 'fr' : 'ar', 'timezone' => 'Africa/Algiers',
+            'base_url' => rtrim(post('base_url'), '/'), 'default_lang' => (in_array(post('default_lang'), ['fr', 'en'], true) ? post('default_lang') : 'ar'), 'timezone' => 'Africa/Algiers',
             'deploy_token' => bin2hex(random_bytes(20)),
             'demo' => true,   // bouton « Essayer la démo » (crèche fictive isolée) ; false pour le désactiver
         ];
@@ -70,6 +70,6 @@ if (is_post()) {
 <label>Nom<input name="admin_name" value="<?= $old('admin_name') ?>" required></label>
 <label>E-mail<input type="email" name="admin_email" value="<?= $old('admin_email') ?>" required></label>
 <label>Mot de passe (8+)<input type="password" name="admin_pass" minlength="8" required></label>
-<label>Langue par défaut<select name="default_lang"><option value="ar">العربية</option><option value="fr" <?= ($_POST['default_lang'] ?? '') === 'fr' ? 'selected' : '' ?>>Français</option></select></label>
+<label>Langue par défaut<select name="default_lang"><option value="ar">العربية</option><option value="en" <?= ($_POST['default_lang'] ?? '') === 'en' ? 'selected' : '' ?>>English</option><option value="fr" <?= ($_POST['default_lang'] ?? '') === 'fr' ? 'selected' : '' ?>>Français</option></select></label>
 <button class="btn primary">Installer</button>
 </form></body></html>

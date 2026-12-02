@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Contenu commun des kits Mahd (FR / EN / AR). Aucune donnée réelle : tout vient de la démo fictive.
-Règles vitrine : aucun numéro de téléphone, aucune adresse GitHub ; contact = formulaire de https://jawladev.com et contact@jawladev.com."""
+Règles vitrine : aucun numéro de téléphone, aucune adresse GitHub ; contact = formulaire de https://jawladev.com et mahd@jawladev.com."""
 URL = "https://mahd.jawladev.com/"
 VITRINE = "https://jawladev.com/"
-MAIL = "contact@jawladev.com"
+MAIL = "mahd@jawladev.com"
 BLUE, NAVY, PEACH, INK = "#3f6fa3", "#1f3a5a", "#f3dcc0", "#1d2733"
 
 L = {

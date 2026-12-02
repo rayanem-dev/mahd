@@ -23,7 +23,7 @@ function chrome_foot(bool $install = true): string
         '⚠ Le site est en retard : à publier (patienter 1 à 2 minutes)' => 'bdp_late_site'];
     foreach ($map as $fr => $key) $labels[$fr] = t($key);
     $cfg = [
-        'copy' => $L === 'ar' ? '© 2026 JawlaDev — جميع الحقوق محفوظة' : '© 2026 JawlaDev — Tous droits réservés', 'lang' => $L, 'version' => APP_VERSION, 'versionUrl' => $base . '/version.json', 'labels' => $labels,
+        'copy' => ['ar' => '© 2026 JawlaDev — جميع الحقوق محفوظة', 'en' => '© 2026 JawlaDev — All rights reserved'][$L] ?? '© 2026 JawlaDev — Tous droits réservés', 'lang' => $L, 'version' => APP_VERSION, 'versionUrl' => $base . '/version.json', 'labels' => $labels,
         'privacy' => [t('privacy'), url('confidentialite')], 'terms' => [t('terms'), url('conditions')],
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
@@ -34,7 +34,7 @@ function chrome_foot(bool $install = true): string
         . 'copyright:C.copy,copyrightLien:{texte:"JawlaDev",href:"https://jawladev.com"},'
         . 'liens:[{label:C.privacy[0],href:C.privacy[1]},{label:C.terms[0],href:C.terms[1]}],'
         . 'actualiser:function(){location.reload();},'
-        . 'langues:[["fr","Français"],["ar","العربية"]],langue:C.lang,cle:"mahd",'
+        . 'langues:[["fr","Français"],["ar","العربية"],["en","English"]],langue:C.lang,cle:"mahd",'
         . 't:function(s){return C.labels[s]||s;},'
         . 'surLangue:function(c){if(c!==C.lang){var u=new URL(location.href);u.searchParams.set("lang",c);location.href=u.toString();}}});'
         . 'BasDePage.langue(C.lang);';   // le serveur reste maître de la langue

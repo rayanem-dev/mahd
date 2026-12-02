@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-12-01 (installateur durci : reconnexion MySQL 2006/2013, champs conservés)_
+_Dernière mise à jour : 2026-12-01 (interface anglaise, signature « JawlaDev », contact mahd@)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -21,6 +21,10 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - Thème sombre : variables `:root[data-theme="dark"]` dans `app.css`.
 
 - **Installateur** (2026-12-01) : `MySQL server has gone away` (2006) sur hébergement mutualisé → une reconnexion automatique par instruction du schéma, message d'aide (essayer `127.0.0.1`, privilèges de l'utilisateur dans cPanel), formulaire repeuplé après erreur (sauf mots de passe). Version `2026.12.01.1`.
+
+- **Anglais** (2026-12-01) : `src/lang_en.php` (255 clés ; une clé absente retombe sur le français). Sélecteur de langue du bas de page : FR / AR / EN. Pages légales : pas de version anglaise validée → repli sur le français. Données de la démo : en anglais l'interface est anglaise mais les données fictives restent en français.
+- **Kit** : e-mails signés « JawlaDev » seul ; contact `mahd@jawladev.com` (kit, pages légales) ; PDF et présentations régénérés. À refaire : captures `?lang=en` pour la version anglaise du kit.
+- **Secrets GitHub** à créer : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`, `DEPLOY_TOKEN` (après l'installation) ; options `FTP_PROTOCOL`, `APP_URL` ; `ANTHROPIC_API_KEY` pour l'agent Mahd (`mahd.yml`).
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

@@ -1,7 +1,7 @@
 <?php
 /** Rendu d'une page légale (pas de connexion requise). $doc = 'privacy' | 'terms'. */
 $all = require __DIR__ . '/../src/legal.php';
-$d = $all[lang()][$doc];
+$d = ($all[lang()] ?? $all['fr'])[$doc];   // pas de texte légal anglais validé : repli sur le français
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($d['title']) ?> — Mahd</title><?= chrome_head() ?>
