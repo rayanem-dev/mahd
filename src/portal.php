@@ -1,0 +1,121 @@
+<?php
+declare(strict_types=1);
+/* Portail parents : accès en LECTURE SEULE (présence, paiements et reçus, messages reçus). Compte par parent, créé par le directeur :
+   il génère un lien d'invitation à usage unique (7 jours) que le parent ouvre pour choisir son mot de passe (seule l'empreinte du jeton est stockée).
+   Connexion par téléphone ou e-mail + mot de passe, session SÉPARÉE de celle de l'équipe ($_SESSION['portal']). Toutes les requêtes portent
+   un creche_id et un parent_id explicites : un parent ne voit que ses propres enfants. Aucun blocage après échecs (décision du propriétaire). */
+
+const PT_INVITE_DAYS = 7;
+
+function pt_phone_key(?string $p): string { $d = preg_replace('/\D+/', '', (string)$p); return strlen($d) >= 6 ? substr($d, -9) : ''; }
+
+/** Crée (ou renouvelle) l'invitation d'un parent de la crèche courante ; renvoie le jeton en clair, ou null si le parent n'existe pas. */
+function pt_invite(int $parentId): ?string
+{
+    $p = row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$parentId, cid()]);
+    if (!$p) return null;
+    $raw = bin2hex(random_bytes(24));
+    q('INSERT INTO portal_accounts (creche_id,parent_id,invite_hash,invite_expires,phone_key,email_key) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL ' . PT_INVITE_DAYS . ' DAY),?,?)
+       ON DUPLICATE KEY UPDATE invite_hash=VALUES(invite_hash), invite_expires=VALUES(invite_expires), phone_key=VALUES(phone_key), email_key=VALUES(email_key), active=1',
+        [cid(), $parentId, hash('sha256', $raw), pt_phone_key($p['phone']) ?: null, strtolower(trim((string)($p['email'] ?? ''))) ?: null]);
+    return $raw;
+}
+function pt_link(string $raw): string { return app_base_url() . '/index.php?p=portal_setup&t=' . $raw; }
+function pt_set_active(int $parentId, bool $on): void { q('UPDATE portal_accounts SET active=? WHERE parent_id=? AND creche_id=?', [$on ? 1 : 0, $parentId, cid()]); }
+/** État du compte d'un parent (côté équipe) : none | invited | expired | active | off. */
+function pt_state(int $parentId): array
+{
+    try { $a = row('SELECT * FROM portal_accounts WHERE parent_id=? AND creche_id=?', [$parentId, cid()]); } catch (Throwable $e) { return ['state' => 'none']; }
+    if (!$a) return ['state' => 'none'];
+    if (!(int)$a['active']) return ['state' => 'off', 'last' => $a['last_login']];
+    if ($a['password_hash']) return ['state' => 'active', 'last' => $a['last_login']];
+    return ['state' => ($a['invite_expires'] && $a['invite_expires'] > date('Y-m-d H:i:s')) ? 'invited' : 'expired', 'until' => $a['invite_expires']];
+}
+
+/** Compte correspondant à un lien d'invitation valide (non expiré, actif). Public : la crèche vient de l'enregistrement. */
+function pt_for_invite(string $raw): ?array
+{
+    if (!preg_match('/^[a-f0-9]{48}$/', $raw)) return null;
+    try {
+        return row('SELECT a.id, a.creche_id, a.parent_id, p.full_name, p.phone, p.email FROM portal_accounts a JOIN parents p ON p.id=a.parent_id AND p.creche_id=a.creche_id
+                    WHERE a.invite_hash=? AND a.invite_expires > NOW() AND a.active=1', [hash('sha256', $raw)]);
+    } catch (Throwable $e) { return null; }
+}
+/** Choisit le mot de passe via l'invitation ; null si OK, sinon code d'erreur (token | short | match). */
+function pt_set_password(string $raw, string $pw, string $pw2): ?string
+{
+    $a = pt_for_invite($raw);
+    if (!$a) return 'token';
+    if (strlen($pw) < 8) return 'short';
+    if ($pw !== $pw2) return 'match';
+    q('UPDATE portal_accounts SET password_hash=?, invite_hash=NULL, invite_expires=NULL WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $a['id'], $a['creche_id']]);
+    return null;
+}
+
+/** La crèche du parent est-elle utilisable (active, pas suspendue par la licence) ? */
+function pt_creche_ok(int $cid): bool
+{
+    $c = row('SELECT active FROM creches WHERE id=?', [$cid]);
+    return $c && (int)$c['active'] === 1 && ms_state($cid)['state'] !== 'suspendu';
+}
+/** Connexion : renvoie null si OK, sinon 'bad' (identifiants) ou 'suspended'. */
+function pt_login(string $ident, string $pw): ?string
+{
+    $ident = trim($ident);
+    if ($ident === '' || mb_strlen($ident) > 150 || $pw === '') return 'bad';
+    if (str_contains($ident, '@')) { $col = 'email_key'; $key = strtolower($ident); } else { $col = 'phone_key'; $key = pt_phone_key($ident); }
+    if ($key === '') return 'bad';
+    try {
+        $cands = rows("SELECT a.id, a.creche_id, a.parent_id, a.password_hash FROM portal_accounts a WHERE a.$col=? AND a.active=1 AND a.password_hash IS NOT NULL LIMIT 10", [$key]);
+    } catch (Throwable $e) { return 'bad'; }
+    $susp = false;
+    foreach ($cands as $a) {
+        if (!password_verify($pw, (string)$a['password_hash'])) continue;
+        if (!pt_creche_ok((int)$a['creche_id'])) { $susp = true; continue; }
+        q('UPDATE portal_accounts SET last_login=NOW() WHERE id=? AND creche_id=?', [$a['id'], $a['creche_id']]);
+        session_regenerate_id(true);
+        $_SESSION['portal'] = ['aid' => (int)$a['id'], 'cid' => (int)$a['creche_id'], 'pid' => (int)$a['parent_id']];
+        return null;
+    }
+    return $susp ? 'suspended' : 'bad';
+}
+/** Session parent encore valide (compte actif, crèche utilisable) ; sinon null et la session est fermée. */
+function pt_session(): ?array
+{
+    $s = $_SESSION['portal'] ?? null;
+    if (!$s) return null;
+    try {
+        $ok = row('SELECT a.id FROM portal_accounts a WHERE a.id=? AND a.creche_id=? AND a.parent_id=? AND a.active=1 AND a.password_hash IS NOT NULL', [$s['aid'], $s['cid'], $s['pid']]);
+    } catch (Throwable $e) { $ok = null; }
+    if (!$ok || !pt_creche_ok((int)$s['cid'])) { unset($_SESSION['portal']); return null; }
+    return $s;
+}
+
+/** Tout ce que voit un parent (explicite : crèche + parent). */
+function pt_data(int $cid, int $pid): array
+{
+    $today = date('Y-m-d'); $cur = rp_set($cid, 'currency_label', 'DA');
+    $par = row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$pid, $cid]);
+    $cr = row('SELECT * FROM creches WHERE id=?', [$cid]);
+    $kids = rows("SELECT c.* FROM children c JOIN child_parent cp ON cp.child_id=c.id WHERE cp.parent_id=? AND c.creche_id=? AND c.status='active' ORDER BY c.first_name", [$pid, $cid]);
+    $out = [];
+    foreach ($kids as $k) {
+        $att = rows('SELECT day, status, check_in, check_out, dropped_by, picked_by FROM attendance WHERE child_id=? AND creche_id=? AND day>=? ORDER BY day DESC', [$k['id'], $cid, date('Y-m-d', strtotime('-13 days'))]);
+        $months = [];
+        for ($i = 0; $i < 3; $i++) {
+            $per = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
+            if ($per < substr((string)$k['enroll_date'], 0, 7) || ($k['leave_date'] && $per > substr((string)$k['leave_date'], 0, 7))) continue;
+            $due = (float)$k['monthly_fee'];
+            $paid = (float)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE creche_id=? AND child_id=? AND kind='monthly' AND period=?", [$cid, $k['id'], $per]);
+            $last = (int)val("SELECT COALESCE(MAX(id),0) FROM payments WHERE creche_id=? AND child_id=? AND kind='monthly' AND period=?", [$cid, $k['id'], $per]);
+            $months[] = ['period' => $per, 'due' => $due, 'paid' => $paid, 'rest' => max(0.0, $due - $paid), 'full' => $due > 0 && $paid >= $due, 'last' => $last];
+        }
+        $out[] = ['child' => $k, 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
+    }
+    $pays = rows("SELECT p.id, p.amount, p.paid_at, p.period, p.kind, c.first_name FROM payments p JOIN children c ON c.id=p.child_id AND c.creche_id=p.creche_id JOIN child_parent cp ON cp.child_id=c.id
+                  WHERE p.creche_id=? AND cp.parent_id=? ORDER BY p.paid_at DESC, p.id DESC LIMIT 10", [$cid, $pid]);
+    foreach ($pays as &$p) $p['token'] = rc_token((int)$p['id'], $cid);
+    unset($p);
+    $msgs = rows("SELECT body, kind, COALESCE(sent_at, created_at) AS at FROM messages WHERE creche_id=? AND parent_id=? AND status='sent' ORDER BY id DESC LIMIT 15", [$cid, $pid]);
+    return ['parent' => $par, 'creche' => $cr, 'kids' => $out, 'pays' => $pays, 'msgs' => $msgs, 'cur' => $cur];
+}
