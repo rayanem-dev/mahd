@@ -4,6 +4,7 @@ if (is_post()) {
     q('UPDATE creches SET name=?, phone=?, address=?, currency=?, open_time=?, close_time=? WHERE id=?',
         [post('name', creche()['name']), post('phone') ?: null, post('address') ?: null, post('currency_label', 'DA'), post('open_time', '06:30') . ':00', post('close_time', '18:30') . ':00', cid()]);
     set_setting('currency_label', post('currency_label', 'DA'));
+    set_setting('contact_email', filter_var(trim(post('contact_email')), FILTER_VALIDATE_EMAIL) ? trim(post('contact_email')) : '');
     set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
     set_setting('sections', post('sections'));
     set_setting('ratio_max', (string)max(1, (int)post('ratio_max', '6')));
@@ -26,6 +27,7 @@ $c = creche();
   <label><?= e(t('creche_name')) ?><input name="name" value="<?= e($c['name']) ?>" required></label>
   <label><?= e(t('phone')) ?><input name="phone" class="ltr" value="<?= e($c['phone']) ?>"></label>
   <label class="span2"><?= e(t('address')) ?><input name="address" value="<?= e($c['address']) ?>"></label>
+  <label class="span2"><?= e(t('contact_email')) ?><input type="email" name="contact_email" class="ltr" value="<?= e(setting('contact_email', '')) ?>" placeholder="contact@ma-creche.dz"><small class="muted"><?= e(t('contact_email_hint')) ?></small></label>
   <label><?= e(t('currency')) ?><input name="currency_label" value="<?= e(setting('currency_label', 'DA')) ?>"></label>
   <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>

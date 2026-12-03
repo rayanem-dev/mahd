@@ -116,5 +116,5 @@ function rc_email(array $d, string $link): ?string
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return 'e-mail invalide';
     $html = '<div style="background:#e9eef4;padding:16px">' . rc_card($d) . '<p style="text-align:center;font:12px Arial;color:#667789"><a href="' . e($link) . '">' . e(t('rc_msg_label')) . '</a></p></div>';
     $text = rc_message($d, $link);
-    return mail_send($to, t('rc_subject') . ' ' . $d['id'] . ' — ' . $d['creche']['name'], $html, $text);
+    return mail_send($to, t('rc_subject') . ' ' . $d['id'] . ' — ' . $d['creche']['name'], $html, $text, [], mail_opts_for((int)$d['cid']));
 }

@@ -448,4 +448,21 @@ sql(f"UPDATE parents SET phone='' WHERE id={pn}")
 chk('fiche : alerte « pas de téléphone »', 'Pas de téléphone' in Ad.get('children', a='file', id=cn))
 chk('formulaire d\'inscription : bloc parent présent, absent en modification', 'name="p_name"' in Ad.get('children', a='form') and 'name="p_name"' not in Ad.get('children', a='form', id=cn))
 chk('inscription : journal = 1 seule ligne de création par enfant', sql(f"SELECT COUNT(*) FROM activity_log WHERE action='child.create' AND label LIKE 'ZZANouveau%'") == '1')
+
+# ---- 13. e-mails : nom de la crèche comme expéditeur, « Répondre à » = e-mail de la crèche
+from email.header import decode_header, make_header
+Ad.post('settings', {'name': 'ZZA Crèche Étoile', 'phone': '0555123456', 'currency_label': 'DA', 'open_time': '07:00', 'close_time': '18:30', 'late_after': '09:30', 'ratio_max': '6', 'sections': 'ZZASect', 'contact_email': 'contact@zza.dz'})
+sql(f"DELETE FROM settings WHERE creche_id={a['cid']} AND k IN ('report_users','report_extra')"); FakeSmtp.mails.clear()
+Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
+hm = email.message_from_string(FakeSmtp.mails[0]['raw']) if FakeSmtp.mails else None
+frm = str(make_header(decode_header(hm['From']))) if hm else ''
+chk('e-mail : expéditeur = nom de la crèche (accents compris), adresse de Mahd', 'ZZA Crèche Étoile' in frm and 'mahd@test.dz' in frm, frm)
+chk('e-mail : Répondre à = e-mail de la crèche', hm is not None and hm['Reply-To'] == '<contact@zza.dz>', str(hm['Reply-To'] if hm else ''))
+Ad.post('settings', {'name': 'ZZA Crèche', 'phone': '0555123456', 'currency_label': 'DA', 'open_time': '07:00', 'close_time': '18:30', 'late_after': '09:30', 'ratio_max': '6', 'sections': 'ZZASect', 'contact_email': 'pas-un-email'})
+chk('e-mail : adresse de réponse invalide ignorée', sql(f"SELECT v FROM settings WHERE creche_id={a['cid']} AND k='contact_email'") == '')
+FakeSmtp.mails.clear(); Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
+hm = email.message_from_string(FakeSmtp.mails[0]['raw']) if FakeSmtp.mails else None
+chk('e-mail : sans adresse de réponse, pas d\'en-tête Reply-To', hm is not None and hm['Reply-To'] is None and 'ZZA Cr' in str(make_header(decode_header(hm['From']))))
+chk('e-mail : réglage visible dans le formulaire', 'name="contact_email"' in Ad.get('settings'))
+chk('e-mail : l\'e-mail de la crèche A n\'apparaît pas chez B', 'contact@zza.dz' not in Bc.get('settings'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
