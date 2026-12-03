@@ -71,18 +71,34 @@ $cfgSel = $rcfg['users'];
 
 <h2><?= e(t('rp_settings')) ?></h2>
 <?php if (mail_cfg()): ?><p class="alert ok">✔ <?= e(t('rp_smtp_ok')) ?></p><?php else: ?><p class="alert warn"><?= e(t('rp_smtp_missing')) ?><br><small class="ltr" style="display:block;opacity:.85"><?= e(mail_diag()) ?></small></p><?php endif; ?>
-<form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="config"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>">
-  <label class="row"><input type="checkbox" name="on" value="1" <?= $rcfg['on'] ? 'checked' : '' ?>> <?= e(t('rp_on')) ?></label>
-  <label><?= e(t('rp_time_label')) ?><input type="time" name="time" value="<?= e($rcfg['time']) ?>"></label>
-  <div class="span2"><b><?= e(t('rp_days')) ?></b><div class="row wrap"><?php for ($d = 0; $d <= 6; $d++): ?><label class="row"><input type="checkbox" name="days[]" value="<?= $d ?>" <?= in_array($d, $rcfg['days'], true) ? 'checked' : '' ?>> <?= e(t('rp_dow_' . $d)) ?></label><?php endfor; ?></div></div>
-  <label><?= e(t('rp_lang')) ?><select name="lang"><?php foreach (['fr' => 'Français', 'ar' => 'العربية', 'en' => 'English'] as $k => $n): ?><option value="<?= $k ?>" <?= $rcfg['lang'] === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
-  <div><b><?= e(t('rp_recipients')) ?></b><?php foreach ($directors as $u): ?><label class="row"><input type="checkbox" name="users[]" value="<?= (int)$u['id'] ?>" <?= $cfgSel === null || in_array((int)$u['id'], $cfgSel, true) ? 'checked' : '' ?>> <?= e($u['name']) ?> <span class="muted small ltr"><?= e($u['email']) ?></span></label><?php endforeach; ?></div>
-  <label class="span2"><?= e(t('rp_extra')) ?><textarea name="extra" rows="2" placeholder="proprietaire@exemple.com"><?= e((string)rp_set($cid, 'report_extra', '')) ?></textarea><span class="muted small"><?= e(t('rp_extra_hint')) ?></span></label>
-  <label class="row"><input type="checkbox" name="attach" value="1" <?= $rcfg['attach'] ? 'checked' : '' ?>> <?= e(t('rp_attach')) ?></label>
-  <label class="row"><input type="checkbox" name="skip_empty" value="1" <?= $rcfg['skip_empty'] ? 'checked' : '' ?>> <?= e(t('rp_skip_empty')) ?></label>
-  <label class="row"><input type="checkbox" name="weekly_on" value="1" <?= $rcfg['weekly_on'] ? 'checked' : '' ?>> <?= e(t('rp_weekly_on')) ?></label>
-  <label><?= e(t('rp_weekly_day')) ?><select name="weekly_day"><?php for ($d = 0; $d <= 6; $d++): ?><option value="<?= $d ?>" <?= $rcfg['weekly_day'] === $d ? 'selected' : '' ?>><?= e(t('rp_dow_' . $d)) ?></option><?php endfor; ?></select></label>
-  <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div></form>
+<form method="post" class="rpf"><?= csrf_field() ?><input type="hidden" name="act" value="config"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>">
+  <div class="card">
+    <h3>📅 <?= e(t('rp_sec_daily')) ?></h3>
+    <label class="check"><input type="checkbox" name="on" value="1" <?= $rcfg['on'] ? 'checked' : '' ?>> <?= e(t('rp_on')) ?></label>
+    <div class="fld2">
+      <label><?= e(t('rp_time_label')) ?><input type="time" name="time" value="<?= e($rcfg['time']) ?>"></label>
+      <label><?= e(t('rp_lang')) ?><select name="lang"><?php foreach (['fr' => 'Français', 'ar' => 'العربية', 'en' => 'English'] as $k => $n): ?><option value="<?= $k ?>" <?= $rcfg['lang'] === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
+    </div>
+    <div class="flbl"><?= e(t('rp_days')) ?></div>
+    <div class="chips"><?php for ($d = 0; $d <= 6; $d++): ?><label class="chip"><input type="checkbox" name="days[]" value="<?= $d ?>" <?= in_array($d, $rcfg['days'], true) ? 'checked' : '' ?>><span><?= e(t('rp_dow_' . $d)) ?></span></label><?php endfor; ?></div>
+  </div>
+  <div class="card">
+    <h3>👥 <?= e(t('rp_recipients')) ?></h3>
+    <?php foreach ($directors as $u): ?><label class="check"><input type="checkbox" name="users[]" value="<?= (int)$u['id'] ?>" <?= $cfgSel === null || in_array((int)$u['id'], $cfgSel, true) ? 'checked' : '' ?>> <span><?= e($u['name']) ?> <span class="muted small ltr"><?= e($u['email']) ?></span></span></label><?php endforeach; ?>
+    <label class="top-gap"><?= e(t('rp_extra')) ?><textarea name="extra" rows="2" placeholder="proprietaire@exemple.com"><?= e((string)rp_set($cid, 'report_extra', '')) ?></textarea><span class="muted small"><?= e(t('rp_extra_hint')) ?></span></label>
+  </div>
+  <div class="card">
+    <h3>⚙ <?= e(t('rp_sec_options')) ?></h3>
+    <label class="check"><input type="checkbox" name="attach" value="1" <?= $rcfg['attach'] ? 'checked' : '' ?>> <?= e(t('rp_attach')) ?></label>
+    <label class="check"><input type="checkbox" name="skip_empty" value="1" <?= $rcfg['skip_empty'] ? 'checked' : '' ?>> <?= e(t('rp_skip_empty')) ?></label>
+  </div>
+  <div class="card">
+    <h3>🗓 <?= e(t('rp_sec_weekly')) ?></h3>
+    <label class="check"><input type="checkbox" name="weekly_on" value="1" <?= $rcfg['weekly_on'] ? 'checked' : '' ?>> <?= e(t('rp_weekly_on')) ?></label>
+    <div class="fld2"><label><?= e(t('rp_weekly_day')) ?><select name="weekly_day"><?php for ($d = 0; $d <= 6; $d++): ?><option value="<?= $d ?>" <?= $rcfg['weekly_day'] === $d ? 'selected' : '' ?>><?= e(t('rp_dow_' . $d)) ?></option><?php endfor; ?></select></label></div>
+  </div>
+  <button class="btn primary"><?= e(t('save')) ?></button>
+</form>
 
 <h2><?= e(t('rp_history')) ?></h2>
 <div class="card"><table><tr><th><?= e(t('date')) ?></th><th><?= e(t('rp_page_title')) ?></th><th><?= e(t('rp_to')) ?></th><th><?= e(t('rp_result')) ?></th></tr>

@@ -84,3 +84,15 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 [hidden]{display:none!important}
 .live-none{padding:8px 4px}
+
+/* Formulaire du rapport : sections alignées, cases à cocher en ligne, jours en pastilles */
+.rpf h3{margin:0 0 10px;font-size:1.02rem}
+.rpf label.check{padding:5px 0;cursor:pointer}.rpf label.check input{width:18px;height:18px;flex:none;margin:0}
+.rpf .fld2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.rpf .flbl{font-size:.85rem;color:var(--muted);margin:12px 0 6px}
+.rpf .chips{display:flex;flex-wrap:wrap;gap:8px}
+.rpf label.chip{position:relative;flex-direction:row;cursor:pointer}.rpf label.chip input{position:absolute;opacity:0;width:0;height:0}
+.rpf label.chip span{padding:7px 14px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:.9rem;user-select:none}
+.rpf label.chip input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.rpf label.chip input:focus-visible+span{outline:2px solid var(--pri-d);outline-offset:2px}
+@media(max-width:700px){.rpf .fld2{grid-template-columns:1fr}}
