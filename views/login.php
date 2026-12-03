@@ -6,6 +6,7 @@ if (is_post()) {
     if ($u && password_verify($_POST['password'] ?? '', $u['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['uid'] = (int)$u['id'];
+        if ($u['creche_id']) act_log('login', 'user', (int)$u['id'], $u['name'], '', (int)$u['creche_id'], $u);
         redirect(url('dashboard'));
     }
     flash(t('bad_login'), 'err');

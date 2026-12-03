@@ -21,3 +21,5 @@
 - 2026-12-03 · isolation vérifiée par test d'attaque croisée + audit SQL en CI · une fuite entre crèches serait fatale commercialement
 - 2026-12-03 · sauvegarde = zip (SQL + documents) dans storage/backups, déclenchée par cron HTTP à jeton dérivé du secret de déploiement · hébergement mutualisé sans SSH ; pas de secret supplémentaire à stocker
 - 2026-12-03 · mot de passe oublié par e-mail + lien généré par l'éditeur en secours ; aucun verrouillage de connexion · e-mail mutualisé peu fiable ; décision du propriétaire : indulgence
+- 2026-12-04 · journal d'activité par crochet unique (comparaison avant/après, aucune vue modifiée), visible du directeur seul, durée illimitée · demande du propriétaire
+- 2026-12-04 · rapport journalier/hebdo par e-mail via SMTP maison + cron unique à jeton ; exports Excel natifs (.xlsx) et PDF par impression · remplace les CSV ; pas de bibliothèque PDF sur mutualisé

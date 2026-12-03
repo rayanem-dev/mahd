@@ -15,7 +15,7 @@ session_start();
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.03.3';
+const APP_VERSION = '2026.12.04.1';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -37,6 +37,7 @@ function q(string $sql, array $params = []): PDOStatement
 {
     $st = db()->prepare($sql);
     $st->execute($params);
+    if (preg_match('/^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i', $sql)) $GLOBALS['db_writes'] = ($GLOBALS['db_writes'] ?? 0) + $st->rowCount();   // sert au journal d'activité
     return $st;
 }
 function row(string $sql, array $p = []): ?array { $r = q($sql, $p)->fetch(); return $r ?: null; }
@@ -251,6 +252,11 @@ function pending_count(): int { return (int)val("SELECT COUNT(*) FROM messages W
 
 require __DIR__ . '/backup.php';
 require __DIR__ . '/auth_reset.php';
+require __DIR__ . '/activity.php';
+require __DIR__ . '/xlsx.php';
+require __DIR__ . '/doc.php';
+require __DIR__ . '/mailer.php';
+require __DIR__ . '/report.php';
 require __DIR__ . '/multisite.php';
 require __DIR__ . '/demo.php';
 require __DIR__ . '/chrome.php';

@@ -15,6 +15,7 @@ if (is_post() && str_starts_with(post('act'), 'bk_')) {
     $act = post('act'); $bk = fn() => redirect(url('clients', ['tab' => 'backups']));
     try {
         if ($act === 'bk_now') { $f = backup_create(db(), 'manuel'); ms_audit('backup_create', basename($f)); flash(t('bk_done') . ' : ' . basename($f)); }
+        elseif ($act === 'bk_mailtest') { $e = mail_send(post('to'), 'Mahd — test', '<p>Mahd : ' . e(t('rp_test_ok')) . ' ✔</p>'); $e === null ? flash(t('rp_test_ok') . ' : ' . post('to')) : flash(t('rp_test_fail') . ' (' . $e . ')', 'err'); }
         elseif ($act === 'bk_delete' && ($f = backup_path(post('name')))) { @unlink($f); ms_audit('backup_delete', basename($f)); flash(t('deleted')); }
         elseif ($act === 'bk_restore' && ($f = backup_path(post('name')))) {
             if (post('confirm') !== t('bk_confirm_word')) { flash(t('bk_confirm'), 'err'); $bk(); }
@@ -175,7 +176,7 @@ $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone)
 
 <?php elseif ($tab === 'backups'):
 $miss = backup_ready(); $list = backup_list(); $age = backup_age_hours();
-$cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) . '/backup-cron.php?token=' . backup_token();
+$cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) . '/cron.php?token=' . backup_token();
 ?>
 <?php if ($miss): ?><div class="alert err"><?= e(t('bk_missing')) ?> (<?= e($miss) ?>)</div><?php endif; ?>
 <?php if ($age === null): ?><div class="alert err"><?= e(t('bk_never')) ?></div><?php elseif ($age > 48): ?><div class="alert err"><?= e(str_replace('{h}', (string)$age, t('bk_old'))) ?></div><?php endif; ?>
@@ -190,7 +191,9 @@ $cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_
 </td></tr>
 <?php endforeach; if (!$list) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
 <form method="post" enctype="multipart/form-data" class="card row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_upload"><input type="file" name="file" accept=".zip" required><button class="btn small"><?= e(t('bk_upload')) ?></button></form>
-<div class="card"><b><?= e(t('bk_cron')) ?></b><p class="muted small"><?= e(t('bk_cron_hint')) ?></p><code class="ltr" style="word-break:break-all"><?= e($cron) ?></code></div>
+<div class="card"><b><?= e(t('rp_cron_title')) ?></b><p class="muted small"><?= e(t('rp_cron_hint')) ?></p><code class="ltr" style="word-break:break-all"><?= e($cron) ?></code></div>
+<div class="card"><b>✉ SMTP</b> — <?= mail_cfg() ? '<span class="tag ok">✔ ' . e(t('rp_smtp_ok')) . '</span>' : '<span class="muted">' . e(t('rp_smtp_missing')) . '</span>' ?>
+  <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="bk_mailtest"><input type="email" name="to" placeholder="<?= e(t('rp_test_to')) ?>" required><button class="btn small"><?= e(t('rp_smtp_test')) ?></button></form></div>
 
 <?php else: ?>
 <form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="config">
