@@ -192,7 +192,7 @@ $cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_
 <?php endforeach; if (!$list) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
 <form method="post" enctype="multipart/form-data" class="card row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_upload"><input type="file" name="file" accept=".zip" required><button class="btn small"><?= e(t('bk_upload')) ?></button></form>
 <div class="card"><b><?= e(t('rp_cron_title')) ?></b><p class="muted small"><?= e(t('rp_cron_hint')) ?></p><code class="ltr" style="word-break:break-all"><?= e($cron) ?></code></div>
-<div class="card"><b>✉ SMTP</b> — <?= mail_cfg() ? '<span class="tag ok">✔ ' . e(t('rp_smtp_ok')) . '</span>' : '<span class="muted">' . e(t('rp_smtp_missing')) . '</span>' ?>
+<div class="card"><b>✉ SMTP</b> — <?= mail_cfg() ? '<span class="tag ok">✔ ' . e(t('rp_smtp_ok')) . '</span>' : '<span class="muted">' . e(t('rp_smtp_missing')) . '</span><br><small class="ltr muted">' . e(mail_diag()) . '</small>' ?>
   <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="bk_mailtest"><input type="email" name="to" placeholder="<?= e(t('rp_test_to')) ?>" required><button class="btn small"><?= e(t('rp_smtp_test')) ?></button></form></div>
 
 <?php else: ?>

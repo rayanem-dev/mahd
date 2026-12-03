@@ -9,6 +9,17 @@ function mail_cfg(): ?array
     $s = $GLOBALS['cfg']['smtp'] ?? null;
     return is_array($s) && !empty($s['host']) ? $s : null;
 }
+/** Diagnostic (sans aucune valeur secrète) : pourquoi le SMTP n'est pas pris en compte. Chaîne vide si tout va bien. */
+function mail_diag(): string
+{
+    if (mail_cfg()) return '';
+    $f = realpath(__DIR__ . '/../config.php') ?: '(config.php introuvable)';
+    $c = is_array($GLOBALS['cfg'] ?? null) ? $GLOBALS['cfg'] : [];
+    $mt = is_file($f) ? date('Y-m-d H:i:s', (int)filemtime($f)) : '?';
+    if (!array_key_exists('smtp', $c)) return "Fichier lu : $f (modifié le $mt). Clés trouvées : " . implode(', ', array_keys($c)) . ". Aucune clé « smtp » : vérifiez que le bloc est bien dans CE fichier, avant la parenthèse ou le crochet final. Si vous venez de l'enregistrer, attendez 1 à 2 minutes (cache PHP du serveur) puis rechargez.";
+    if (!is_array($c['smtp'])) return "Fichier lu : $f. La clé « smtp » existe mais n'est pas un tableau ('smtp' => [ … ]).";
+    return "Fichier lu : $f. Le bloc « smtp » existe mais « host » est vide ou absent (clés du bloc : " . implode(', ', array_keys($c['smtp'])) . ').';
+}
 function mail_from(): array
 {
     $s = mail_cfg();

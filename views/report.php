@@ -23,7 +23,7 @@ if (is_post()) {
     if ($act === 'send') {
         [$ok, $note] = rp_send($cid, $day, $kind);
         if ($ok > 0) flash(str_replace('{n}', (string)$ok, t('rp_sent_ok')) . ($note ? ' (' . $note . ')' : ''));
-        else flash(($note === 'no_recipient' ? t('rp_no_recipient') : t('rp_sent_fail') . ' : ' . $note), 'err');
+        else flash(($note === 'no_recipient' ? t('rp_no_recipient') . ' — ' . t('rp_no_recipient_hint') : t('rp_sent_fail') . ' : ' . $note), 'err');
         $back();
     }
 }
@@ -66,11 +66,11 @@ $cfgSel = $cfg['users'];
   <a class="btn" href="<?= e($q(['a' => 'xlsx'])) ?>">📊 <?= e(t('rp_excel')) ?></a>
   <a class="btn" target="_blank" href="<?= e($q(['a' => 'print'])) ?>">📄 <?= e(t('rp_pdf')) ?></a>
   <form method="post" class="row" onsubmit="return confirm('<?= e(t('rp_send_confirm')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="send"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>"><button class="btn primary">✉ <?= e(t('rp_send_now')) ?></button></form>
-  <span class="muted small"><?= e(t('rp_to')) ?> : <?= $to ? e(implode(', ', $to)) : '<b>' . e(t('rp_no_recipient')) . '</b>' ?></span></div>
+  <span class="muted small"><?= e(t('rp_to')) ?> : <?= $to ? e(implode(', ', $to)) : '<b>' . e(t('rp_no_recipient')) . '</b> — ' . e(t('rp_no_recipient_hint')) ?></span></div>
 <div class="card" style="background:#fff;color:#1D2B3A;margin-top:12px"><?= $preview ?></div>
 
 <h2><?= e(t('rp_settings')) ?></h2>
-<?php if (mail_cfg()): ?><p class="alert ok">✔ <?= e(t('rp_smtp_ok')) ?></p><?php else: ?><p class="alert warn"><?= e(t('rp_smtp_missing')) ?></p><?php endif; ?>
+<?php if (mail_cfg()): ?><p class="alert ok">✔ <?= e(t('rp_smtp_ok')) ?></p><?php else: ?><p class="alert warn"><?= e(t('rp_smtp_missing')) ?><br><small class="ltr" style="display:block;opacity:.85"><?= e(mail_diag()) ?></small></p><?php endif; ?>
 <form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="config"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>">
   <label class="row"><input type="checkbox" name="on" value="1" <?= $cfg['on'] ? 'checked' : '' ?>> <?= e(t('rp_on')) ?></label>
   <label><?= e(t('rp_time_label')) ?><input type="time" name="time" value="<?= e($cfg['time']) ?>"></label>
