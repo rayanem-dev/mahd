@@ -37,6 +37,7 @@ if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
     <?php endforeach; ?>
     <?php if (is_director()): ?>
       <a href="<?= e(url('report')) ?>" class="<?= $page === 'report' ? 'on' : '' ?>"><span>📊</span> <?= e(t('nav_report')) ?></a>
+      <a href="<?= e(url('reports')) ?>" class="<?= $page === 'reports' ? 'on' : '' ?>"><span>📑</span> <?= e(rx('Rapports', 'التقارير', 'Reports')) ?></a>
       <a href="<?= e(url('activity')) ?>" class="<?= $page === 'activity' ? 'on' : '' ?>"><span>🧾</span> <?= e(t('nav_activity')) ?></a>
       <a href="<?= e(url('users')) ?>" class="<?= $page === 'users' ? 'on' : '' ?>"><span>🔑</span> <?= e(t('users')) ?></a><?php endif; ?>
   </nav>

@@ -28,3 +28,5 @@
 - 2026-12-04 · portail parents en lecture seule, invitation par lien du directeur, session séparée de l'équipe · pas d'écriture côté parent (aucune surface d'attaque sur les données) ; demande du propriétaire
 - 2026-12-04 · parent saisi dans le formulaire d'inscription + alertes sans parent · un enfant sans parent ne reçoit ni message ni reçu ni accès portail
 - 2026-12-04 · un seul SMTP pour toutes les crèches, nom d'expéditeur et « Répondre à » par crèche · une boîte par crèche serait trop lourde ; les parents sont joints par WhatsApp
+
+- 2026-12-05 · rapports = jeux de données génériques rendus par un seul moteur (écran, Excel, PDF) · ajouter un rapport ne demande qu'un constructeur ; lecture seule, direction uniquement
