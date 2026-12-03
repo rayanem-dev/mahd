@@ -9,6 +9,8 @@ return [
         'pt_access' => 'فضاء الأولياء', 'pt_st_none' => 'لا يوجد حساب', 'pt_st_invited' => 'تمت الدعوة — صالحة حتى', 'pt_st_expired' => 'انتهت صلاحية الدعوة', 'pt_st_active' => 'حساب نشط — آخر دخول',
         'pt_st_off' => 'الحساب معطّل', 'pt_invite' => 'إنشاء رابط دعوة', 'pt_invite_new' => 'رابط دعوة جديد', 'pt_off' => 'تعطيل الحساب', 'pt_on' => 'إعادة التفعيل', 'pt_link_ready' => 'رابط الدعوة (صالح 7 أيام)',
         'pt_send_wa' => '💬 إرسال عبر واتساب', 'pt_msg' => 'مرحبا {name}، يمكنكم متابعة أطفالكم في {creche} عبر هذا الرابط: {url} (صالح 7 أيام)', 'pt_need_contact' => 'أضيفوا رقم هاتف أو بريدا إلكترونيا للولي أولا.',
+        'cp_block' => 'الولي / المسؤول', 'cp_hint' => 'بدون ولي ولا هاتف: لا رسائل واتساب ولا وصولات مرسلة ولا فضاء أولياء.', 'cp_existing' => 'ولي مسجل (إخوة)', 'cp_name' => 'اسم الولي أو ولي جديد',
+        'cp_warn_none' => 'لا يوجد ولي مرتبط', 'cp_warn_phone' => 'لا يوجد رقم هاتف',
         'act_parent.portal_invite' => 'دعوة إلى فضاء الأولياء', 'act_parent.portal_off' => 'تعطيل فضاء الأولياء', 'act_parent.portal_on' => 'تفعيل فضاء الأولياء',
     ],
     'fr' => [
@@ -19,6 +21,8 @@ return [
         'pt_access' => 'Espace parents', 'pt_st_none' => 'Pas de compte', 'pt_st_invited' => "Invité — lien valable jusqu'au", 'pt_st_expired' => 'Invitation expirée', 'pt_st_active' => 'Compte actif — dernière connexion',
         'pt_st_off' => 'Compte désactivé', 'pt_invite' => "Générer le lien d'invitation", 'pt_invite_new' => 'Nouveau lien', 'pt_off' => 'Désactiver', 'pt_on' => 'Réactiver', 'pt_link_ready' => "Lien d'invitation (valable 7 jours)",
         'pt_send_wa' => '💬 Envoyer par WhatsApp', 'pt_msg' => 'Bonjour {name}, suivez vos enfants à {creche} avec ce lien : {url} (valable 7 jours)', 'pt_need_contact' => "Ajoutez d'abord un téléphone ou un e-mail au parent.",
+        'cp_block' => 'Parent / responsable', 'cp_hint' => "Sans parent ni téléphone : pas de messages WhatsApp, de reçus envoyés ni d'espace parents.", 'cp_existing' => 'Parent déjà enregistré (fratrie)', 'cp_name' => 'Nom du parent (ou nouveau parent)',
+        'cp_warn_none' => 'Aucun parent lié', 'cp_warn_phone' => 'Pas de téléphone',
         'act_parent.portal_invite' => 'Invitation espace parents', 'act_parent.portal_off' => 'Espace parents désactivé', 'act_parent.portal_on' => 'Espace parents réactivé',
     ],
     'en' => [
@@ -29,6 +33,8 @@ return [
         'pt_access' => 'Parent portal', 'pt_st_none' => 'No account', 'pt_st_invited' => 'Invited — link valid until', 'pt_st_expired' => 'Invitation expired', 'pt_st_active' => 'Active — last sign-in',
         'pt_st_off' => 'Account disabled', 'pt_invite' => 'Generate invitation link', 'pt_invite_new' => 'New link', 'pt_off' => 'Disable', 'pt_on' => 'Re-enable', 'pt_link_ready' => 'Invitation link (valid 7 days)',
         'pt_send_wa' => '💬 Send via WhatsApp', 'pt_msg' => 'Hello {name}, follow your children at {creche} with this link: {url} (valid 7 days)', 'pt_need_contact' => 'Add a phone number or e-mail to the parent first.',
+        'cp_block' => 'Parent / guardian', 'cp_hint' => 'Without a parent and phone: no WhatsApp messages, no receipts sent, no parent portal.', 'cp_existing' => 'Existing parent (siblings)', 'cp_name' => 'Parent name (or new parent)',
+        'cp_warn_none' => 'No parent linked', 'cp_warn_phone' => 'No phone number',
         'act_parent.portal_invite' => 'Parent portal invitation', 'act_parent.portal_off' => 'Parent portal disabled', 'act_parent.portal_on' => 'Parent portal re-enabled',
     ],
 ];
