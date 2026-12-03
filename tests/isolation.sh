@@ -13,3 +13,4 @@ C
 (cd "$T/app/public" && php -S 127.0.0.1:8098 >"$T/php.log" 2>&1 & echo $! >"$T/pid"); PID=$(cat "$T/pid"); sleep 1
 APP_DIR="$T/app" MAHD_URL=http://127.0.0.1:8098/index.php DB_NAME=iso python3 "$R/tests/isolation.py"
 php "$R/tests/backup.php" "$T/app" http://127.0.0.1:8098
+node "$R/tests/live_search.js"

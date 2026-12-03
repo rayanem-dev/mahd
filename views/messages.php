@@ -55,8 +55,9 @@ $sections = array_filter(array_map('trim', explode(',', (string)setting('section
   $queue = rows("SELECT m.*, p.full_name, p.phone, c.first_name, c.last_name FROM messages m JOIN parents p ON p.id=m.parent_id LEFT JOIN children c ON c.id=m.child_id
                  WHERE m.creche_id=? AND m.status='pending' ORDER BY m.id", [cid()]); ?>
   <p class="muted"><?= e(t('queue_note')) ?></p>
+  <?php if ($queue): ?><p><input type="search" placeholder="<?= e(t('search')) ?>" data-live="[data-live-item]" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p><?php endif; ?>
   <?php foreach ($queue as $m): ?>
-  <div class="card">
+  <div class="card" data-live-item>
     <div class="row between wrap"><div><strong><?= e($m['full_name']) ?></strong> <span class="muted ltr"><?= e($m['phone']) ?></span>
       <span class="tag"><?= e(t('k_' . $m['kind'])) ?></span></div>
       <div class="row">

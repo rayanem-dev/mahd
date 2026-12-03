@@ -289,7 +289,7 @@ if ($a === 'xlsx' || $a === 'print') {
 <a class="btn primary" href="<?= e(url('children', ['a' => 'form', 'st' => $st])) ?>">+ <?= e(t('add')) ?></a></div></div>
 <div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $st === $k ? 'on' : '' ?>" href="<?= e(url('children', ['st' => $k, 'yr' => $yr])) ?>"><?= e($label) ?> <span class="muted">(<?= (int)($counts[$k] ?? 0) ?>)</span></a><?php endforeach; ?></div>
 <form class="row wrap" method="get"><input type="hidden" name="p" value="children"><input type="hidden" name="st" value="<?= e($st) ?>">
-  <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search_hint')) ?>" class="grow">
+  <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search_hint')) ?>" class="grow" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off">
   <select name="yr" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('school_year')) ?></option><?php foreach ($years as $y): ?><option <?= $y === $yr ? 'selected' : '' ?>><?= e($y) ?></option><?php endforeach; ?></select>
   <select name="sec" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('section')) ?></option><?php foreach ($sections as $x): ?><option <?= $x === $sec ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?></select>
   <button class="btn"><?= e(t('search')) ?></button></form>

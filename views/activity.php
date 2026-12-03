@@ -44,17 +44,18 @@ $tone = fn(string $act) => str_contains($act, 'delete') ? 'bad' : (str_starts_wi
 <div class="row between wrap"><h1>🧾 <?= e(t('act_title')) ?> <span class="muted">(<?= $total ?>)</span></h1>
   <div class="row"><a class="btn" href="<?= e($qs(['a' => 'xlsx'])) ?>">📊 <?= e(t('export_excel')) ?></a><a class="btn" target="_blank" href="<?= e($qs(['a' => 'print'])) ?>">📄 <?= e(t('export_pdf')) ?></a></div></div>
 <p class="muted"><?= e(t('act_hint')) ?></p>
-<form method="get" class="card row wrap"><input type="hidden" name="p" value="activity">
+<form method="get" class="card row wrap" data-live-fetch><input type="hidden" name="p" value="activity">
   <label><?= e(t('act_from')) ?> <input type="date" name="from" value="<?= e($from) ?>"></label>
   <label><?= e(t('act_to')) ?> <input type="date" name="to" value="<?= e($to) ?>"></label>
   <label><?= e(t('act_user')) ?> <select name="user"><option value="0"><?= e(t('act_all')) ?></option><?php foreach ($users as $u): ?><option value="<?= (int)$u['user_id'] ?>" <?= $uid === (int)$u['user_id'] ? 'selected' : '' ?>><?= e($u['n']) ?></option><?php endforeach; ?></select></label>
   <label><?= e(t('act_group')) ?> <select name="group"><option value=""><?= e(t('act_all')) ?></option><?php foreach ($groups as $g => $_): ?><option value="<?= e($g) ?>" <?= $grp === $g ? 'selected' : '' ?>><?= e(t('grp_' . $g)) ?></option><?php endforeach; ?></select></label>
-  <input type="search" name="q" value="<?= e($search) ?>" placeholder="<?= e(t('act_search')) ?>">
+  <input type="search" name="q" value="<?= e($search) ?>" placeholder="<?= e(t('act_search')) ?>" autocomplete="off">
   <button class="btn primary"><?= e(t('search')) ?></button></form>
-<div class="card"><table>
+<div id="live-region"><div class="card"><table>
 <tr><th><?= e(t('date')) ?></th><th><?= e(t('rp_user')) ?></th><th><?= e(t('rp_action')) ?></th><th><?= e(t('rp_concerned')) ?></th><th><?= e(t('rp_detail')) ?></th></tr>
 <?php foreach ($list as $x): $l = $line($x); ?>
 <tr><td class="ltr muted" style="white-space:nowrap"><?= e(substr($l['at'], 0, 16)) ?></td><td><?= e($l['user']) ?> <span class="muted small"><?= e($l['role']) ?></span></td>
   <td><?php $tn = $tone($x['action']); ?><span class="tag <?= $tn === 'bad' ? 'bad' : ($tn === 'ok' ? 'ok' : '') ?>"><?= e($l['action']) ?></span></td><td><?= e($l['label']) ?></td><td class="muted small"><?= e($l['detail']) ?></td></tr>
 <?php endforeach; if (!$list) echo '<tr><td colspan="5" class="muted">' . e(t('act_empty')) . '</td></tr>'; ?></table></div>
 <?php if ($pages > 1): ?><div class="row center"><?php if ($pg > 1): ?><a class="btn small" href="<?= e($qs(['pg' => $pg - 1])) ?>">‹ <?= e(t('prev')) ?></a><?php endif; ?><span class="muted"><?= $pg ?> / <?= $pages ?></span><?php if ($pg < $pages): ?><a class="btn small" href="<?= e($qs(['pg' => $pg + 1])) ?>"><?= e(t('next')) ?> ›</a><?php endif; ?></div><?php endif; ?>
+</div>

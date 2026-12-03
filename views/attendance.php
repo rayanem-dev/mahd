@@ -121,9 +121,9 @@ function who_widget(int $childId): void
 <button class="btn small primary"><?= e(t('send_now')) ?></button></form></div>
 <?php endif; ?>
 
-<?php if ($isToday): ?>
+<?php if ($isToday): $scanCodes = array_values(array_filter(array_merge(array_column(rows('SELECT code FROM children WHERE creche_id=? AND status="active"', [cid()]), 'code'), array_column(rows('SELECT code FROM staff WHERE creche_id=? AND status="active"', [cid()]), 'code')))); ?>
 <form method="post" class="card row wrap scan"><?= csrf_field() ?><input type="hidden" name="act" value="scan">
-  <input id="code" name="code" placeholder="<?= e(t('scan_code')) ?>" autocomplete="off" autofocus class="grow ltr">
+  <input id="code" name="code" placeholder="<?= e(t('scan_code')) ?>" autocomplete="off" autofocus class="grow ltr" data-live="tr[data-kid]" data-none="<?= e(t('live_none')) ?>" data-codes="<?= e(json_encode($scanCodes)) ?>">
   <button class="btn primary"><?= e(t('scan')) ?></button>
   <button type="button" class="btn" id="cam"><?= e(t('camera')) ?></button>
   <video id="vid" playsinline muted hidden></video>
@@ -134,7 +134,7 @@ function who_widget(int $childId): void
 <div class="card"><table>
 <tr><th><?= e(t('full_name')) ?></th><th><?= e(t('job')) ?></th><th><?= e(t('check_in')) ?></th><th><?= e(t('check_out')) ?></th><th></th></tr>
 <?php foreach ($staff as $s): ?>
-<tr><td><?= e($s['full_name']) ?></td><td><?= e($s['job']) ?></td>
+<tr data-kid><td><?= e($s['full_name']) ?></td><td><?= e($s['job']) ?></td>
 <td class="ltr"><?= $s['check_in'] ? e(substr($s['check_in'], 0, 5)) : '<span class="tag warn">' . e(t('absent')) . '</span>' ?></td>
 <td class="ltr"><?= $s['check_out'] ? e(substr($s['check_out'], 0, 5)) : '—' ?></td>
 <td><?php if (!$s['check_in'] || !$s['check_out']): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="staff_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="day" value="<?= e($day) ?>">
@@ -159,7 +159,7 @@ function who_widget(int $childId): void
   $mp = main_parent((int)$k['id']);
   $noIn = !$k['check_in'];
   $isLate = $k['check_in'] && $k['check_in'] > $lateAfter; ?>
-<tr>
+<tr data-kid data-q="<?= e((int)$k['reg_no']) ?>">
   <td><span class="badge"><?= str_pad((string)$k['reg_no'], 3, '0', STR_PAD_LEFT) ?></span></td>
   <td><?= e(child_name($k)) ?><?php if ($k['allergies'] || $k['medical_notes']): ?> <span class="tag bad" title="<?= e($k['allergies'] . ' ' . $k['medical_notes']) ?>">⚠</span><?php endif; ?></td>
   <td class="ltr"><?php

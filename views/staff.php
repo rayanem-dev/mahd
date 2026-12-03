@@ -88,6 +88,7 @@ $total = array_sum(array_map(fn($r) => $r['status'] === 'active' ? $r['salary'] 
 ?>
 <div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><a class="btn primary" href="<?= e(url('staff', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div>
 <p class="muted"><?= e(t('total_salaries')) ?> : <strong><?= e(money($total)) ?></strong></p>
+<p><input type="search" placeholder="<?= e(t('search')) ?>" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p>
 <div class="cards">
 <?php foreach ($list as $s): ?>
   <div class="card kid <?= $s['status'] === 'left' ? 'dim' : '' ?>">
