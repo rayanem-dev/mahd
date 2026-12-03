@@ -20,3 +20,4 @@
 - 2026-12-03 · logique de licence en fonctions pures + BDD tolérante aux tables absentes · testable sans base ; déploiement FTP avant migrations
 - 2026-12-03 · isolation vérifiée par test d'attaque croisée + audit SQL en CI · une fuite entre crèches serait fatale commercialement
 - 2026-12-03 · sauvegarde = zip (SQL + documents) dans storage/backups, déclenchée par cron HTTP à jeton dérivé du secret de déploiement · hébergement mutualisé sans SSH ; pas de secret supplémentaire à stocker
+- 2026-12-03 · mot de passe oublié par e-mail + lien généré par l'éditeur en secours ; aucun verrouillage de connexion · e-mail mutualisé peu fiable ; décision du propriétaire : indulgence

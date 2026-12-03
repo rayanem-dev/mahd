@@ -17,8 +17,8 @@ class C:
         except urllib.error.HTTPError as e: s.last = e.read().decode('utf-8', 'replace'); s.url = str(e.code)
         return s.last
     def get(self, p, **a): return self._do(B + '?' + urllib.parse.urlencode({'p': p, **a}))
-    def post(self, p, data, tok='users', **a):
-        s=self; s.get(tok)
+    def post(self, p, data, tok='users', tokargs=None, **a):
+        s=self; s.get(tok, **(tokargs or {}))
         t = re.search(r'name="_csrf" value="([^"]+)"', s.last)
         d = {'_csrf': t.group(1) if t else '', **data}
         return s._do(urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': p, **a}), urllib.parse.urlencode(d).encode()))
@@ -168,4 +168,35 @@ except urllib.error.HTTPError as e: chk('directeur : téléchargement de sauvega
 S.post('clients', {'act': 'bk_restore', 'name': name, 'confirm': 'RESTAURER'}, tok='clients', tab='backups')
 chk('restauration confirmée : retour à la connexion', 'p=login' in S.url or 'Connexion' in S.last, S.url)
 chk('données conservées après restauration', sql("SELECT COUNT(*) FROM children")==n_children, sql("SELECT COUNT(*) FROM children"))
+# ---- 6. mot de passe oublié (indulgent : aucun verrouillage de la connexion)
+S = C(); S.post('login', {'email': 'super@t.dz', 'password': 'super-1234'}, tok='login')
+F = C(); F.post('forgot', {'email': 'empa@t.dz'}, tok='forgot'); neutral1 = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>|name="_csrf" value="[^"]+"', '', F.last))
+n0 = sql("SELECT COUNT(*) FROM password_resets")
+F2 = C(); F2.post('forgot', {'email': 'inconnu@t.dz'}, tok='forgot'); neutral2 = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>|name="_csrf" value="[^"]+"', '', F2.last))
+chk('oubli : réponse identique (compte inconnu / connu)', neutral1 == neutral2 and 'lien de réinitialisation' in neutral1, neutral1[:200])
+chk('oubli : un jeton pour le compte connu, aucun pour l\'inconnu', sql("SELECT COUNT(*) FROM password_resets WHERE user_id=(SELECT id FROM users WHERE email='empa@t.dz')")=='1' and sql("SELECT COUNT(*) FROM password_resets")==n0)
+chk('oubli : seule l\'empreinte est stockée', len(sql("SELECT token_hash FROM password_resets LIMIT 1")) == 64)
+for i in range(4): C().post('forgot', {'email': 'empa@t.dz'}, tok='forgot')
+chk('oubli : limite de 3 demandes / heure / compte', sql("SELECT COUNT(*) FROM password_resets WHERE user_id=(SELECT id FROM users WHERE email='empa@t.dz')")=='3', sql("SELECT COUNT(*) FROM password_resets"))
+# lien généré par l'éditeur (le directeur n'a pas d'e-mail fiable) : onglet Clients
+uid = sql("SELECT id FROM users WHERE email='empa@t.dz'")
+S.post('clients', {'act': 'pwlink', 'user_id': uid}, tok='clients'); mm = re.search(r'(http[^<\s"]*p=reset&amp;t=[a-f0-9]{48})', S.last)
+chk('super : lien de réinitialisation affiché', bool(mm), re.sub(r'<[^>]+>', ' ', S.last)[:300])
+link = mm.group(1).replace('&amp;', '&') if mm else ''; tok = link.split('t=')[-1]
+chk('lien : formulaire affiché', 'name="password2"' in C().get('reset', t=tok))
+R = C(); R.post('reset', {'password': 'court', 'password2': 'court'}, tok='reset', tokargs={'t': tok}, t=tok); chk('reset : mot de passe trop court refusé', 'trop court' in R.last)
+R.post('reset', {'password': 'nouveau-1234', 'password2': 'different-1234'}, tok='reset', tokargs={'t': tok}, t=tok); chk('reset : confirmation différente refusée', 'pas identiques' in R.last)
+chk('reset : jeton bidon refusé', 'pas valable' in C().get('reset', t='0'*48) and 'pas valable' in C().get('reset', t='zz'))
+R.post('reset', {'password': 'nouveau-1234', 'password2': 'nouveau-1234'}, tok='reset', tokargs={'t': tok}, t=tok); chk('reset : mot de passe changé', 'Mot de passe modifié' in R.last, re.sub(r'<[^>]+>', ' ', R.last)[:200])
+chk('reset : lien à usage unique', 'pas valable' in C().get('reset', t=tok))
+N = C(); N.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login'); chk('connexion avec le nouveau mot de passe', 'p=dashboard' in N.url or 'ZZA' in N.last, N.url)
+O = C(); O.post('login', {'email': 'empa@t.dz', 'password': 'passA-1234'}, tok='login'); chk('ancien mot de passe refusé', 'p=dashboard' not in O.url)
+# indulgence : 12 échecs de suite ne bloquent pas le compte
+L = C()
+for i in range(12): L.post('login', {'email': 'empa@t.dz', 'password': 'faux-%d' % i}, tok='login')
+L.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login'); chk('aucun verrouillage après 12 échecs', 'p=dashboard' in L.url, L.url)
+sql("INSERT INTO password_resets (user_id,token_hash,expires_at) VALUES (%s, SHA2('expire',256), NOW() - INTERVAL 1 MINUTE)" % uid)
+chk('jeton expiré refusé', 'pas valable' in C().get('reset', t='a'*48))
+chk('audit : demande et changement journalisés', int(sql("SELECT COUNT(*) FROM ms_audit WHERE event IN ('pw_reset_request','pw_reset_done','pw_reset_link')")) >= 3)
+chk('login : lien « mot de passe oublié » présent', 'p=forgot' in C().get('login'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
