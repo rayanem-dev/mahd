@@ -17,7 +17,7 @@ return [
         'sr_grace' => 'تسامح تأخر الموظفين (دقائق)', 'sr_note' => 'الغياب = يوم عمل بدون تسجيل حضور (العطل غير مدارة بعد). التأخر = الوصول بعد وقت الفتح + التسامح. الساعات تحسب للأيام التي سجل فيها الدخول والخروج.',
         'cp_block' => 'الولي / المسؤول', 'cp_hint' => 'بدون ولي ولا هاتف: لا رسائل واتساب ولا وصولات مرسلة ولا فضاء أولياء.', 'cp_existing' => 'ولي مسجل (إخوة)', 'cp_name' => 'اسم الولي أو ولي جديد',
         'cp_warn_none' => 'لا يوجد ولي مرتبط', 'cp_warn_phone' => 'لا يوجد رقم هاتف',
-        'act_parent.portal_invite' => 'دعوة إلى فضاء الأولياء', 'act_parent.portal_off' => 'تعطيل فضاء الأولياء', 'act_parent.portal_on' => 'تفعيل فضاء الأولياء',
+        'act_photo.upload' => 'إضافة صور', 'act_photo.delete' => 'حذف صورة', 'act_photo.consent' => 'ترخيص الصور', 'act_parent.portal_invite' => 'دعوة إلى فضاء الأولياء', 'act_parent.portal_off' => 'تعطيل فضاء الأولياء', 'act_parent.portal_on' => 'تفعيل فضاء الأولياء',
     ],
     'fr' => [
         'pt_title' => 'Espace parents', 'pt_ident' => 'Téléphone ou e-mail', 'pt_bad' => 'Identifiants incorrects', 'pt_suspended' => 'Service momentanément indisponible, contactez la crèche',
@@ -35,7 +35,7 @@ return [
         'sr_grace' => 'Tolérance de retard du personnel (minutes)', 'sr_note' => "Absence = jour d'ouverture sans pointage (les congés ne sont pas encore gérés). Retard = arrivée après l'heure d'ouverture + tolérance. Les heures comptent les jours avec arrivée et départ pointés.",
         'cp_block' => 'Parent / responsable', 'cp_hint' => "Sans parent ni téléphone : pas de messages WhatsApp, de reçus envoyés ni d'espace parents.", 'cp_existing' => 'Parent déjà enregistré (fratrie)', 'cp_name' => 'Nom du parent (ou nouveau parent)',
         'cp_warn_none' => 'Aucun parent lié', 'cp_warn_phone' => 'Pas de téléphone',
-        'act_parent.portal_invite' => 'Invitation espace parents', 'act_parent.portal_off' => 'Espace parents désactivé', 'act_parent.portal_on' => 'Espace parents réactivé',
+        'act_photo.upload' => 'Photos ajoutées', 'act_photo.delete' => 'Photo supprimée', 'act_photo.consent' => 'Autorisation photos', 'act_parent.portal_invite' => 'Invitation espace parents', 'act_parent.portal_off' => 'Espace parents désactivé', 'act_parent.portal_on' => 'Espace parents réactivé',
     ],
     'en' => [
         'pt_title' => 'Parent portal', 'pt_ident' => 'Phone or e-mail', 'pt_bad' => 'Wrong credentials', 'pt_suspended' => 'Service temporarily unavailable, contact the nursery',
@@ -53,6 +53,6 @@ return [
         'sr_grace' => 'Staff lateness tolerance (minutes)', 'sr_note' => 'Absence = open day without a check-in (leave is not managed yet). Late = arrival after opening time + tolerance. Hours count days with both check-in and check-out.',
         'cp_block' => 'Parent / guardian', 'cp_hint' => 'Without a parent and phone: no WhatsApp messages, no receipts sent, no parent portal.', 'cp_existing' => 'Existing parent (siblings)', 'cp_name' => 'Parent name (or new parent)',
         'cp_warn_none' => 'No parent linked', 'cp_warn_phone' => 'No phone number',
-        'act_parent.portal_invite' => 'Parent portal invitation', 'act_parent.portal_off' => 'Parent portal disabled', 'act_parent.portal_on' => 'Parent portal re-enabled',
+        'act_photo.upload' => 'Photos added', 'act_photo.delete' => 'Photo deleted', 'act_photo.consent' => 'Photo consent', 'act_parent.portal_invite' => 'Parent portal invitation', 'act_parent.portal_off' => 'Parent portal disabled', 'act_parent.portal_on' => 'Parent portal re-enabled',
     ],
 ];

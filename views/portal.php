@@ -38,6 +38,9 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   else $st = ['warn', t('pt_not_yet')]; ?>
 <div class="card">
   <div class="row between wrap"><h2 style="margin:0"><?= e(child_name($k)) ?> <span class="muted"><?= e($k['section'] ?: '') ?></span></h2><span class="tag <?= $st[0] ?>"><?= e($st[1]) ?></span></div>
+  <?php if ($K['photos']): ?><h3>📷 <?= e(rx('Photos', 'الصور', 'Photos')) ?></h3>
+  <div class="photogrid small"><?php foreach ($K['photos'] as $ph): ?><a class="ph" href="<?= e(url('photo', ['id' => $ph['id']])) ?>" target="_blank" title="<?= e($ph['caption'] ?: $ph['taken_on']) ?>"><img loading="lazy" src="<?= e(url('photo', ['id' => $ph['id'], 's' => 't'])) ?>" alt=""></a><?php endforeach; ?></div>
+  <p class="muted small"><?= e(rx('Touchez une photo pour l\'agrandir ; « Enregistrer l\'image » pour la télécharger.', 'المس الصورة لتكبيرها ثم احفظها لتنزيلها.', 'Tap a photo to enlarge it; save the image to download it.')) ?></p><?php endif; ?>
   <h3><?= e(t('pt_payments')) ?></h3>
   <table><?php foreach ($K['months'] as $m): $rest = $m['rest']; ?>
     <tr><td class="ltr" style="white-space:nowrap"><?= e($m['period']) ?></td><td style="white-space:nowrap"><?= e($M($m['due'])) ?></td>

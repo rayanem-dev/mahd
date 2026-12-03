@@ -30,3 +30,5 @@
 - 2026-12-04 · un seul SMTP pour toutes les crèches, nom d'expéditeur et « Répondre à » par crèche · une boîte par crèche serait trop lourde ; les parents sont joints par WhatsApp
 
 - 2026-12-05 · rapports = jeux de données génériques rendus par un seul moteur (écran, Excel, PDF) · ajouter un rapport ne demande qu'un constructeur ; lecture seule, direction uniquement
+- 2026-12-06 · photos : consentement obligatoire par enfant (0/1/2) avec preuve horodatée et version du texte ; retrait = suppression ; pas de lien public, fichiers servis après contrôle · protège parents, crèche et éditeur ; texte à valider par un juriste
+- 2026-12-06 · photos seulement (pas de vidéo), toute l'équipe peut envoyer, consentement saisi par la direction seule · volume et responsabilité maîtrisés

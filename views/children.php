@@ -36,6 +36,7 @@ if (is_post()) {
     }
     if ($act === 'delete' && is_director() && get_child($id)) {
         q('DELETE FROM children WHERE id=? AND creche_id=?', [$id, cid()]);
+        ph_gc(cid());
         flash(t('deleted'));
         redirect(url('children'));
     }
@@ -234,6 +235,10 @@ if ($a === 'file') {
         <input name="name" placeholder="<?= e(t('vaccine_name')) ?>" required><input type="date" name="due_on" title="<?= e(t('due_on')) ?>"><input type="date" name="done_on" title="<?= e(t('done_on')) ?>">
         <button class="btn small primary"><?= e(t('add')) ?></button></form>
     </div>
+
+    <h3>📷 <?= e(rx('Photos', 'الصور', 'Photos')) ?></h3>
+    <div class="card row between wrap"><div><span class="tag <?= e(ph_level_tone((int)($c['photo_level'] ?? 0))) ?>"><?= e(ph_level_label((int)($c['photo_level'] ?? 0))) ?></span><?= (int)($c['photo_level'] ?? 0) === 0 ? ' <span class="muted small">' . e(rx('Aucune photo ne peut être prise tant que les parents n\'ont pas signé.', 'لا يمكن التقاط صور قبل توقيع الأولياء.', 'No photo may be taken until parents have signed.')) . '</span>' : '' ?></div>
+      <div class="row"><a class="btn small" href="<?= e(url('photos', ['a' => 'consents', 'child' => $id])) ?>">📋 <?= e(rx('Autorisation', 'الترخيص', 'Consent')) ?></a><?php if ((int)($c['photo_level'] ?? 0) > 0): ?><a class="btn small" href="<?= e(url('photos', ['child' => $id])) ?>">📷 <?= e(rx('Album', 'الألبوم', 'Album')) ?></a><?php endif; ?></div></div>
 
     <h3>📎 <?= e(t('documents')) ?></h3>
     <div class="card">
