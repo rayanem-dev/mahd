@@ -52,6 +52,10 @@ function act_describe(string $page): ?array
             if ($act === 'link' || $act === 'unlink') { $pn = (string)val('SELECT full_name FROM parents WHERE id=? AND creche_id=?', [(int)post('parent_id'), cid()]); $d['detail'] = $pn; }
             return $d;
         case 'parents':
+            if (in_array($act, ['portal_invite', 'portal_off', 'portal_on'], true)) {
+                $b = $id ? row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$id, cid()]) : null;
+                return ['action' => 'parent.' . $act, 'entity' => 'parent', 'id' => $id ?: null, 'label' => $b['full_name'] ?? '', 'detail' => '', 'before' => null, 'table' => '', 'fields' => []];
+            }
             if (!in_array($act, ['save', 'delete'], true)) return null;
             $b = $id ? row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$id, cid()]) : null;
             return ['action' => $act === 'delete' ? 'parent.delete' : ($b ? 'parent.update' : 'parent.create'), 'entity' => 'parent', 'id' => $id ?: null, 'label' => $b['full_name'] ?? post('full_name'),

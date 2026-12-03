@@ -3,26 +3,30 @@ declare(strict_types=1);
 /* Reçu de paiement : compact (format A6 / mobile), partageable par lien public à jeton (WhatsApp, e-mail) et imprimable / enregistrable en PDF.
    Les fonctions prennent un $cid explicite : la page publique n'a pas de session. Paiement partiel = « reste à payer », soldé = « payé en totalité ». */
 
-function rc_token(int $payId): string
+function rc_token(int $payId, ?int $cid = null): string
 {
+    $cid ??= cid();
     try {   // tolérant : la colonne n'existe qu'après la migration 006 (déploiement FTP avant migrations)
-        $t = (string)val('SELECT receipt_token FROM payments WHERE id=? AND creche_id=?', [$payId, cid()]);
+        $t = (string)val('SELECT receipt_token FROM payments WHERE id=? AND creche_id=?', [$payId, $cid]);
         if ($t !== '') return $t;
         $t = bin2hex(random_bytes(12));
-        q('UPDATE payments SET receipt_token=? WHERE id=? AND creche_id=? AND receipt_token IS NULL', [$t, $payId, cid()]);
-        return (string)val('SELECT receipt_token FROM payments WHERE id=? AND creche_id=?', [$payId, cid()]);
+        q('UPDATE payments SET receipt_token=? WHERE id=? AND creche_id=? AND receipt_token IS NULL', [$t, $payId, $cid]);
+        return (string)val('SELECT receipt_token FROM payments WHERE id=? AND creche_id=?', [$payId, $cid]);
     } catch (Throwable $e) { return ''; }
+}
+/** Adresse publique de l'application : config.php 'public_url', sinon déduite de la requête. */
+function app_base_url(): string
+{
+    $base = rtrim((string)($GLOBALS['cfg']['public_url'] ?? ''), '/');
+    if ($base !== '') return $base;
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $host = preg_replace('/[^A-Za-z0-9.:-]/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+    $dir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+    return ($https ? 'https://' : 'http://') . $host . $dir;
 }
 function rc_url(string $token, string $lang = ''): string
 {
-    $base = rtrim((string)($GLOBALS['cfg']['public_url'] ?? ''), '/');   // config.php 'public_url' => 'https://mahd.jawladev.com' (sinon déduit de la requête)
-    if ($base === '') {
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-        $host = preg_replace('/[^A-Za-z0-9.:-]/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
-        $dir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
-        $base = ($https ? 'https://' : 'http://') . $host . $dir;
-    }
-    return $base . '/index.php?p=receipt&t=' . $token . ($lang !== '' ? '&lang=' . $lang : '');
+    return app_base_url() . '/index.php?p=receipt&t=' . $token . ($lang !== '' ? '&lang=' . $lang : '');
 }
 
 /** Données du reçu (reste calculé À LA DATE de ce versement : le reçu ne change pas si d'autres paiements suivent). */
