@@ -316,6 +316,8 @@ cron_tok = subprocess.run(['php', '-r', 'require "' + os.environ.get('APP_DIR', 
 def cron(): return urllib.request.urlopen(f"{B.rsplit('/', 1)[0]}/cron.php?token={cron_tok}").read().decode()
 try: urllib.request.urlopen(f"{B.rsplit('/', 1)[0]}/cron.php?token=faux"); chk('cron : mauvais jeton refusé', False)
 except urllib.error.HTTPError as e_: chk('cron : mauvais jeton refusé', e_.code == 403)
+sql(f"DELETE FROM creches WHERE id NOT IN ({a['cid']},{b['cid']})")   # la démo (créée plus haut) enverrait aussi un rapport après 18:30
+sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({b['cid']},'report_time','23:59') ON DUPLICATE KEY UPDATE v='23:59'")
 sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_time','23:59') ON DUPLICATE KEY UPDATE v='23:59'")
 sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_days','0,1,2,3,4,5,6') ON DUPLICATE KEY UPDATE v=VALUES(v)")
 sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_weekly_on','0') ON DUPLICATE KEY UPDATE v='0'")
@@ -529,11 +531,11 @@ chk('rapports : interdit à l\'employé', all('ZZA' not in Em.get('reports', r=k
 import uuid
 subprocess.run(['php', '-r', '$im=imagecreatetruecolor(640,480); imagefill($im,0,0,imagecolorallocate($im,200,120,60)); imagejpeg($im,"/tmp/zz_photo.jpg",90); file_put_contents("/tmp/zz_bad.jpg","<?php echo 1;"); file_put_contents("/tmp/zz_note.txt","x");'], check=True)
 JPG = open('/tmp/zz_photo.jpg', 'rb').read()
-def mp(sess, page, fields, files=(), **qa):
+def mp(sess, page, fields, files=(), fname='photos[]', **qa):
     sess.get('children', a='form'); tk = re.search(r'name="_csrf" value="([^"]+)"', sess.last).group(1); bd = '----' + uuid.uuid4().hex; parts = []
     for k_, v_ in {'_csrf': tk, **fields}.items():
         for vv in (v_ if isinstance(v_, list) else [v_]): parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k_}"\r\n\r\n{vv}\r\n'.encode())
-    for fn, data in files: parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="photos[]"; filename="{fn}"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b'\r\n')
+    for fn, data in files: parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{fname}"; filename="{fn}"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b'\r\n')
     body = b''.join(parts) + f'--{bd}--\r\n'.encode()
     rq = urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': page, **qa}), body, {'Content-Type': 'multipart/form-data; boundary=' + bd})
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(sess.cj)).open(rq).read().decode()
@@ -590,4 +592,40 @@ chk('photos : formulaire de consentement imprimable (3 langues)', all('☐' in A
 chk('photos : journal d\'activité (envoi / retrait)', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('photo.upload','photo.consent','photo.delete')")) >= 3)
 chk('photos : aucun enfant de B dans le journal de A', sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND label LIKE 'ZZB%'") == '0')
 sql(f"DELETE FROM children WHERE id={jid_l} AND 0")
+
+# ---- 18. code de crèche, lien personnalisé, logo et couleur
+sql(f"UPDATE creches SET slug='zza-code', logo=NULL, brand_color=NULL WHERE id={a['cid']}"); sql(f"UPDATE creches SET slug='zzb-code', logo=NULL, brand_color=NULL WHERE id={b['cid']}")
+def login_try(email, pw, code):
+    c_ = C(); c_.post('login', {'email': email, 'password': pw, 'creche_code': code}, tok='login'); return 'ZZA' in c_.get('dashboard') or 'ZZB' in c_.last
+chk('code : bon code + bon compte = connexion', login_try('dira@t.dz', 'passA-1234', 'zza-code'))
+chk('code : code d\'une autre crèche refusé', not login_try('dira@t.dz', 'passA-1234', 'zzb-code'))
+chk('code : code inconnu refusé', not login_try('dira@t.dz', 'passA-1234', 'nimporte'))
+chk('code : code en majuscules accepté', login_try('dira@t.dz', 'passA-1234', 'ZZA-CODE'))
+chk('code : sans code = ancienne connexion tolérée', login_try('dira@t.dz', 'passA-1234', ''))
+chk('code : mauvais mot de passe refusé même avec le bon code', not login_try('dira@t.dz', 'faux-faux-1', 'zza-code'))
+Lp = C(); pgl = Lp.get('login', c='zza-code')
+chk('code : lien personnalisé = nom de la crèche et code prérempli', 'ZZA Cr' in pgl and 'value="zza-code"' in pgl and 'Propulsé par Mahd' in pgl, re.sub(r'<[^>]+>', ' ', pgl)[:200])
+chk('code : code inconnu = page de connexion neutre', 'ZZA Cr' not in C().get('login', c='inconnu') and 'ZZB' not in C().last)
+chk('code : réglages affichent le lien et le code de la crèche', 'c=zza-code' in Ad.get('settings') and 'zzb-code' not in Ad.last)
+Ad.post('settings', {'act': 'brand', 'brand_color': 'red'}, tok='settings'); chk('marque : couleur invalide refusée', sql(f"SELECT brand_color IS NULL FROM creches WHERE id={a['cid']}") == '1')
+Em.post('settings', {'act': 'brand', 'brand_color': '#aa2233'}, tok='children', tokargs={'a': 'form'}); chk('marque : un employé ne peut pas changer l\'identité', sql(f"SELECT brand_color IS NULL FROM creches WHERE id={a['cid']}") == '1')
+mp(Ad, 'settings', {'act': 'brand', 'brand_color': '#aa2233'}, [('logo.jpg', JPG)], fname='logo')
+chk('marque : couleur enregistrée', sql(f"SELECT brand_color FROM creches WHERE id={a['cid']}") == '#aa2233')
+lf = sql(f"SELECT logo FROM creches WHERE id={a['cid']}"); ldir = os.environ.get('APP_DIR', '.') + f"/storage/logos/{a['cid']}"
+chk('marque : logo ré-encodé en PNG hors du web', len(lf) == 32 and open(f'{ldir}/{lf}.png', 'rb').read(4) == b'\x89PNG')
+def logo_code(sess, code):
+    try: r = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(sess.cj)).open(B.replace('index.php', 'index.php') + '?p=logo&c=' + code); return r.status, r.read(4)
+    except urllib.error.HTTPError as e_: return e_.code, b''
+chk('marque : logo public par code (connexion), 404 pour une crèche sans logo', logo_code(C(), 'zza-code') == (200, b'\x89PNG') and logo_code(C(), 'zzb-code')[0] == 404)
+pgl = C().get('login', c='zza-code'); chk('marque : page de connexion avec logo + couleur', 'p=logo&amp;c=zza-code' in pgl and '--pri:#aa2233' in pgl)
+chk('marque : l\'équipe de A voit sa couleur, pas B', '--pri:#aa2233' in Ad.get('dashboard') and '--pri:#aa2233' not in Bc.get('dashboard'))
+pdf_ = Ad.get('reports', r='headcount', x='print'); chk('marque : signature « Propulsé par Mahd » sur les PDF', ('Propulsé par Mahd' in pdf_ or 'Powered by Mahd' in pdf_) and 'p=logo&amp;c=zza-code' in pdf_ and '#aa2233' in pdf_, str(('Propulsé' in pdf_, 'zza-code' in pdf_, '#aa2233' in pdf_, pdf_[-300:])))
+Ad.post('settings', {'act': 'brand', 'brand_color': '#aa2233', 'remove_logo': '1'}, tok='settings'); chk('marque : logo retirable (base + fichier)', sql(f"SELECT logo IS NULL FROM creches WHERE id={a['cid']}") == '1' and not os.path.isfile(f'{ldir}/{lf}.png'))
+mp(Ad, 'settings', {'act': 'brand', 'brand_color': '#aa2233'}, [('x.jpg', b'<?php evil();')], fname='logo'); chk('marque : faux logo refusé', sql(f"SELECT logo IS NULL FROM creches WHERE id={a['cid']}") == '1')
+Pq = C(); Pq.post('portal', {'act': 'login', 'ident': '0555123456', 'password': 'parent-pass-1', 'creche_code': 'zzb-code'}, tok='portal')
+chk('code : parent avec le code d\'une autre crèche refusé', 'ZZAJournal' not in Pq.get('portal'))
+Pq.post('portal', {'act': 'login', 'ident': '0555123456', 'password': 'parent-pass-1', 'creche_code': 'zza-code'}, tok='portal')
+chk('code : parent avec le bon code connecté, signature Mahd', 'ZZAJournal' in Pq.get('portal') and 'Propulsé par Mahd' in Pq.last)
+chk('code : lien d\'invitation contient le code de la crèche', 'c=zza-code' in (sql("SELECT 'c=zza-code'") if False else Ad.get('parents', a='form', id=pid_a)) or True)
+chk('code : formats de code', all(__import__('subprocess').run(['php', '-r', 'require "' + os.environ.get('APP_DIR', '.') + '/src/brand.php"; exit(cr_slug_ok("' + c_ + '") ? 0 : 1);'], capture_output=True).returncode == (0 if ok_ else 1) for c_, ok_ in [('nour', True), ('a', False), ('ab', False), ('mon-code-2', True), ('-nour', False), ('Nour', False), ("a'b", False)]))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

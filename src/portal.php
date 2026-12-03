@@ -20,7 +20,7 @@ function pt_invite(int $parentId): ?string
         [cid(), $parentId, hash('sha256', $raw), pt_phone_key($p['phone']) ?: null, strtolower(trim((string)($p['email'] ?? ''))) ?: null]);
     return $raw;
 }
-function pt_link(string $raw): string { return app_base_url() . '/index.php?p=portal_setup&t=' . $raw; }
+function pt_link(string $raw): string { $s = (string)(creche()['slug'] ?? ''); return app_base_url() . '/index.php?p=portal_setup&t=' . $raw . ($s !== '' ? '&c=' . rawurlencode($s) : ''); }
 function pt_set_active(int $parentId, bool $on): void { q('UPDATE portal_accounts SET active=? WHERE parent_id=? AND creche_id=?', [$on ? 1 : 0, $parentId, cid()]); }
 /** État du compte d'un parent (côté équipe) : none | invited | expired | active | off. */
 function pt_state(int $parentId): array
@@ -59,14 +59,16 @@ function pt_creche_ok(int $cid): bool
     return $c && (int)$c['active'] === 1 && ms_state($cid)['state'] !== 'suspendu';
 }
 /** Connexion : renvoie null si OK, sinon 'bad' (identifiants) ou 'suspended'. */
-function pt_login(string $ident, string $pw): ?string
+function pt_login(string $ident, string $pw, string $code = ''): ?string
 {
     $ident = trim($ident);
     if ($ident === '' || mb_strlen($ident) > 150 || $pw === '') return 'bad';
     if (str_contains($ident, '@')) { $col = 'email_key'; $key = strtolower($ident); } else { $col = 'phone_key'; $key = pt_phone_key($ident); }
     if ($key === '') return 'bad';
+    $bc = trim($code) !== '' ? cr_by_slug($code) : null;
+    if (trim($code) !== '' && !$bc) return 'bad';
     try {
-        $cands = rows("SELECT a.id, a.creche_id, a.parent_id, a.password_hash FROM portal_accounts a WHERE a.$col=? AND a.active=1 AND a.password_hash IS NOT NULL LIMIT 10", [$key]);
+        $cands = rows("SELECT a.id, a.creche_id, a.parent_id, a.password_hash FROM portal_accounts a WHERE a.$col=? AND a.active=1 AND a.password_hash IS NOT NULL" . ($bc ? ' AND a.creche_id=' . (int)$bc['id'] : '') . ' LIMIT 10', [$key]);
     } catch (Throwable $e) { return 'bad'; }
     $susp = false;
     foreach ($cands as $a) {
@@ -74,6 +76,7 @@ function pt_login(string $ident, string $pw): ?string
         if (!pt_creche_ok((int)$a['creche_id'])) { $susp = true; continue; }
         q('UPDATE portal_accounts SET last_login=NOW() WHERE id=? AND creche_id=?', [$a['id'], $a['creche_id']]);
         session_regenerate_id(true);
+        brand_remember(cr_by_slug((string)val('SELECT slug FROM creches WHERE id=?', [$a['creche_id']])));
         $_SESSION['portal'] = ['aid' => (int)$a['id'], 'cid' => (int)$a['creche_id'], 'pid' => (int)$a['parent_id']];
         return null;
     }

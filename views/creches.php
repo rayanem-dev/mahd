@@ -9,7 +9,7 @@ if (is_post()) {
     }
     if ($act === 'create' && post('name') !== '') {
         q('INSERT INTO creches (name, phone) VALUES (?,?)', [post('name'), post('phone') ?: null]);
-        $newId = (int)db()->lastInsertId();
+        $newId = (int)db()->lastInsertId(); cr_assign_slug($newId, post('name'));
         if (post('admin_email') !== '' && strlen($_POST['admin_pass'] ?? '') >= 8) {
             if (val('SELECT id FROM users WHERE email=?', [post('admin_email')])) { flash('E-mail ✗', 'err'); redirect(url('creches')); }
             q("INSERT INTO users (creche_id,name,email,password_hash,role) VALUES (?,?,?,?, 'director')",
@@ -20,6 +20,12 @@ if (is_post()) {
         set_setting('sections', 'Bébés, Petits, Moyens, Grands');
         flash(t('saved'));
         redirect(url('dashboard'));
+    }
+    if ($act === 'slug') {
+        $s = strtolower(post('slug')); $cid2 = (int)post('id');
+        if (!cr_slug_ok($s) || val('SELECT id FROM creches WHERE slug=? AND id<>?', [$s, $cid2])) flash(rx('Code invalide ou déjà pris (3-30 lettres minuscules, chiffres, tirets).', 'رمز غير صالح أو مستعمل.', 'Invalid or taken code.'), 'err');
+        else { q('UPDATE creches SET slug=? WHERE id=?', [$s, $cid2]); flash(t('saved')); }
+        redirect(url('creches'));
     }
     if ($act === 'toggle') {
         $cc = row('SELECT id,active FROM creches WHERE id=?', [(int)post('id')]);
@@ -32,7 +38,7 @@ $list = rows('SELECT c.*, (SELECT COUNT(*) FROM children k WHERE k.creche_id=c.i
 <h1><?= e(t('creches')) ?></h1>
 <div class="card"><table>
 <?php foreach ($list as $c): ?>
-<tr class="<?= $c['active'] ? '' : 'dim' ?>"><td><strong><?= e($c['name']) ?></strong> <?= cid() == $c['id'] ? '✓' : '' ?></td><td><?= (int)$c['kids'] ?> <?= e(t('children')) ?></td>
+<tr class="<?= $c['active'] ? '' : 'dim' ?>"><td><strong><?= e($c['name']) ?></strong> <?= cid() == $c['id'] ? '✓' : '' ?></td><td><?= (int)$c['kids'] ?> <?= e(t('children')) ?></td><td><form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="slug"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><input name="slug" class="ltr" value="<?= e($c['slug'] ?? '') ?>" size="14" title="<?= e(rx('Code de connexion', 'رمز الدخول', 'Login code')) ?>"><button class="btn small">✓</button></form></td>
 <td class="row"><form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="select"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn small primary"><?= e(t('switch_creche')) ?></button></form>
 <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="toggle"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn small"><?= $c['active'] ? '⏸' : '▶' ?></button></form></td></tr>
 <?php endforeach; ?></table></div>

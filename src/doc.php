@@ -10,7 +10,7 @@ function doc_open(string $title, string $subtitle = '', array $o = []): void
     while (ob_get_level()) ob_end_clean();
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="' . e(lang()) . '" dir="' . dir_attr() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title . ' — ' . $cr) . '</title><style>
-:root{--pri:#3f6fa3;--ink:#1d2b3a;--muted:#667789;--line:#d7dfe9;--soft:#eef3f9;--ok:#14866d;--bad:#d64545;--warn:#b87500}
+:root{--pri:' . cr_color(creche()) . ';--ink:#1d2b3a;--muted:#667789;--line:#d7dfe9;--soft:#eef3f9;--ok:#14866d;--bad:#d64545;--warn:#b87500}
 *{box-sizing:border-box}body{font:13px/1.45 "Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);margin:0;background:#e9eef4}
 .sheet{max-width:' . ($land ? '1100' : '800') . 'px;margin:18px auto;background:#fff;padding:26px 30px;border-radius:10px;box-shadow:0 2px 14px #0002}
 .head{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--pri);padding-bottom:12px;margin-bottom:14px}.head img{height:46px}
@@ -28,7 +28,7 @@ tr.tot td{font-weight:700;background:#dce6f2!important;border-top:2px solid var(
 @page{size:A4 ' . ($land ? 'landscape' : 'portrait') . ';margin:14mm 12mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:10px;color:#667789}}
 @media print{body{background:#fff}.sheet{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}.bar2{display:none}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body><div class="bar2"><button class="btn" onclick="window.print()">🖨 ' . e(t('doc_print_pdf')) . '</button><a class="btn g" href="javascript:history.back()">' . e(t('back')) . '</a></div>
-<div class="sheet"><div class="head"><img src="' . e($base) . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd"><div class="t"><h1>' . e($title) . '</h1><div class="s">' . e($subtitle) . '</div></div><div class="c">' . e($cr) . '</div></div>';
+<div class="sheet"><div class="head"><img src="' . e(cr_logo_url(creche()) ?: ($base . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png')) . '" alt="' . e($cr) . '"><div class="t"><h1>' . e($title) . '</h1><div class="s">' . e($subtitle) . '</div></div><div class="c">' . e($cr) . '</div></div>';
 }
 function doc_kpis(array $items): void
 {
@@ -57,6 +57,6 @@ function doc_table(array $headers, array $rows, array $align = [], ?array $total
 }
 function doc_close(string $footLeft = ''): never
 {
-    echo '<div class="foot"><span>' . e($footLeft ?: 'Mahd — ' . (creche()['name'] ?? '')) . '</span><span>' . e(date('d/m/Y H:i')) . '</span></div></div></body></html>';
+    echo '<div class="foot"><span>' . e($footLeft ?: cr_powered() . ' — ' . (creche()['name'] ?? '')) . '</span><span>' . e(date('d/m/Y H:i')) . '</span></div></div></body></html>';
     exit;
 }

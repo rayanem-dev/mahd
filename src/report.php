@@ -194,7 +194,7 @@ function rp_email_html(array $r): string
     $h .= $card('🧾 ' . t('rp_activity') . ' (' . $a['total'] . ')', $a['notable']
         ? $list($a['notable'], fn($x) => '<span style="color:#667789">' . $E(substr($x['at'], 11, 5)) . '</span> <b>' . $E($x['user_name']) . '</b> — ' . $E(rp_act_label($x['action'])) . ' ' . $E($x['label']) . ($x['detail'] ? ' <span style="color:#667789">(' . $E(mb_substr($x['detail'], 0, 70)) . ')</span>' : ''))
         : '<div style="color:#667789;font-style:italic">' . $E(t('none')) . '</div>', '#5A6B7F');
-    return $h . '<div style="font-size:11px;color:#8896A5;text-align:center;margin-top:10px">Mahd — ' . $E(t('rp_footer')) . '</div></div>';
+    return $h . '<div style="font-size:11px;color:#8896A5;text-align:center;margin-top:10px">' . $E(cr_powered()) . ' — ' . $E(t('rp_footer')) . '</div></div>';
 }
 
 function rp_week_html(array $w): string
@@ -208,7 +208,7 @@ function rp_week_html(array $w): string
     $h .= '</table><div style="margin:10px 0 4px;font-size:12px"><b>' . $E(t('rp_gauge_month')) . ' ' . $E($w['period']) . '</b> — ' . $E($M($m['paid'])) . ' / ' . $E($M($m['due'])) . ' (<b>' . $pct . '%</b>) · ' . $E(t('rp_rest_month')) . ' : <b>' . $E($M($m['rest'])) . '</b></div>'
        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #BCC8D6;height:16px"><tr>' . ($pct > 0 ? '<td width="' . $pct . '%" bgcolor="#14866D" height="16" style="font-size:1px">&nbsp;</td>' : '') . ($pct < 100 ? '<td width="' . (100 - $pct) . '%" bgcolor="#E3E9F0" style="font-size:1px">&nbsp;</td>' : '') . '</tr></table>'
        . '<div style="margin-top:8px;font-size:13px">⏳ ' . $E(t('rp_unpaid')) . ' : <b>' . count($m['unpaid']) . '</b> · 🧾 ' . $E(t('rp_activity')) . ' : <b>' . $w['acts'] . '</b></div>'
-       . '<div style="font-size:11px;color:#8896A5;text-align:center;margin-top:10px">Mahd — ' . $E(t('rp_footer')) . '</div></div>';
+       . '<div style="font-size:11px;color:#8896A5;text-align:center;margin-top:10px">' . $E(cr_powered()) . ' — ' . $E(t('rp_footer')) . '</div></div>';
     return $h;
 }
 
