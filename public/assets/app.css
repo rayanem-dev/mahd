@@ -96,3 +96,7 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .rpf label.chip input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
 .rpf label.chip input:focus-visible+span{outline:2px solid var(--pri-d);outline-offset:2px}
 @media(max-width:700px){.rpf .fld2{grid-template-columns:1fr}}
+
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}.photogrid.small{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.photogrid figure.ph{margin:0;padding:6px}.photogrid .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#e8eef5}
+.photogrid figcaption{font-size:.82rem;padding-top:6px;line-height:1.35}

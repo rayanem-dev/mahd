@@ -35,6 +35,7 @@ if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
     <?php foreach ($nav as $k => [$ic, $label]): ?>
       <a href="<?= e(url($k)) ?>" class="<?= $page === $k ? 'on' : '' ?>"><span><?= $ic ?></span> <?= e($label) ?></a>
     <?php endforeach; ?>
+    <a href="<?= e(url('photos')) ?>" class="<?= $page === 'photos' ? 'on' : '' ?>"><span>📷</span> <?= e(rx('Photos', 'الصور', 'Photos')) ?></a>
     <?php if (is_director()): ?>
       <a href="<?= e(url('report')) ?>" class="<?= $page === 'report' ? 'on' : '' ?>"><span>📊</span> <?= e(t('nav_report')) ?></a>
       <a href="<?= e(url('reports')) ?>" class="<?= $page === 'reports' ? 'on' : '' ?>"><span>📑</span> <?= e(rx('Rapports', 'التقارير', 'Reports')) ?></a>

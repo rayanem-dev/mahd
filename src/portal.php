@@ -110,7 +110,7 @@ function pt_data(int $cid, int $pid): array
             $last = (int)val("SELECT COALESCE(MAX(id),0) FROM payments WHERE creche_id=? AND child_id=? AND kind='monthly' AND period=?", [$cid, $k['id'], $per]);
             $months[] = ['period' => $per, 'due' => $due, 'paid' => $paid, 'rest' => max(0.0, $due - $paid), 'full' => $due > 0 && $paid >= $due, 'last' => $last];
         }
-        $out[] = ['child' => $k, 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
+        $out[] = ['child' => $k, 'photos' => (int)($k['photo_level'] ?? 0) >= 1 ? ph_album($cid, (int)$k['id']) : [], 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
     }
     $pays = rows("SELECT p.id, p.amount, p.paid_at, p.period, p.kind, c.first_name FROM payments p JOIN children c ON c.id=p.child_id AND c.creche_id=p.creche_id JOIN child_parent cp ON cp.child_id=c.id
                   WHERE p.creche_id=? AND cp.parent_id=? ORDER BY p.paid_at DESC, p.id DESC LIMIT 10", [$cid, $pid]);

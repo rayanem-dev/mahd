@@ -60,6 +60,11 @@ function act_describe(string $page): ?array
             $b = $id ? row('SELECT * FROM parents WHERE id=? AND creche_id=?', [$id, cid()]) : null;
             return ['action' => $act === 'delete' ? 'parent.delete' : ($b ? 'parent.update' : 'parent.create'), 'entity' => 'parent', 'id' => $id ?: null, 'label' => $b['full_name'] ?? post('full_name'),
                     'detail' => '', 'before' => $b, 'table' => 'parents', 'fields' => ['full_name', 'phone', 'address', 'job']];
+        case 'photos':
+            if (!in_array($act, ['upload', 'delete', 'consent'], true)) return null;
+            $c = $act === 'consent' ? $child((int)post('child_id')) : null;
+            return ['action' => ['upload' => 'photo.upload', 'delete' => 'photo.delete', 'consent' => 'photo.consent'][$act], 'entity' => $c ? 'child' : 'photo', 'id' => $c ? (int)$c['id'] : null, 'label' => $c ? child_name($c) : '',
+                    'detail' => $act === 'consent' ? 'niveau ' . (int)post('level') . ' · ' . post('given_by') : '', 'before' => null, 'table' => '', 'fields' => []];
         case 'staff':
             if (!in_array($act, ['save', 'delete', 'pay', 'delete_pay'], true)) return null;
             $b = $id ? row('SELECT * FROM staff WHERE id=? AND creche_id=?', [$id, cid()]) : null;
