@@ -172,7 +172,7 @@ function ms_prospect_convert(int $id, int $days): ?array
     $pw = '';
     foreach (str_split(bin2hex(random_bytes(10)), 2) as $i => $h) $pw .= 'abcdefghjkmnpqrstuvwxyz23456789'[hexdec($h) % 31];
     q('INSERT INTO creches (name, phone, address) VALUES (?,?,?)', [$p['creche_name'], $p['phone'], $p['city']]);
-    $cid = (int)db()->lastInsertId();
+    $cid = (int)db()->lastInsertId(); cr_assign_slug($cid, (string)$p['creche_name']);
     q("INSERT INTO users (creche_id,name,email,password_hash,role) VALUES (?,?,?,?, 'director')", [$cid, $p['contact_name'], $p['email'], password_hash($pw, PASSWORD_DEFAULT)]);
     q('INSERT INTO settings (creche_id,k,v) VALUES (?,?,?)', [$cid, 'sections', 'Bébés, Petits, Moyens, Grands']);
     ms_site_create($cid, 'essai', $days);

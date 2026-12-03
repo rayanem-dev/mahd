@@ -26,7 +26,14 @@
           input.form.submit();
         }
       }, 300);
-    } catch (e) { alert(e.message); }
+    } catch (e) {
+      var L = (document.documentElement.lang || 'fr').slice(0, 2), M = {
+        fr: { deny: "La caméra est bloquée pour ce site. Appuyez sur le cadenas (ou ⋮ → Paramètres du site) à côté de l'adresse, autorisez « Caméra », puis rechargez la page. Vous pouvez aussi saisir le code à la main.", none: "Aucune caméra trouvée sur cet appareil. Saisissez le code à la main.", other: "Impossible d'ouvrir la caméra : " },
+        ar: { deny: "الكاميرا محظورة لهذا الموقع. اضغط على القفل (أو ⋮ ← إعدادات الموقع) بجانب العنوان، واسمح بـ«الكاميرا» ثم أعد تحميل الصفحة. يمكنك أيضا كتابة الرمز يدويا.", none: "لا توجد كاميرا في هذا الجهاز. اكتب الرمز يدويا.", other: "تعذّر فتح الكاميرا: " },
+        en: { deny: "The camera is blocked for this site. Tap the padlock (or ⋮ → Site settings) next to the address, allow “Camera”, then reload the page. You can also type the code by hand.", none: "No camera found on this device. Type the code by hand.", other: "Could not open the camera: " } }[L] || {};
+      var m = M.other || '';
+      alert(e && e.name === 'NotAllowedError' ? M.deny : (e && e.name === 'NotFoundError' ? M.none : m + (e && e.message || '')));
+    }
   });
 })();
 

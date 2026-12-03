@@ -5,10 +5,10 @@ ms_support_tick();   // coupe un accès support expiré avant toute lecture de l
 check_csrf();
 
 $page = $_GET['p'] ?? 'dashboard';
-$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo'];
+$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo', 'logo'];
 if (!in_array($page, $pages, true)) { http_response_code(404); exit('404'); }
 
-$public = ['photo', 'receipt', 'portal', 'portal_setup', 'login', 'logout', 'confidentialite', 'conditions', 'evaluation', 'forgot', 'reset'];
+$public = ['logo', 'photo', 'receipt', 'portal', 'portal_setup', 'login', 'logout', 'confidentialite', 'conditions', 'evaluation', 'forgot', 'reset'];
 if (!in_array($page, $public, true)) require_login();
 if (!in_array($page, array_merge($public, ['creches']), true) && !cid()) redirect(url('creches'));
 
@@ -23,5 +23,5 @@ ob_start();
 require __DIR__ . '/../views/' . $page . '.php';
 $content = ob_get_clean();
 
-if (in_array($page, ['photo', 'receipt', 'portal', 'portal_setup', 'login', 'card', 'doc', 'confidentialite', 'conditions', 'evaluation', 'support', 'forgot', 'reset'], true)) { echo $content; exit; }
+if (in_array($page, ['logo', 'photo', 'receipt', 'portal', 'portal_setup', 'login', 'card', 'doc', 'confidentialite', 'conditions', 'evaluation', 'support', 'forgot', 'reset'], true)) { echo $content; exit; }
 require __DIR__ . '/../views/layout.php';

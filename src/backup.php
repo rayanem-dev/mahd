@@ -12,6 +12,7 @@ function backup_dir(): string
     return $d;
 }
 function backup_docs_dir(): string { return dirname(__DIR__) . '/storage/documents'; }
+function backup_logos_dir(): string { return dirname(__DIR__) . '/storage/logos'; }
 function backup_photos_dir(): string { return dirname(__DIR__) . '/storage/photos'; }
 /** Jeton de la tâche planifiée (cron) : dérivé du secret de déploiement, jamais stocké. */
 function backup_token(): string
@@ -67,6 +68,9 @@ function backup_create(PDO $pdo, string $label = 'auto'): string
     if (is_dir($base)) {
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $f) if ($f->isFile()) { $zip->addFile($f->getPathname(), 'documents/' . str_replace('\\', '/', substr($f->getPathname(), strlen($base) + 1))); $docs++; }
+    }
+    foreach (['logos' => backup_logos_dir()] as $lbl => $ld) if (is_dir($ld)) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($ld, FilesystemIterator::SKIP_DOTS)) as $f) if ($f->isFile()) { $zip->addFile($f->getPathname(), $lbl . '/' . str_replace('\\', '/', substr($f->getPathname(), strlen($ld) + 1))); $docs++; }
     }
     $pb = backup_photos_dir();
     if (is_dir($pb)) {
@@ -149,11 +153,13 @@ function backup_restore(PDO $pdo, string $zipPath): array
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pb, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($it as $f) $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
     }
+    $lb = backup_logos_dir();
+    if (is_dir($lb)) { foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($lb, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname()); }
     $docs = 0;
     for ($i = 0; $i < $z->numFiles; $i++) {
         $name = (string)$z->getNameIndex($i);
-        if (!preg_match('#^(documents|photos)/(\d+)/([A-Za-z0-9._-]+)$#', $name, $m)) continue;
-        $dir = ($m[1] === 'photos' ? $pb : $base) . '/' . $m[2]; $m = [0, $m[2], $m[3]];
+        if (!preg_match('#^(documents|photos|logos)/(\d+)/([A-Za-z0-9._-]+)$#', $name, $m)) continue;
+        $dir = ($m[1] === 'photos' ? $pb : ($m[1] === 'logos' ? $lb : $base)) . '/' . $m[2]; $m = [0, $m[2], $m[3]];
         if (!is_dir($dir)) @mkdir($dir, 0775, true);
         file_put_contents($dir . '/' . $m[2], (string)$z->getFromIndex($i));
         $docs++;

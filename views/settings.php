@@ -1,5 +1,14 @@
 <?php
 require_director();
+if (is_post() && post('act') === 'brand') {
+    $col = strtolower(post('brand_color'));
+    q('UPDATE creches SET brand_color=? WHERE id=?', [preg_match('/^#[0-9a-f]{6}$/', $col) && $col !== '#3f6fa3' ? $col : null, cid()]);
+    if (post('remove_logo') === '1') cr_logo_remove(cid());
+    $lf = $_FILES['logo'] ?? null; $le = null;
+    if ($lf && $lf['error'] !== UPLOAD_ERR_NO_FILE) $le = cr_logo_store($lf, cid());
+    if ($le) flash(rx('Logo refusé (PNG, JPEG ou WebP, 3 Mo max).', 'الشعار مرفوض (PNG أو JPEG أو WebP، 3 م.ب كحد أقصى).', 'Logo rejected (PNG, JPEG or WebP, 3 MB max).'), 'err'); else flash(t('saved'));
+    redirect(url('settings'));
+}
 if (is_post()) {
     q('UPDATE creches SET name=?, phone=?, address=?, currency=?, open_time=?, close_time=? WHERE id=?',
         [post('name', creche()['name']), post('phone') ?: null, post('address') ?: null, post('currency_label', 'DA'), post('open_time', '06:30') . ':00', post('close_time', '18:30') . ':00', cid()]);
@@ -24,6 +33,17 @@ if (is_post()) {
 $c = creche();
 ?>
 <h1><?= e(t('settings')) ?></h1>
+<form method="post" enctype="multipart/form-data" class="card rpf"><?= csrf_field() ?><input type="hidden" name="act" value="brand">
+  <h3 style="margin-top:0">🎨 <?= e(rx('Identité de la crèche', 'هوية الحضانة', 'Crèche identity')) ?></h3>
+  <p class="muted small"><?= e(rx('Votre logo et votre couleur apparaissent sur la page de connexion, l\'en-tête, les reçus, les rapports PDF et les e-mails. « Propulsé par Mahd » reste en petit.', 'يظهر شعارك ولونك في صفحة الدخول والرأس والوصولات وتقارير PDF والرسائل. يبقى «مدعوم من مهد» صغيرا.', 'Your logo and colour appear on the login page, header, receipts, PDF reports and e-mails. “Powered by Mahd” stays small.')) ?></p>
+  <div class="row wrap" style="align-items:center"><?php if (cr_logo_url($c)): ?><img src="<?= e(cr_logo_url($c)) ?>" alt="" style="max-height:60px;max-width:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff"><?php endif; ?>
+    <label class="grow"><?= e(rx('Logo (PNG, JPEG, WebP)', 'الشعار', 'Logo (PNG, JPEG, WebP)')) ?><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+    <?php if (cr_logo_url($c)): ?><label class="check"><input type="checkbox" name="remove_logo" value="1"> <?= e(rx('Retirer le logo', 'إزالة الشعار', 'Remove logo')) ?></label><?php endif; ?></div>
+  <label><?= e(rx('Couleur principale', 'اللون الرئيسي', 'Main colour')) ?> <input type="color" name="brand_color" value="<?= e(cr_color($c)) ?>" style="width:70px;height:36px;padding:2px"></label>
+  <button class="btn primary"><?= e(t('save')) ?></button>
+  <?php if (!empty($c['slug'])): ?><hr><p><strong><?= e(rx('Lien de connexion de votre crèche', 'رابط دخول حضانتك', 'Your crèche login link')) ?></strong><br><input readonly class="ltr" value="<?= e(cr_login_url($c)) ?>" onclick="this.select()" style="width:100%"><br>
+    <span class="muted small"><?= e(rx('Code de la crèche', 'رمز الحضانة', 'Crèche code')) ?> : <strong class="ltr"><?= e($c['slug']) ?></strong> — <?= e(rx('à donner à votre équipe ; les parents reçoivent le lien dans leur invitation.', 'أعطه لفريقك؛ يتلقى الأولياء الرابط في دعوتهم.', 'give it to your team; parents get the link in their invitation.')) ?></span></p><?php endif; ?>
+</form>
 <form method="post" class="card grid2"><?= csrf_field() ?>
   <label><?= e(t('creche_name')) ?><input name="name" value="<?= e($c['name']) ?>" required></label>
   <label><?= e(t('phone')) ?><input name="phone" class="ltr" value="<?= e($c['phone']) ?>"></label>

@@ -3,11 +3,12 @@
 $err = ''; $nav = (string)($_GET['a'] ?? '');
 if (is_post() && ($_POST['act'] ?? '') === 'logout') { unset($_SESSION['portal']); redirect(url('portal')); }
 if (is_post() && ($_POST['act'] ?? '') === 'login') {
-    $r = pt_login((string)($_POST['ident'] ?? ''), (string)($_POST['password'] ?? ''));
+    $r = pt_login((string)($_POST['ident'] ?? ''), (string)($_POST['password'] ?? ''), (string)($_POST['creche_code'] ?? ''));
     if ($r === null) redirect(url('portal'));
     $err = $r;
 }
 $S = pt_session();
+$GLOBALS['brand_creche'] = $brandC = $S ? row('SELECT * FROM creches WHERE id=?', [$S['cid']]) : brand_public();
 $D = $S ? pt_data($S['cid'], $S['pid']) : null;
 $M = fn($n) => "\u{2066}" . rp_money($n, $D['cur'] ?? 'DA') . "\u{2069}";
 $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
@@ -17,13 +18,14 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 <body class="<?= $S ? '' : 'auth' ?>">
 <?php if (!$S): ?>
 <form method="post" class="card auth-card"><?= csrf_field() ?><input type="hidden" name="act" value="login">
-  <img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() === 'ar' ? 'ar' : 'fr' ?>.png" alt="Mahd">
-  <h2><?= e(t('pt_title')) ?></h2>
+  <?= brand_logo_img($brandC, '<img class="logo-login" src="' . e($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd">') ?>
+  <h2><?= e($brandC ? $brandC['name'] . ' — ' : '') ?><?= e(t('pt_title')) ?></h2>
   <?php if ($err === 'bad'): ?><p class="alert err"><?= e(t('pt_bad')) ?></p><?php elseif ($err === 'suspended'): ?><p class="alert err"><?= e(t('pt_suspended')) ?></p><?php endif; ?>
+  <label><?= e(rx('Code de la crèche', 'رمز الحضانة', 'Crèche code')) ?><input name="creche_code" class="ltr" value="<?= e($brandC['slug'] ?? '') ?>" autocapitalize="none" spellcheck="false"></label>
   <label><?= e(t('pt_ident')) ?><input name="ident" class="ltr" autocomplete="username" required autofocus></label>
   <label><?= e(t('password')) ?><input type="password" name="password" autocomplete="current-password" required></label>
   <button class="btn primary"><?= e(t('login')) ?></button>
-  <p class="muted"><?= e(t('pt_help')) ?></p>
+  <p class="muted"><?= e(t('pt_help')) ?></p><?= brand_powered_html() ?>
 </form>
 <?php else: $cr = $D['creche']; ?>
 <div class="topbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--card,#fff);border-bottom:1px solid #d7dfe9">
@@ -64,4 +66,4 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 <?php endforeach; if (!$D['msgs']) echo '<p class="muted">' . e(t('pt_none')) . '</p>'; ?></div>
 </main>
 <?php endif; ?>
-<?= chrome_foot(false) ?></body></html>
+<?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p><?php endif; ?><?= chrome_foot(false) ?></body></html>

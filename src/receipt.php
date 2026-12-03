@@ -59,13 +59,14 @@ function rc_card(array $d): string
 {
     $p = $d['pay']; $cur = $d['cur']; $L = fn($x) => "\u{2066}" . $x . "\u{2069}"; $M = fn($n) => $L(rp_money($n, $cur)); $rtl = dir_attr() === 'rtl'; $al = $rtl ? 'right' : 'left'; $ar = $rtl ? 'left' : 'right';
     $kinds = ['monthly' => t('kind_monthly'), 'registration' => t('kind_registration'), 'transport' => t('kind_transport')];
-    $ink = '#1d2b3a'; $pri = '#3f6fa3'; $mut = '#667789'; $line = '#d7dfe9';
+    $ink = '#1d2b3a'; $pri = cr_color($d['creche']); $mut = '#667789'; $line = '#d7dfe9';
     $pill = $d['full'] ? '<span style="display:inline-block;background:#e3f5ee;color:#14866d;border:1px solid #14866d;border-radius:99px;padding:4px 14px;font-weight:700">' . e(t('rc_full')) . '</span>'
         : '<span style="display:inline-block;background:#fff4de;color:#b87500;border:1px solid #b87500;border-radius:99px;padding:4px 14px;font-weight:700">' . e(t('rc_partial')) . '</span>';
     $pct = $d['due'] > 0 ? (int)min(100, round($d['paid'] / $d['due'] * 100)) : 0; $col = $d['full'] ? '#14866d' : '#e0a030';
     $row = fn($l, $v, $st = '') => '<tr><td style="padding:3px 0;color:' . $mut . ';text-align:' . $al . '">' . e($l) . '</td><td style="padding:3px 0;font-weight:600;text-align:' . $ar . ';white-space:nowrap;' . $st . '">' . $v . '</td></tr>';
     $h = '<div dir="' . dir_attr() . '" style="font-family:\'Segoe UI\',Tahoma,Arial,sans-serif;color:' . $ink . ';background:#fff;border:1px solid ' . $line . ';border-radius:12px;overflow:hidden;max-width:400px;margin:0 auto;font-size:13px;line-height:1.45">';
-    $h .= '<div style="background:' . $pri . ';color:#fff;padding:12px 16px"><div style="font-size:16px;font-weight:700">' . e($d['creche']['name']) . '</div>'
+    $lg = cr_logo_url($d['creche'], true);
+    $h .= '<div style="background:' . $pri . ';color:#fff;padding:12px 16px">' . ($lg ? '<img src="' . e($lg) . '" alt="" style="max-height:34px;max-width:120px;background:#fff;border-radius:6px;padding:2px;float:' . ($rtl ? 'left' : 'right') . '">' : '') . '<div style="font-size:16px;font-weight:700">' . e($d['creche']['name']) . '</div>'
         . '<div style="font-size:11.5px;opacity:.9">' . e(trim($L($d['creche']['phone'] ?? '') . ' ' . ($d['creche']['address'] ?? ''))) . '</div></div>';
     $h .= '<div style="padding:12px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🧾 ' . e(t('receipt')) . '</b><span style="color:' . $mut . '">' . e(t('rc_no')) . ' ' . $L((int)$d['id']) . ' · ' . $L(e($p['paid_at'])) . '</span></div>';
     $h .= '<table style="width:100%;border-collapse:collapse;margin:8px 0">'
@@ -86,7 +87,7 @@ function rc_card(array $d): string
         $h .= '</table>';
     }
     $h .= '<div style="display:flex;justify-content:space-between;margin-top:16px;color:' . $mut . ';font-size:11.5px"><span>' . e(t('rc_thanks')) . '</span><span style="border-top:1px solid ' . $mut . ';padding-top:2px;min-width:110px;text-align:center">' . e(t('rc_sign')) . '</span></div></div></div>';
-    return $h;
+    return $h . '<div style="text-align:center;color:#8896a5;font-size:10px;margin-top:10px">' . e(cr_powered()) . '</div>';
 }
 
 /** Page autonome (public ou équipe) : carte + barre d'actions masquée à l'impression. $actions = HTML déjà échappé. */

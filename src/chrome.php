@@ -6,7 +6,8 @@ function asset_url(string $p): string { return e(($GLOBALS['cfg']['base_url'] ??
 
 function chrome_head(): string
 {
-    return '<link rel="icon" href="' . asset_url('assets/favicon.png') . '"><link rel="manifest" href="' . asset_url('manifest.json') . '">'
+    $bc = $GLOBALS['brand_creche'] ?? ((function_exists('user') && user()) ? creche() : null);
+    return brand_css($bc) . '<link rel="icon" href="' . asset_url('assets/favicon.png') . '"><link rel="manifest" href="' . asset_url('manifest.json') . '">'
         . '<link rel="apple-touch-icon" href="' . asset_url('apple-touch-icon.png') . '"><meta name="theme-color" content="#3f6fa3">'
         . '<link rel="stylesheet" href="' . asset_url('assets/app.css') . '">';
 }
