@@ -15,7 +15,7 @@ session_start();
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.04.4';
+const APP_VERSION = '2026.12.04.5';
 
 /* ---------- Base de données ---------- */
 function db(): PDO

@@ -15,14 +15,29 @@ function mail_from(): array
     $addr = (string)($s['from'] ?? '') ?: (function_exists('ms_cfg') ? ms_cfg('contact_email') : '') ?: 'no-reply@' . preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
     return [$addr, (string)($s['from_name'] ?? 'Mahd')];
 }
+/** Nom d'expéditeur sûr : ASCII simple tel quel, sinon encodé (évite l'injection d'en-têtes et les guillemets cassés). */
+function mail_name(string $n): string
+{
+    $n = trim(preg_replace('/[\r\n<>"]+/', ' ', $n));
+    return preg_match('/^[A-Za-z0-9 ._-]+$/', $n) ? $n : mail_header_text($n);
+}
+/** Options d'envoi d'une crèche : nom affiché = nom de la crèche, « Répondre à » = son e-mail de contact (réglage `contact_email`). L'adresse d'envoi reste celle de Mahd (SPF/DKIM). */
+function mail_opts_for(int $cid): array
+{
+    $name = (string)val('SELECT name FROM creches WHERE id=?', [$cid]);
+    $rt = trim((string)val("SELECT v FROM settings WHERE creche_id=? AND k='contact_email'", [$cid]));
+    return ['from_name' => $name, 'reply_to' => filter_var($rt, FILTER_VALIDATE_EMAIL) ? $rt : ''];
+}
 function mail_header_text(string $s): string { return preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s; }
 
 /** Construit le message MIME : texte + HTML (+ pièces jointes). $attach = [['name' => 'x.xlsx', 'mime' => '…', 'data' => binaire]]. */
-function mail_build(string $to, string $subject, string $html, string $text, array $attach = []): string
+function mail_build(string $to, string $subject, string $html, string $text, array $attach = [], array $opt = []): string
 {
     [$from, $fromName] = mail_from();
+    if (trim((string)($opt['from_name'] ?? '')) !== '') $fromName = (string)$opt['from_name'];
+    $replyTo = filter_var((string)($opt['reply_to'] ?? ''), FILTER_VALIDATE_EMAIL) ? "Reply-To: <" . $opt['reply_to'] . ">\r\n" : '';
     $b1 = 'mahd_' . bin2hex(random_bytes(8)); $b2 = 'mahd_' . bin2hex(random_bytes(8));
-    $h = "Date: " . date('r') . "\r\nFrom: " . mail_header_text($fromName) . " <$from>\r\nTo: <$to>\r\nSubject: " . mail_header_text($subject) . "\r\nMessage-ID: <" . bin2hex(random_bytes(10)) . '@' . (explode('@', $from)[1] ?? 'mahd') . ">\r\nMIME-Version: 1.0\r\n";
+    $h = "Date: " . date('r') . "\r\nFrom: " . mail_name($fromName) . " <$from>\r\n" . $replyTo . "To: <$to>\r\nSubject: " . mail_header_text($subject) . "\r\nMessage-ID: <" . bin2hex(random_bytes(10)) . '@' . (explode('@', $from)[1] ?? 'mahd') . ">\r\nMIME-Version: 1.0\r\n";
     $alt = "--$b2\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text)) . "--$b2\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b2--\r\n";
     if (!$attach) return $h . "Content-Type: multipart/alternative; boundary=\"$b2\"\r\n\r\n" . $alt;
     $m = $h . "Content-Type: multipart/mixed; boundary=\"$b1\"\r\n\r\n--$b1\r\nContent-Type: multipart/alternative; boundary=\"$b2\"\r\n\r\n" . $alt;
@@ -73,12 +88,12 @@ function smtp_send(array $s, string $from, string $to, string $raw): ?string
 }
 
 /** Envoie un e-mail. Renvoie null si OK, sinon un message d'erreur court. */
-function mail_send(string $to, string $subject, string $html, string $text = '', array $attach = []): ?string
+function mail_send(string $to, string $subject, string $html, string $text = '', array $attach = [], array $opt = []): ?string
 {
     $to = str_replace(["\r", "\n", '<', '>'], '', trim($to));
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return 'adresse invalide';
     $text = $text !== '' ? $text : trim(html_entity_decode(strip_tags(preg_replace('/<br\s*\/?>|<\/(p|div|tr|h\d)>/i', "\n", $html)), ENT_QUOTES, 'UTF-8'));
-    $raw = mail_build($to, $subject, $html, $text, $attach);
+    $raw = mail_build($to, $subject, $html, $text, $attach, $opt);
     if ($s = mail_cfg()) return smtp_send($s, mail_from()[0], $to, $raw);
     // repli : mail() (peu fiable en mutualisé) — les en-têtes MIME sont ceux du message construit
     $pos = strpos($raw, "\r\n\r\n"); $hdr = substr($raw, 0, $pos); $body = substr($raw, $pos + 4);

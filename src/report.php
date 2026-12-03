@@ -291,7 +291,7 @@ function rp_send(int $cid, string $day, string $kind = 'daily', ?string $logDay 
             $r = rp_data($cid, $day); $html = rp_email_html($r); $subject = t('rp_title_daily') . ' — ' . $r['creche'] . ' — ' . date('d/m/Y', strtotime($day)); $att = [];
             if ($cfg['attach']) { $tmp = tempnam(sys_get_temp_dir(), 'mahdr'); rp_xlsx($r)->save($tmp); $att[] = ['name' => 'rapport-' . $day . '.xlsx', 'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'data' => file_get_contents($tmp)]; @unlink($tmp); }
         }
-        foreach ($to as $addr) { $e = mail_send($addr, $subject, $html, '', $att); if ($e === null) $ok++; else $errs[] = $addr . ' : ' . $e; }
+        foreach ($to as $addr) { $e = mail_send($addr, $subject, $html, '', $att, mail_opts_for($cid)); if ($e === null) $ok++; else $errs[] = $addr . ' : ' . $e; }
     });
     q('INSERT INTO report_log (creche_id,kind,day,recipients,ok,note) VALUES (?,?,?,?,?,?)', [$cid, $kind, $logDay, mb_substr(implode(', ', $to), 0, 600), $ok > 0 ? 1 : 0, mb_substr(implode(' | ', $errs), 0, 300)]);
     return [$ok, implode(' | ', $errs)];
