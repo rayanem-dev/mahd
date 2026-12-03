@@ -22,6 +22,13 @@ if (is_post()) {
             if (val('SELECT id FROM children WHERE creche_id=? AND reg_no=?', [cid(), $reg])) $reg = next_reg_no();
             q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,school_year,registration_fee,transport_fee,medical_notes,leave_reason,transport_info,activities,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
             $id = (int)db()->lastInsertId();
+            $lp = (int)post('parent_id');   // parent saisi dès l'inscription : existant (fratrie) ou nouveau
+            if (!($lp && val('SELECT id FROM parents WHERE id=? AND creche_id=?', [$lp, cid()])) && trim(post('p_name')) !== '') {
+                q('INSERT INTO parents (full_name,phone,creche_id) VALUES (?,?,?)', [trim(post('p_name')), post('p_phone') ?: null, cid()]);
+                $lp = (int)db()->lastInsertId();
+                if (filter_var(post('p_email'), FILTER_VALIDATE_EMAIL)) { try { q('UPDATE parents SET email=? WHERE id=? AND creche_id=?', [post('p_email'), $lp, cid()]); } catch (Throwable $e) {} }
+            }
+            if ($lp) q('INSERT IGNORE INTO child_parent (child_id,parent_id,relation,can_pickup) SELECT c.id,p.id,?,1 FROM children c JOIN parents p ON p.creche_id=c.creche_id WHERE c.id=? AND p.id=? AND c.creche_id=?', [post('p_relation', 'parent'), $id, $lp, cid()]);
             if ($f[10] === 'active') enqueue_message('welcome', get_child($id), [], 'welcome-' . $id);
         }
         flash(t('saved'));
@@ -128,6 +135,15 @@ if ($a === 'form') {
       <label class="span2"><?= e(t('medical_notes')) ?><input name="medical_notes" value="<?= e($c['medical_notes']) ?>"></label>
       <label><?= e(t('transport_info')) ?><input name="transport_info" value="<?= e($c['transport_info']) ?>"></label>
       <label><?= e(t('activities')) ?><input name="activities" value="<?= e($c['activities']) ?>"></label>
+      <?php if (!$id): $allP = rows('SELECT id, full_name, phone FROM parents WHERE creche_id=? ORDER BY full_name', [cid()]); ?>
+      <h3 class="span2" style="margin:8px 0 0">👪 <?= e(t('cp_block')) ?></h3>
+      <p class="span2 muted" style="margin:0"><?= e(t('cp_hint')) ?></p>
+      <?php if ($allP): ?><label class="span2"><?= e(t('cp_existing')) ?><select name="parent_id"><option value="">—</option><?php foreach ($allP as $ap): ?><option value="<?= (int)$ap['id'] ?>"><?= e($ap['full_name'] . ($ap['phone'] ? ' · ' . $ap['phone'] : '')) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+      <label><?= e(t('cp_name')) ?><input name="p_name" autocomplete="off"></label>
+      <label><?= e(t('relation')) ?><select name="p_relation"><option value="<?= e(t('father')) ?>"><?= e(t('father')) ?></option><option value="<?= e(t('mother')) ?>"><?= e(t('mother')) ?></option><option value="<?= e(t('other')) ?>"><?= e(t('other')) ?></option></select></label>
+      <label><?= e(t('phone')) ?><input name="p_phone" class="ltr" inputmode="tel" autocomplete="off"></label>
+      <label><?= e(t('email')) ?><input type="email" name="p_email" class="ltr" autocomplete="off"></label>
+      <?php endif; ?>
       <label class="span2"><?= e(t('allergies')) ?><input name="allergies" value="<?= e($c['allergies']) ?>"></label>
       <label class="span2"><?= e(t('notes')) ?><textarea name="notes" rows="3"><?= e($c['notes']) ?></textarea></label>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('children')) ?>"><?= e(t('cancel')) ?></a></div>
@@ -157,22 +173,8 @@ if ($a === 'file') {
         <?php if ($c['status'] === 'waiting'): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="enroll"><button class="btn primary"><?= e(t('enroll_now')) ?></button></form><?php endif; ?>
       </div>
     </div>
-    <div class="card grid2">
-      <div><span class="muted"><?= e(t('age')) ?></span><br><?= e(age_label($c['birth_date'])) ?: '—' ?> <?= $c['birth_date'] ? '(' . e($c['birth_date']) . ')' : '' ?></div>
-      <div><span class="muted"><?= e(t('section')) ?></span><br><?= e($c['section'] ?: '—') ?></div>
-      <div><span class="muted"><?= e(t('enroll_date')) ?></span><br><?= e($c['enroll_date']) ?></div>
-      <div><span class="muted"><?= e(t('monthly_fee')) ?></span><br><?= e(money($c['monthly_fee'])) ?></div>
-      <div><span class="muted"><?= e(t('allergies')) ?></span><br><?= e($c['allergies'] ?: '—') ?></div>
-      <div><span class="muted"><?= e(t('status')) ?></span><br><?= e(['active' => t('active'), 'waiting' => t('waiting'), 'left' => t('left')][$c['status']]) ?></div>
-      <div><span class="muted"><?= e(t('school_year')) ?></span><br><?= e($c['school_year'] ?: '—') ?></div>
-      <div><span class="muted"><?= e(t('registration_fee')) ?> / <?= e(t('transport_fee')) ?></span><br><?= e(money($c['registration_fee'])) ?> / <?= e(money($c['transport_fee'])) ?></div>
-      <?php if ($c['medical_notes']): ?><div class="span2"><span class="muted"><?= e(t('medical_notes')) ?></span><br><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span></div><?php endif; ?>
-      <?php if ($c['transport_info'] || $c['activities']): ?><div class="span2"><span class="muted"><?= e(t('transport_info')) ?> / <?= e(t('activities')) ?></span><br><?= e($c['transport_info'] ?: '—') ?> · <?= e($c['activities'] ?: '—') ?></div><?php endif; ?>
-      <?php if ($c['status'] === 'left' && $c['leave_reason']): ?><div class="span2"><span class="muted"><?= e(t('leave_reason')) ?></span><br><?= e($c['leave_reason']) ?></div><?php endif; ?>
-      <?php if ($c['notes']): ?><div class="span2"><span class="muted"><?= e(t('notes')) ?></span><br><?= nl2br(e($c['notes'])) ?></div><?php endif; ?>
-    </div>
-
-    <h3><?= e(t('parents')) ?></h3>
+    <h3 id="parents">👪 <?= e(t('parents')) ?></h3>
+    <?php if (!$links): ?><p class="alert err">⚠ <?= e(t('cp_warn_none')) ?> — <?= e(t('cp_hint')) ?></p><?php elseif (!array_filter($links, fn($x) => phone_digits($x['phone']) !== '')): ?><p class="alert err">⚠ <?= e(t('cp_warn_phone')) ?></p><?php endif; ?>
     <div class="card">
       <?php foreach ($links as $p): ?>
         <div class="row between line">
@@ -191,6 +193,21 @@ if ($a === 'file') {
         <button class="btn small primary"><?= e(t('add')) ?></button>
         <a class="btn small" href="<?= e(url('parents', ['a' => 'form', 'child' => $id])) ?>">+ <?= e(t('parents')) ?></a>
       </form>
+    </div>
+
+    <div class="card grid2">
+      <div><span class="muted"><?= e(t('age')) ?></span><br><?= e(age_label($c['birth_date'])) ?: '—' ?> <?= $c['birth_date'] ? '(' . e($c['birth_date']) . ')' : '' ?></div>
+      <div><span class="muted"><?= e(t('section')) ?></span><br><?= e($c['section'] ?: '—') ?></div>
+      <div><span class="muted"><?= e(t('enroll_date')) ?></span><br><?= e($c['enroll_date']) ?></div>
+      <div><span class="muted"><?= e(t('monthly_fee')) ?></span><br><?= e(money($c['monthly_fee'])) ?></div>
+      <div><span class="muted"><?= e(t('allergies')) ?></span><br><?= e($c['allergies'] ?: '—') ?></div>
+      <div><span class="muted"><?= e(t('status')) ?></span><br><?= e(['active' => t('active'), 'waiting' => t('waiting'), 'left' => t('left')][$c['status']]) ?></div>
+      <div><span class="muted"><?= e(t('school_year')) ?></span><br><?= e($c['school_year'] ?: '—') ?></div>
+      <div><span class="muted"><?= e(t('registration_fee')) ?> / <?= e(t('transport_fee')) ?></span><br><?= e(money($c['registration_fee'])) ?> / <?= e(money($c['transport_fee'])) ?></div>
+      <?php if ($c['medical_notes']): ?><div class="span2"><span class="muted"><?= e(t('medical_notes')) ?></span><br><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span></div><?php endif; ?>
+      <?php if ($c['transport_info'] || $c['activities']): ?><div class="span2"><span class="muted"><?= e(t('transport_info')) ?> / <?= e(t('activities')) ?></span><br><?= e($c['transport_info'] ?: '—') ?> · <?= e($c['activities'] ?: '—') ?></div><?php endif; ?>
+      <?php if ($c['status'] === 'left' && $c['leave_reason']): ?><div class="span2"><span class="muted"><?= e(t('leave_reason')) ?></span><br><?= e($c['leave_reason']) ?></div><?php endif; ?>
+      <?php if ($c['notes']): ?><div class="span2"><span class="muted"><?= e(t('notes')) ?></span><br><?= nl2br(e($c['notes'])) ?></div><?php endif; ?>
     </div>
 
     <h3><?= e(t('pickups')) ?></h3>
@@ -299,7 +316,8 @@ if ($a === 'xlsx' || $a === 'print') {
     <div class="row between"><span class="badge"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></span><span class="tag"><?= e($c['section'] ?: '—') ?></span></div>
     <h3><?= e(child_name($c)) ?></h3>
     <div class="muted"><?= e(age_label($c['birth_date'])) ?></div>
-    <div class="muted ltr"><?= e($mp['phone'] ?? '') ?></div>
+    <div class="muted"><?= e($mp['full_name'] ?? '') ?> <span class="ltr"><?= e($mp['phone'] ?? '') ?></span></div>
+    <?php if (!$mp): ?><span class="tag bad">⚠ <?= e(t('cp_warn_none')) ?></span><?php elseif (phone_digits($mp['phone']) === ''): ?><span class="tag mid">⚠ <?= e(t('cp_warn_phone')) ?></span><?php endif; ?>
     <div class="top-gap"><?php if ($c['allergies']): ?><span class="tag bad">⚠ <?= e($c['allergies']) ?></span> <?php endif; ?><?php if ($c['medical_notes']): ?><span class="tag bad">💊 <?= e($c['medical_notes']) ?></span><?php endif; ?></div>
     <div class="row top-gap"><a class="btn small primary" href="<?= e(url('children', ['a' => 'file', 'id' => $c['id']])) ?>"><?= e(t('file')) ?></a>
     <a class="btn small" href="<?= e(url('children', ['a' => 'form', 'id' => $c['id']])) ?>"><?= e(t('edit')) ?></a></div>

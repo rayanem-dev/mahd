@@ -26,3 +26,4 @@
 - 2026-12-04 · recherche instantanée côté navigateur (pas de requête serveur), tolérante aux accents et fautes · demande du propriétaire ; listes complètes déjà chargées
 - 2026-12-04 · reçu parent = lien public à jeton + e-mail automatique + WhatsApp en un clic ; PDF par impression · pas d'API WhatsApp payante ni de bibliothèque PDF
 - 2026-12-04 · portail parents en lecture seule, invitation par lien du directeur, session séparée de l'équipe · pas d'écriture côté parent (aucune surface d'attaque sur les données) ; demande du propriétaire
+- 2026-12-04 · parent saisi dans le formulaire d'inscription + alertes sans parent · un enfant sans parent ne reçoit ni message ni reçu ni accès portail
