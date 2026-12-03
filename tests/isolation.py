@@ -500,4 +500,28 @@ chk('personnel : export Excel valide, 2 feuilles, sans donnée de B', raw[:2] ==
 chk('personnel : version PDF', 'window.print' in Ad.get('staff', a='recap', month=mo, x='print') and 'ZZA Staff' in Ad.last and 'ZZB' not in Ad.last)
 chk('personnel : interdit à l\'employé', 'ZZA Staff' not in Em.get('staff', a='recap', month=mo))
 chk('personnel : B ne voit pas le personnel de A', 'ZZA Staff' not in Bc.get('staff', a='recap', month=mo))
+
+# ---- 16. centre de rapports : chaque rapport s'affiche, s'exporte (Excel + PDF), reste dans la crèche et est réservé à la direction
+RX_KEYS = ['headcount', 'moves', 'classlist', 'birthdays', 'att_month', 'att_grid', 'long_absent', 'late_arrivals', 'unpaid_aging', 'cash_period', 'financial', 'payroll', 'staff_ratio', 'allergies', 'vaccines_late', 'pickups', 'parents_dir', 'messages_log', 'missing_contact', 'dashboard']
+sql(f"UPDATE children SET allergies='ZZA arachide' WHERE id={a['child']}")
+idx = Ad.get('reports')
+chk('rapports : catalogue affiché avec les 20 rapports', all(('r=' + k) in idx for k in RX_KEYS), str([k for k in RX_KEYS if ('r=' + k) not in idx]))
+rx_bad = []
+for k in RX_KEYS:
+    q = {'r': k, 'month': mo, 'year': mo[:4], 'from': mo + '-01', 'to': today}
+    pg = Ad.get('reports', **q)
+    if re.search(r'Fatal error|Warning:|Notice:|Deprecated:|Uncaught', pg) or 'ZZB' in pg: rx_bad.append(k + ':page')
+    pr = Ad.get('reports', x='print', **q)
+    if 'window.print' not in pr or 'ZZB' in pr or re.search(r'Fatal error|Warning:|Notice:|Uncaught', pr): rx_bad.append(k + ':pdf')
+    try:
+        raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'reports', 'x': 'xlsx', **q})).read()
+        zf = zipfile.ZipFile(io.BytesIO(raw))
+        for nm in zf.namelist():
+            if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
+        if raw[:2] != b'PK' or 'ZZB' in ''.join(zf.read(n_).decode() for n_ in zf.namelist() if n_.startswith('xl/')): rx_bad.append(k + ':xlsx')
+    except Exception as ex_: rx_bad.append(k + ':xlsx ' + str(ex_)[:60])
+chk('rapports : les 20 rapports s\'affichent, s\'exportent en Excel valide et en PDF, sans donnée de B ni erreur PHP', not rx_bad, str(rx_bad))
+chk('rapports : allergies de A listées', 'ZZA arachide' in Ad.get('reports', r='allergies'))
+chk('rapports : B ne voit pas les données de A', all('ZZA' not in Bc.get('reports', r=k, month=mo, year=mo[:4], **{'from': mo + '-01', 'to': today}) for k in RX_KEYS))
+chk('rapports : interdit à l\'employé', all('ZZA' not in Em.get('reports', r=k) for k in ('allergies', 'parents_dir', 'unpaid_aging')) and 'Rapports' not in Em.get('dashboard'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

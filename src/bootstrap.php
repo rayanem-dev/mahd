@@ -15,7 +15,7 @@ session_start();
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.05.1';
+const APP_VERSION = '2026.12.05.2';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -260,6 +260,7 @@ require __DIR__ . '/report.php';
 require __DIR__ . '/receipt.php';
 require __DIR__ . '/portal.php';
 require __DIR__ . '/staffrecap.php';
+require __DIR__ . '/rcenter.php';
 require __DIR__ . '/multisite.php';
 require __DIR__ . '/demo.php';
 require __DIR__ . '/chrome.php';
