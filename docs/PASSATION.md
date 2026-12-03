@@ -1,6 +1,6 @@
 # Passation — état courant de Mahd
 
-_Dernière mise à jour : 2026-12-03 (isolation testée, sauvegardes)_
+_Dernière mise à jour : 2026-12-03 (mot de passe oublié)_
 
 ## Produit
 Mahd (مهد) — gestion de crèches multi-crèches, PHP 8 + MySQL, hébergement mutualisé, interface ar (RTL) / fr. Logo : « M » en berceau (`public/assets/logo-*.png`).
@@ -43,6 +43,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 - **Isolation + sauvegardes** (2026-12-03, version `2026.12.03.2`).
   - Isolation : `tests/isolation.sh` (base jetable + serveur PHP local) lance `tests/isolation.py` (deux crèches ; A lit et écrit avec les identifiants de B sur toutes les pages : rien ne fuit, 0 ligne de B modifiée, 67 contrôles) puis `tests/backup.php` (45 contrôles). `tests/audit_sql.php` : toute requête sur une table métier doit contenir `creche_id` (liste blanche justifiée pour l'unicité globale e-mail / code QR). Les trois tournent en CI avant déploiement. Durcissement : les écritures par identifiant (présences, documents, liaisons parent/enfant, messages, utilisateurs) filtrent aussi par `creche_id`.
   - Sauvegardes : Clients → onglet **Sauvegardes** (super admin) : sauvegarde manuelle, téléchargement, import, restauration (saisir RESTAURER ; une sauvegarde « avant-restauration » est faite d'abord ; SQL validé avant exécution, zip-slip bloqué). Contenu : `database.sql` + `documents/` + `manifest.json` dans `storage/backups/` (non déployé, bloqué au web). **Tâche planifiée** : l'hébergeur appelle chaque jour `https://mahd.jawladev.com/backup-cron.php?token=…` (adresse complète affichée dans l'onglet) ; les 14 dernières sauvegardes auto sont gardées. Alerte si la dernière a plus de 48 h. **Garder une copie hors du serveur** (téléchargement).
+
+- **Mot de passe oublié** (2026-12-03, migration `004_password_resets.sql`, version `2026.12.03.3`) : lien « Mot de passe oublié ? » sur la connexion → `?p=forgot` (e-mail) → lien `?p=reset&t=…` envoyé par `mail()` (jeton aléatoire, **seule l'empreinte est stockée**, valable 2 h, usage unique, réponse identique que le compte existe ou non). Limites : 6 demandes/h/IP et 3/h/compte (sur les demandes seulement). **Pas de verrouillage après échecs de connexion** (décision du propriétaire : indulgence). Secours si l'e-mail n'arrive pas (`mail()` peu fiable en mutualisé) : le directeur change le mot de passe d'un employé (page Utilisateurs) ; l'éditeur génère un lien pour n'importe quel compte (Clients → Modifier → 🔑) avec bouton WhatsApp. Journal `ms_audit` : `pw_reset_request|link|done`. Tests : section 6 de `tests/isolation.py`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).

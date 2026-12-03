@@ -38,6 +38,12 @@ if (is_post()) {
         if (ms_support_start((int)post('user_id'))) redirect(url('dashboard'));
         flash(t('ms_no_user'), 'err'); redirect($back());
     }
+    if ($act === 'pwlink') {
+        $tu = row("SELECT * FROM users WHERE id=? AND role<>'super' AND active=1 AND email<>'demo'", [(int)post('user_id')]);
+        if ($tu) { $_SESSION['ms_reset'] = ['url' => pw_link(pw_token_create((int)$tu['id'])), 'name' => $tu['name'], 'phone' => (string)val('SELECT phone FROM creches WHERE id=?', [$tu['creche_id']])]; ms_audit('pw_reset_link', $tu['email'], (int)$tu['creche_id'], (int)$tu['id']); }
+        else flash(t('ms_no_user'), 'err');
+        redirect($back());
+    }
     if ($act === 'extend') { ms_trial_extend($id, (int)post('days')) ? flash(t('saved')) : flash(t('ms_days') . ' ?', 'err'); redirect($back()); }
     if ($act === 'pay') {
         $pid = ms_payment_add($id, (int)post('amount'), (int)post('months'), post('method'), post('note'));
@@ -87,6 +93,7 @@ if ($a === 'doc') {
 }
 
 $created = $_SESSION['ms_created'] ?? null; unset($_SESSION['ms_created']);
+$resetLink = $_SESSION['ms_reset'] ?? null; unset($_SESSION['ms_reset']);
 $tabs = ['clients' => t('ms_clients'), 'requests' => t('ms_requests'), 'payments' => t('ms_payments'), 'settings' => t('ms_settings'), 'backups' => t('bk_tab')];
 $newReq = (int)val("SELECT COUNT(*) FROM ms_prospects WHERE statut='nouveau'");
 $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone) . '?text=' . rawurlencode($text);
@@ -94,6 +101,10 @@ $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone)
 <h1><?= e(t('ms_clients')) ?></h1>
 <div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $tab === $k ? 'on' : '' ?>" href="<?= e($back($k)) ?>"><?= e($label) ?><?= $k === 'requests' && $newReq ? ' (' . $newReq . ')' : '' ?></a><?php endforeach; ?></div>
 
+<?php if ($resetLink): ?>
+<div class="alert ok"><b><?= e(t('pw_link_ready')) ?></b> — <?= e($resetLink['name']) ?><br><code class="ltr" style="word-break:break-all"><?= e($resetLink['url']) ?></code>
+  <?php if ($resetLink['phone']): ?><br><a class="btn small" target="_blank" rel="noopener" href="<?= e($wa($resetLink['phone'], str_replace(['{name}', '{url}'], [$resetLink['name'], $resetLink['url']], t('pw_link_msg')))) ?>">💬 <?= e(t('pw_link_wa')) ?></a><?php endif; ?></div>
+<?php endif; ?>
 <?php if ($created): $url = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')); ?>
 <div class="alert ok"><?= e(str_replace(['{email}', '{pw}'], [$created['email'], $created['pw']], t('ms_created_pw'))) ?>
   <?php if ($created['phone']): ?><br><a class="btn small" target="_blank" rel="noopener" href="<?= e($wa($created['phone'], render_tpl(t('ms_welcome_msg'), ['name' => $created['name'], 'n' => (string)$created['days'], 'url' => $url, 'email' => $created['email'], 'pw' => $created['pw'], 'editeur' => ms_cfg('editeur_nom')]))) ?>">💬 WhatsApp</a><?php endif; ?></div>
@@ -120,6 +131,9 @@ $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone)
       <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="support">
         <select name="user_id" required><option value="">— <?= e(t('ms_support_as')) ?> —</option><?php foreach ($users as $u): ?><option value="<?= (int)$u['id'] ?>"><?= e($u['name'] . ' (' . ($u['role'] === 'director' ? t('director') : t('staff_role')) . ')') ?></option><?php endforeach; ?></select>
         <button class="btn small">🛟 <?= e(t('ms_support')) ?></button></form>
+      <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="pwlink">
+        <select name="user_id" required><option value="">— <?= e(t('pw_link_btn')) ?> —</option><?php foreach ($users as $u): ?><option value="<?= (int)$u['id'] ?>"><?= e($u['name']) ?></option><?php endforeach; ?></select>
+        <button class="btn small">🔑</button></form>
       <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="extend"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
         <input type="number" name="days" min="1" max="365" class="amt" value="<?= (int)ms_cfg('essai_jours') ?>"> <?= e(t('ms_days')) ?> <button class="btn small"><?= e(t('ms_extend_trial')) ?></button></form>
       <form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="pay"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">

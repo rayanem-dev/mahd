@@ -21,7 +21,7 @@ $expect = [
     'attendance' => ['status'], 'payments' => ['kind'], 'staff' => ['code', 'is_educator'],
     'messages' => ['status', 'sent_at', 'dedupe'], 'section_capacity' => ['capacity'], 'menus' => ['lunch'], 'vaccinations' => ['due_on'], 'child_documents' => ['stored_name'],
     'authorized_pickups' => ['child_id'], 'staff_attendance' => ['staff_id'], 'staff_payments' => ['amount'], 'payment_promises' => ['promised_date'],
-    'ms_config' => ['k'], 'ms_sites' => ['statut', 'essai_fin', 'licence_fin'], 'ms_payments' => ['doc_kind', 'doc_no'], 'ms_prospects' => ['statut'], 'ms_audit' => ['event'],
+    'ms_config' => ['k'], 'ms_sites' => ['statut', 'essai_fin', 'licence_fin'], 'ms_payments' => ['doc_kind', 'doc_no'], 'ms_prospects' => ['statut'], 'ms_audit' => ['event'], 'password_resets' => ['token_hash', 'expires_at', 'used_at'],
 ];
 foreach ($expect as $table => $cols) {
     $have = $pdo->query("SHOW COLUMNS FROM `$table`")->fetchAll(PDO::FETCH_COLUMN);
