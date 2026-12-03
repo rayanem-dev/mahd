@@ -18,13 +18,27 @@ if (is_post()) {
         if ($c && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
             q('INSERT INTO payments (creche_id,child_id,period,amount,paid_at,method,note,created_by,kind) VALUES (?,?,?,?,?,?,?,?,?)',
                 [cid(), $c['id'], post('period'), $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null, user()['id'], $pk]);
-            $payId = db()->lastInsertId();
-            enqueue_message('paid', $c, ['period' => post('period')]);
-            flash(t('saved'));
-            redirect(url('payments', ['kind' => $pk, 'period' => post('period'), 'receipt' => $payId]));
+            $payId = (int)db()->lastInsertId();
+            $link = ($tk = rc_token($payId)) !== '' ? rc_url($tk, lang()) : '';
+            $d = rc_data(cid(), $payId);
+            enqueue_message('paid', $c, ['period' => post('period'), 'receipt' => $link, 'remaining' => $d ? rp_money($d['rest'], $d['cur']) : ''], null, $d ? rc_status_line($d, $link) : '');
+            // Le parent reçoit directement le reçu par e-mail s'il a une adresse ; WhatsApp = un clic sur la page du reçu (pas d'API payante).
+            if ($d && $link !== '' && ($d['parent']['email'] ?? '') !== '' && setting('rc_auto_email', '1') === '1') {
+                if (rc_email($d, $link) === null) flash(t('rc_mail_sent') . ' ' . $d['parent']['email']);
+            }
+            flash(t('rc_new_ok'));
+            redirect(url('payments', ['a' => 'receipt', 'id' => $payId, 'new' => 1]));
         }
         flash(t('amount') . ' ?', 'err');
         redirect(url('payments', ['kind' => $pk, 'period' => $period]));
+    }
+    if ($act === 'email_receipt') {
+        $rid = (int)post('id'); $d = rc_data(cid(), $rid); $tk = $d ? rc_token($rid) : '';
+        if ($d && $tk !== '' && ($d['parent']['email'] ?? '') !== '') {
+            $err = rc_email($d, rc_url($tk, lang()));
+            flash($err === null ? t('rc_mail_sent') . ' ' . $d['parent']['email'] : t('rc_mail_fail') . ' : ' . $err, $err === null ? 'ok' : 'err');
+        }
+        redirect(url('payments', ['a' => 'receipt', 'id' => $rid]));
     }
     if ($act === 'promise') {
         $c = get_child((int)post('child_id'));
@@ -42,20 +56,21 @@ if (is_post()) {
     }
 }
 
-/* ---------- Reçu imprimable ---------- */
+/* ---------- Reçu (équipe) : aperçu compact + envoi au parent (WhatsApp, e-mail), impression / PDF ---------- */
 if ($a === 'receipt') {
-    $r = row('SELECT p.*, c.first_name, c.last_name, c.reg_no FROM payments p JOIN children c ON c.id=p.child_id WHERE p.id=? AND p.creche_id=?', [(int)($_GET['id'] ?? 0), cid()]);
-    if (!$r) { http_response_code(404); exit('404'); }
-    ?>
-    <div class="card receipt"><h2>🧾 <?= e(t('receipt')) ?> N° <?= (int)$r['id'] ?></h2>
-    <p><strong><?= e(creche()['name']) ?></strong></p>
-    <p><?= e(t('children')) ?> : <?= e($r['first_name'] . ' ' . $r['last_name']) ?> (<?= str_pad((string)$r['reg_no'], 3, '0', STR_PAD_LEFT) ?>)</p>
-    <p><?= e($kinds[$r['kind']]) ?> — <?= e(t('period')) ?> : <?= e($r['period']) ?></p>
-    <p><?= e(t('amount')) ?> : <strong><?= e(money($r['amount'])) ?></strong> — <?= e(t($r['method'])) ?></p>
-    <p><?= e(t('date')) ?> : <?= e($r['paid_at']) ?></p>
-    <button class="btn primary noprint" onclick="window.print()"><?= e(t('print')) ?></button></div>
-    <?php
-    return;
+    $rid = (int)($_GET['id'] ?? 0);
+    if (!val('SELECT id FROM payments WHERE id=? AND creche_id=?', [$rid, cid()])) { http_response_code(404); exit('404'); }
+    $d = rc_data(cid(), $rid);
+    $tk = rc_token($rid); $link = $tk !== '' ? rc_url($tk, lang()) : '';
+    $act = '<div class="bar">' . (!empty($_GET['new']) ? '' : '') . '<button onclick="window.print()">🖨 ' . e(t('doc_print_pdf')) . '</button>';
+    if ($d['parent'] && phone_digits($d['parent']['phone'] ?? '') !== '') $act .= '<a class="w" target="_blank" rel="noopener" href="' . e(wa_link($d['parent']['phone'], rc_message($d, $link))) . '">' . e(t('rc_send_wa')) . '</a>';
+    if ($d['parent'] && ($d['parent']['email'] ?? '') !== '' && $link !== '') $act .= '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="act" value="email_receipt"><input type="hidden" name="id" value="' . $rid . '"><button>' . e(t('rc_send_mail')) . '</button></form>';
+    if ($link !== '') $act .= '<button type="button" class="g" onclick="navigator.clipboard.writeText(' . e(json_encode($link)) . ').then(function(){alert(' . e(json_encode(t('rc_copied'))) . ')})">' . e(t('rc_copy')) . '</button>';
+    $act .= '<a class="g" href="' . e(url('payments', ['kind' => $d['kind'], 'period' => $d['pay']['period']])) . '">' . e(t('back')) . '</a></div>';
+    if (!empty($_GET['new'])) $act = '<div class="ok">✓ ' . e(t('rc_new_ok')) . '</div>' . $act;
+    foreach (flash() as [$ft, $fm]) $act = '<div class="ok"' . ($ft === 'err' ? ' style="background:#fde8e8;color:#d64545"' : '') . '>' . e($fm) . '</div>' . $act;
+    rc_page($d, $act);
+    exit;
 }
 
 /* ---------- Liste des dus pour le type et la période choisis ---------- */
@@ -144,13 +159,14 @@ if ($a === 'print') {
 
 <?php if (!empty($_GET['receipt'])): ?><p><a class="btn" target="_blank" href="<?= e(url('payments', ['a' => 'receipt', 'id' => (int)$_GET['receipt']])) ?>">🧾 <?= e(t('receipt')) ?></a></p><?php endif; ?>
 
+<p><input type="search" placeholder="<?= e(t('search')) ?>" data-live="tr[data-kid]" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p>
 <div class="card"><table>
 <tr><th><?= e(t('children')) ?></th><th><?= e(t('due')) ?></th><th><?= e(t('paid')) ?></th><th><?= e(t('status')) ?></th><th></th></tr>
 <?php foreach ($kids as $k):
   $rest = $k['due'] - $k['paid'];
   $state = $k['due'] > 0 && $k['paid'] >= $k['due'] ? 'ok' : ($k['paid'] > 0 ? 'mid' : 'bad');
   $mp = main_parent((int)$k['id']); ?>
-<tr>
+<tr data-kid>
   <td><?= e(child_name($k)) ?></td><td><?= e(money($k['due'])) ?></td><td><?= e(money($k['paid'])) ?></td>
   <td><span class="tag <?= $state ?>"><?= e($state === 'ok' ? t('paid_full') : ($state === 'mid' ? t('partial') : t('unpaid'))) ?></span>
     <?php if ($state !== 'ok' && $k['promised']): ?><br><span class="tag <?= $k['promised'] < $today ? 'bad' : 'mid' ?>" title="<?= e(t('promise')) ?>">🤝 <?= e($k['promised']) ?><?= $k['promised'] < $today ? ' · ' . e(t('overdue')) : '' ?></span><?php endif; ?></td>
@@ -177,7 +193,7 @@ if ($a === 'print') {
 <h3><?= e(t('history')) ?></h3>
 <div class="card"><table>
 <?php foreach ($history as $h): ?>
-<tr><td><?= e($h['paid_at']) ?></td><td><?= e($h['first_name'] . ' ' . $h['last_name']) ?></td><td><?= e(money($h['amount'])) ?></td><td class="muted"><?= e(t($h['method'])) ?></td>
+<tr data-kid><td><?= e($h['paid_at']) ?></td><td><?= e($h['first_name'] . ' ' . $h['last_name']) ?></td><td><?= e(money($h['amount'])) ?></td><td class="muted"><?= e(t($h['method'])) ?></td>
 <td class="row"><a class="btn small" target="_blank" href="<?= e(url('payments', ['a' => 'receipt', 'id' => $h['id']])) ?>">🧾</a>
 <?php if (is_director()): ?><form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$h['id'] ?>"><button class="btn small danger">✕</button></form><?php endif; ?></td></tr>
 <?php endforeach; if (!$history) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>

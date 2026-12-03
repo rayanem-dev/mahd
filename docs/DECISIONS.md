@@ -23,3 +23,5 @@
 - 2026-12-03 · mot de passe oublié par e-mail + lien généré par l'éditeur en secours ; aucun verrouillage de connexion · e-mail mutualisé peu fiable ; décision du propriétaire : indulgence
 - 2026-12-04 · journal d'activité par crochet unique (comparaison avant/après, aucune vue modifiée), visible du directeur seul, durée illimitée · demande du propriétaire
 - 2026-12-04 · rapport journalier/hebdo par e-mail via SMTP maison + cron unique à jeton ; exports Excel natifs (.xlsx) et PDF par impression · remplace les CSV ; pas de bibliothèque PDF sur mutualisé
+- 2026-12-04 · recherche instantanée côté navigateur (pas de requête serveur), tolérante aux accents et fautes · demande du propriétaire ; listes complètes déjà chargées
+- 2026-12-04 · reçu parent = lien public à jeton + e-mail automatique + WhatsApp en un clic ; PDF par impression · pas d'API WhatsApp payante ni de bibliothèque PDF

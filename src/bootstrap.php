@@ -15,7 +15,7 @@ session_start();
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.04.1';
+const APP_VERSION = '2026.12.04.2';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -225,12 +225,12 @@ function get_child(int $id): ?array { return row('SELECT * FROM children WHERE i
  * Met un message en file « à envoyer » (jamais d'envoi automatique : l'utilisateur ouvre WhatsApp en un clic).
  * Retourne l'id du message, ou null si le modèle est désactivé, si le parent n'a pas de téléphone, ou si $dedupe existe déjà.
  */
-function enqueue_message(string $kind, array $child, array $vars = [], ?string $dedupe = null): ?int
+function enqueue_message(string $kind, array $child, array $vars = [], ?string $dedupe = null, string $suffix = ''): ?int
 {
     $tpl = template($kind);
     $parent = main_parent((int)$child['id']);
     if (!$tpl['on'] || !$parent || phone_digits($parent['phone']) === '') return null;
-    $body = render_tpl($tpl['body'], $vars + ['child' => child_name($child), 'creche' => creche()['name'], 'time' => date('H:i'), 'period' => date('Y-m'), 'remaining' => '']);
+    $body = render_tpl($tpl['body'], $vars + ['child' => child_name($child), 'creche' => creche()['name'], 'time' => date('H:i'), 'period' => date('Y-m'), 'remaining' => '']) . $suffix;
     try {
         q("INSERT INTO messages (creche_id,parent_id,child_id,kind,body,created_by,status,dedupe) VALUES (?,?,?,?,?,?,'pending',?)",
             [cid(), $parent['id'], $child['id'], $kind, $body, user()['id'] ?? null, $dedupe]);
@@ -257,6 +257,7 @@ require __DIR__ . '/xlsx.php';
 require __DIR__ . '/doc.php';
 require __DIR__ . '/mailer.php';
 require __DIR__ . '/report.php';
+require __DIR__ . '/receipt.php';
 require __DIR__ . '/multisite.php';
 require __DIR__ . '/demo.php';
 require __DIR__ . '/chrome.php';
