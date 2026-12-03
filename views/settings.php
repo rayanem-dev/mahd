@@ -12,6 +12,7 @@ if (is_post()) {
     foreach (array_filter(array_map('trim', explode(',', post('sections')))) as $secName) {
         q('INSERT INTO section_capacity (creche_id,name,capacity) VALUES (?,?,?) ON DUPLICATE KEY UPDATE capacity=VALUES(capacity)', [cid(), $secName, max(0, (int)($_POST['cap'][$secName] ?? 0))]);
     }
+    set_setting('staff_grace', (string)max(0, min(120, (int)post('staff_grace', '15'))));
     set_setting('late_after', preg_match('/^\d{2}:\d{2}$/', post('late_after')) ? post('late_after') : '09:00');
     foreach (array_keys(default_templates()) as $k) {
         set_setting("tpl_{$k}_on", isset($_POST["on_$k"]) ? '1' : '0');
@@ -33,6 +34,7 @@ $c = creche();
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>
   <label><?= e(t('close_time')) ?><input type="time" name="close_time" value="<?= e(substr($c['close_time'], 0, 5)) ?>"></label>
   <label><?= e(t('late_after')) ?><input type="time" name="late_after" value="<?= e(late_after()) ?>"></label>
+  <label><?= e(t('sr_grace')) ?><input type="number" min="0" max="120" name="staff_grace" value="<?= e(setting('staff_grace', '15')) ?>"></label>
   <label><?= e(t('ratio_max')) ?><input type="number" min="1" name="ratio_max" value="<?= (int)setting('ratio_max', 6) ?>"></label>
   <label class="span2"><?= e(t('sections')) ?><input name="sections" value="<?= e(setting('sections', '')) ?>"></label>
   <?php $caps = array_column(rows('SELECT name, capacity FROM section_capacity WHERE creche_id=?', [cid()]), 'capacity', 'name');

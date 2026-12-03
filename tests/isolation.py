@@ -471,4 +471,33 @@ rp_page = Ad.get('report')
 chk('rapport : la page voit bien le SMTP configuré (pas d\'écrasement de $cfg)', 'Fichier lu' not in rp_page and 'SMTP configuré' in rp_page, re.sub(r'<[^>]+>', ' ', rp_page)[-300:])
 Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'}); FakeSmtp.mails.clear(); Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
 chk('rapport : l\'envoi manuel depuis la page passe bien par le SMTP (pas mail())', len(FakeSmtp.mails) >= 1)
+
+# ---- 15. récapitulatif mensuel du personnel (paie)
+sa = a['staff']; mo = sql("SELECT DATE_FORMAT(CURDATE(),'%Y-%m')")
+sql(f"DELETE FROM staff_attendance WHERE creche_id={a['cid']}"); sql(f"UPDATE staff SET hire_date='2020-01-01' WHERE id={sa}")
+sql(f"UPDATE creches SET open_time='07:00:00' WHERE id={a['cid']}"); sql(f"DELETE FROM settings WHERE creche_id={a['cid']} AND k='staff_grace'")
+d1, d2, d3 = [sql(f"SELECT DATE_FORMAT(CURDATE() - INTERVAL {n} DAY,'%Y-%m-%d')") for n in (0, 0, 0)]
+sql(f"INSERT INTO staff_attendance (creche_id,staff_id,day,check_in,check_out) VALUES ({a['cid']},{sa},'{mo}-01','07:05:00','16:05:00'),({a['cid']},{sa},'{mo}-02','07:40:00','15:10:00'),({a['cid']},{sa},'{mo}-03','07:00:00',NULL)")
+sql(f"INSERT IGNORE INTO attendance (creche_id,child_id,day,check_in) VALUES ({a['cid']},{a['child']},'{mo}-01','08:00:00'),({a['cid']},{a['child']},'{mo}-02','08:00:00'),({a['cid']},{a['child']},'{mo}-03','08:00:00'),({a['cid']},{a['child']},'{mo}-04','08:00:00')")
+sql(f"DELETE FROM staff_payments WHERE creche_id={a['cid']} AND period='{mo}'")
+out = subprocess.run(['php', '-r', 'chdir("' + os.environ.get('APP_DIR', '.') + '/public"); $_SERVER["REQUEST_METHOD"]="GET"; require "../src/bootstrap.php"; echo json_encode(sr_data(' + a['cid'].__str__() + ',"' + mo + '"));'], capture_output=True, text=True).stdout
+import json as _j
+try: R = _j.loads(out)
+except Exception: R = {'rows': [], 'open_days': -1}
+mine = next((r for r in R['rows'] if r['id'] == int(sa)), {})
+chk('personnel : jours d\'ouverture = jours pointés (enfants ou personnel)', R.get('open_days') == 4, str(R.get('open_days')))
+chk('personnel : présent 3 jours, 1 absence', mine.get('present') == 3 and mine.get('absent') == 1, str(mine))
+chk('personnel : retard = après ouverture + tolérance (07:40 seul)', mine.get('late') == 1, str(mine.get('late')))
+chk('personnel : heures = jours avec arrivée et départ (9 h + 7 h 30)', abs(mine.get('hours', 0) - 16.5) < 0.01 and mine.get('no_out') == 1, str((mine.get('hours'), mine.get('no_out'))))
+chk('personnel : personne d\'une autre crèche absente du récap', all(r['id'] != int(b['staff']) for r in R['rows']))
+pg = Ad.get('staff', a='recap', month=mo)
+chk('personnel : page récap', 'Récapitulatif mensuel du personnel' in pg and 'ZZA Staff' in pg and 'ZZB' not in pg, re.sub(r'<[^>]+>', ' ', pg)[:200])
+raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'staff', 'a': 'recap', 'month': mo, 'x': 'xlsx'})).read()
+zf = zipfile.ZipFile(io.BytesIO(raw)); sx = ''.join(zf.read(n_).decode() for n_ in zf.namelist() if n_.startswith('xl/worksheets/'))
+for nm in zf.namelist():
+    if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
+chk('personnel : export Excel valide, 2 feuilles, sans donnée de B', raw[:2] == b'PK' and 'ZZA Staff' in sx and 'ZZB' not in sx and len([n_ for n_ in zf.namelist() if n_.startswith('xl/worksheets/sheet')]) == 2)
+chk('personnel : version PDF', 'window.print' in Ad.get('staff', a='recap', month=mo, x='print') and 'ZZA Staff' in Ad.last and 'ZZB' not in Ad.last)
+chk('personnel : interdit à l\'employé', 'ZZA Staff' not in Em.get('staff', a='recap', month=mo))
+chk('personnel : B ne voit pas le personnel de A', 'ZZA Staff' not in Bc.get('staff', a='recap', month=mo))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

@@ -81,12 +81,57 @@ if ($a === 'pay') {
     <?php
     return;
 }
+if ($a === 'recap') {
+    $month = preg_match('/^\d{4}-\d{2}$/', (string)($_GET['month'] ?? '')) ? (string)$_GET['month'] : date('Y-m');
+    $R = sr_data(cid(), $month); $cur = $R['cur']; $x = (string)($_GET['x'] ?? '');
+    $sumS = array_sum(array_column($R['rows'], 'salary')); $sumP = array_sum(array_column($R['rows'], 'paid')); $sumH = array_sum(array_column($R['rows'], 'hours'));
+    if ($x === 'xlsx') {
+        $b = new XlsxBook(); $o = ['rtl' => lang() === 'ar', 'footer' => 'Mahd — ' . creche()['name']];
+        $s1 = $b->sheet(t('sr_title'), $o)->title(t('sr_title') . ' — ' . creche()['name'], 11)->subtitle($month . ' · ' . t('sr_open_days') . ' : ' . $R['open_days'], 11)->blank();
+        $s1->header([t('full_name'), t('job'), t('sr_open_days'), t('sr_present'), t('sr_absent'), t('sr_rate'), t('sr_late'), t('sr_hours'), t('sr_avg_in'), t('sr_no_out'), t('salary') . ' (' . $cur . ')', t('sr_paid') . ' (' . $cur . ')'], [26, 16, 11, 11, 11, 10, 9, 12, 11, 12, 14, 14]);
+        foreach ($R['rows'] as $r) $s1->row([$r['name'], $r['job'], $r['open'], $r['present'], $r['absent'], $r['rate'], $r['late'], round($r['hours'], 1), $r['avg_in'], $r['no_out'], $r['salary'], $r['paid']],
+            ['t', 't', 'i', 'i', 'i', 'p', 'i', 'h', 'c', 'i', 'm', 'm'], ['colors' => [4 => $r['absent'] ? 'D64545' : '14866D', 6 => $r['late'] ? 'B87500' : '14866D', 11 => $r['full'] ? '14866D' : 'D64545']]);
+        $s1->total([t('total'), '', '', array_sum(array_column($R['rows'], 'present')), array_sum(array_column($R['rows'], 'absent')), '', array_sum(array_column($R['rows'], 'late')), round($sumH, 1), '', '', $sumS, $sumP], ['t', 't', 't', 'i', 'i', 't', 'i', 'h', 't', 't', 'm', 'm']);
+        $s2 = $b->sheet(t('sr_detail'), $o)->title(t('sr_detail') . ' — ' . $month, 6)->blank();
+        $s2->header([t('full_name'), t('date'), t('check_in'), t('check_out'), t('sr_hours'), t('status')], [26, 13, 10, 10, 11, 14]);
+        foreach ($R['detail'] as $d) $s2->row([$d['name'], $d['day'], $d['in'], $d['out'], $d['hours'] === null ? '' : round($d['hours'], 1), $d['late'] ? t('sr_late') : ($d['out'] === '' ? t('sr_no_out') : '')], ['t', 'd', 'c', 'c', 'h', 'c'], ['colors' => [5 => '#B87500']]);
+        $b->download('personnel-' . $month . '.xlsx');
+    }
+    if ($x === 'print') {
+        doc_open(t('sr_title'), $month . ' · ' . $R['open_days'] . ' ' . t('sr_open_days'), ['landscape' => true]);
+        doc_kpis([[t('sr_open_days'), $R['open_days'], ''], [t('sr_hours'), sr_hm($sumH), ''], [t('salary'), rp_money($sumS, $cur), ''], [t('sr_paid'), rp_money($sumP, $cur), $sumP >= $sumS ? 'ok' : 'warn']]);
+        $rowsP = [];
+        foreach ($R['rows'] as $r) $rowsP[] = [$r['name'], $r['job'], $r['present'] . ' / ' . $r['open'], ['v' => (string)$r['absent'], 'tone' => $r['absent'] ? 'bad' : ''], ['v' => (string)$r['late'], 'tone' => $r['late'] ? 'warn' : ''], sr_hm($r['hours']), $r['avg_in'], (string)$r['no_out'], rp_money($r['salary'], $cur), ['v' => rp_money($r['paid'], $cur), 'tone' => $r['full'] ? 'ok' : 'bad']];
+        doc_table([t('full_name'), t('job'), t('sr_present'), t('sr_absent'), t('sr_late'), t('sr_hours'), t('sr_avg_in'), t('sr_no_out'), t('salary'), t('sr_paid')], $rowsP, ['l', 'l', 'c', 'c', 'c', 'c', 'c', 'c', 'n', 'n'], [t('total'), '', '', '', '', sr_hm($sumH), '', '', rp_money($sumS, $cur), rp_money($sumP, $cur)]);
+        echo '<p class="muted">' . e(t('sr_note')) . ' (' . e(t('sr_late')) . ' &gt; ' . e($R['limit']) . ')</p>';
+        doc_close();
+    }
+    $prev = date('Y-m', strtotime($month . '-01 -1 month')); $next = date('Y-m', strtotime($month . '-01 +1 month'));
+    ?>
+    <div class="row between wrap"><h1>📊 <?= e(t('sr_title')) ?></h1>
+      <div class="row"><a class="btn small" href="<?= e(url('staff', ['a' => 'recap', 'month' => $prev])) ?>">‹</a><strong class="ltr"><?= e($month) ?></strong><a class="btn small" href="<?= e(url('staff', ['a' => 'recap', 'month' => $next])) ?>">›</a></div></div>
+    <div class="stats"><div class="stat"><b><?= (int)$R['open_days'] ?></b><?= e(t('sr_open_days')) ?></div><div class="stat"><b><?= e(sr_hm($sumH)) ?></b><?= e(t('sr_hours')) ?></div>
+      <div class="stat"><b><?= e(money($sumS)) ?></b><?= e(t('salary')) ?></div><div class="stat <?= $sumP >= $sumS ? 'g' : 'r' ?>"><b><?= e(money($sumP)) ?></b><?= e(t('sr_paid')) ?></div></div>
+    <p class="row wrap"><a class="btn" href="<?= e(url('staff', ['a' => 'recap', 'month' => $month, 'x' => 'xlsx'])) ?>">📊 <?= e(t('export_excel')) ?></a>
+      <a class="btn" target="_blank" href="<?= e(url('staff', ['a' => 'recap', 'month' => $month, 'x' => 'print'])) ?>">📄 <?= e(t('export_pdf')) ?></a><a class="btn" href="<?= e(url('staff')) ?>"><?= e(t('back')) ?></a></p>
+    <div class="card"><table>
+    <tr><th><?= e(t('full_name')) ?></th><th><?= e(t('sr_present')) ?></th><th><?= e(t('sr_absent')) ?></th><th><?= e(t('sr_late')) ?></th><th><?= e(t('sr_hours')) ?></th><th><?= e(t('sr_avg_in')) ?></th><th><?= e(t('salary')) ?></th><th><?= e(t('sr_paid')) ?></th></tr>
+    <?php foreach ($R['rows'] as $r): ?>
+    <tr><td><strong><?= e($r['name']) ?></strong><br><span class="muted small"><?= e($r['job']) ?></span></td><td><?= (int)$r['present'] ?> / <?= (int)$r['open'] ?></td>
+      <td><span class="tag <?= $r['absent'] ? 'bad' : 'ok' ?>"><?= (int)$r['absent'] ?></span></td><td><span class="tag <?= $r['late'] ? 'mid' : 'ok' ?>"><?= (int)$r['late'] ?></span></td>
+      <td class="ltr"><?= e(sr_hm($r['hours'])) ?><?= $r['no_out'] ? ' <span class="tag mid" title="' . e(t('sr_no_out')) . '">⚠ ' . (int)$r['no_out'] . '</span>' : '' ?></td><td class="ltr"><?= e($r['avg_in'] ?: '—') ?></td>
+      <td><?= e(money($r['salary'])) ?></td><td><span class="tag <?= $r['full'] ? 'ok' : 'bad' ?>"><?= e(money($r['paid'])) ?></span></td></tr>
+    <?php endforeach; if (!$R['rows']) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+    <p class="muted small"><?= e(t('sr_note')) ?> (<?= e(t('sr_late')) ?> &gt; <span class="ltr"><?= e($R['limit']) ?></span>)</p>
+    <?php
+    return;
+}
 $thisMonth = date('Y-m');
 $paidMap = array_column(rows('SELECT staff_id, SUM(amount) amt FROM staff_payments WHERE creche_id=? AND period=? GROUP BY staff_id', [cid(), $thisMonth]), 'amt', 'staff_id');
 $list = rows('SELECT * FROM staff WHERE creche_id=? ORDER BY status, full_name', [cid()]);
 $total = array_sum(array_map(fn($r) => $r['status'] === 'active' ? $r['salary'] : 0, $list));
 ?>
-<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><a class="btn primary" href="<?= e(url('staff', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div>
+<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><div class="row"><a class="btn" href="<?= e(url('staff', ['a' => 'recap'])) ?>"><?= e(t('sr_btn')) ?></a><a class="btn primary" href="<?= e(url('staff', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div></div>
 <p class="muted"><?= e(t('total_salaries')) ?> : <strong><?= e(money($total)) ?></strong></p>
 <p><input type="search" placeholder="<?= e(t('search')) ?>" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p>
 <div class="cards">

@@ -120,6 +120,7 @@ final class XlsxSheet
         switch ($type) {
             case 'm': $s['fmt'] = '#,##0'; $s['h'] = 'right'; break;
             case 'i': $s['fmt'] = '0'; $s['h'] = 'center'; break;
+            case 'h': $s['fmt'] = '0.0'; $s['h'] = 'center'; break;
             case 'p': $s['fmt'] = '0%'; $s['h'] = 'center'; break;
             case 'd': $s['fmt'] = 'dd/mm/yyyy'; $s['h'] = 'center'; break;
             case 'c': $s['h'] = 'center'; break;
