@@ -65,7 +65,7 @@ $cfgSel = $rcfg['users'];
 <div class="row wrap">
   <a class="btn" href="<?= e($q(['a' => 'xlsx'])) ?>">📊 <?= e(t('rp_excel')) ?></a>
   <a class="btn" target="_blank" href="<?= e($q(['a' => 'print'])) ?>">📄 <?= e(t('rp_pdf')) ?></a>
-  <form method="post" class="row" onsubmit="return confirm('<?= e(t('rp_send_confirm')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="send"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>"><button class="btn primary">✉ <?= e(t('rp_send_now')) ?></button></form>
+  <form method="post" class="row" id="rp-send" onsubmit="return confirm('<?= e(t('rp_send_confirm')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="send"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>"><button class="btn primary">✉ <?= e(t('rp_send_now')) ?></button></form>
   <span class="muted small"><?= e(t('rp_to')) ?> : <?= $to ? e(implode(', ', $to)) : '<b>' . e(t('rp_no_recipient')) . '</b> — ' . e(t('rp_no_recipient_hint')) ?></span></div>
 <div class="card" style="background:#fff;color:#1D2B3A;margin-top:12px"><?= $preview ?></div>
 
@@ -104,3 +104,16 @@ $cfgSel = $rcfg['users'];
 <div class="card"><table><tr><th><?= e(t('date')) ?></th><th><?= e(t('rp_page_title')) ?></th><th><?= e(t('rp_to')) ?></th><th><?= e(t('rp_result')) ?></th></tr>
 <?php foreach ($hist as $h): ?><tr><td class="ltr"><?= e(substr($h['sent_at'], 0, 16)) ?></td><td><?= e($h['kind'] === 'weekly' ? t('rp_week_report') : t('rp_title_daily')) ?> <span class="muted ltr"><?= e($h['day']) ?></span></td><td class="small"><?= e($h['recipients']) ?></td><td><?= $h['ok'] ? '<span class="tag ok">✔</span>' : '<span class="tag bad">✗</span> <span class="muted small">' . e($h['note']) . '</span>' ?></td></tr>
 <?php endforeach; if (!$hist) echo '<tr><td colspan="4" class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
+<script>
+// « Envoyer maintenant » enregistre d'abord le formulaire de réglages (adresses saisies mais pas encore enregistrées), puis envoie.
+(function () {
+  var s = document.getElementById('rp-send'), c = document.querySelector('form.rpf');
+  if (!s || !c || !window.fetch) return;
+  s.addEventListener('submit', function (e) {
+    if (e.defaultPrevented || s._ok) return;   // annulé à la confirmation, ou déjà enregistré
+    e.preventDefault();
+    var done = function () { s._ok = true; s.submit(); };
+    fetch(location.href, { method: 'POST', body: new URLSearchParams(new FormData(c)), credentials: 'same-origin' }).then(done, done);
+  });
+})();
+</script>
