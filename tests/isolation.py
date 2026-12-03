@@ -3,7 +3,7 @@
 Une crèche A attaque les identifiants de la crèche B (lecture et écriture) : rien ne doit fuiter ni changer.
 Usage : MAHD_URL=http://127.0.0.1:8098/index.php DB_NAME=iso python3 tests/isolation.py
 Prérequis : serveur PHP lancé sur une base vide migrée (voir tests/isolation.sh)."""
-import os, re, shlex, subprocess, sys, urllib.request, urllib.parse, http.cookiejar, hashlib
+import io, os, re, shlex, socketserver, threading, zipfile, base64, email, xml.dom.minidom, subprocess, sys, urllib.request, urllib.parse, http.cookiejar, hashlib
 B = os.environ.get('MAHD_URL', 'http://127.0.0.1:8098/index.php')
 DB = os.environ.get('DB_NAME', 'iso')
 def sql(q):
@@ -199,4 +199,133 @@ sql("INSERT INTO password_resets (user_id,token_hash,expires_at) VALUES (%s, SHA
 chk('jeton expiré refusé', 'pas valable' in C().get('reset', t='a'*48))
 chk('audit : demande et changement journalisés', int(sql("SELECT COUNT(*) FROM ms_audit WHERE event IN ('pw_reset_request','pw_reset_done','pw_reset_link')")) >= 3)
 chk('login : lien « mot de passe oublié » présent', 'p=forgot' in C().get('login'))
+
+# ---- 7. journal d'activité
+class FakeSmtp(socketserver.StreamRequestHandler):
+    mails = []; bad_auth = False
+    def handle(self):
+        w = lambda s: (self.wfile.write((s + '\r\n').encode()), self.wfile.flush())
+        w('220 fake'); rcpt = []; user = ''
+        while True:
+            l = self.rfile.readline().decode('utf-8', 'replace').rstrip('\r\n')
+            if not l: return
+            u = l.upper()
+            if u.startswith('EHLO'): w('250-fake'); w('250 AUTH LOGIN')
+            elif u == 'AUTH LOGIN': w('334 VXNlcm5hbWU6'); user = base64.b64decode(self.rfile.readline().strip()).decode(); w('334 UGFzc3dvcmQ6'); pw = base64.b64decode(self.rfile.readline().strip()).decode(); w('535 no' if (FakeSmtp.bad_auth or (user, pw) != ('u', 'p')) else '235 ok')
+            elif u.startswith('MAIL FROM'): w('250 ok')
+            elif u.startswith('RCPT TO'): rcpt.append(re.search(r'<(.*)>', l).group(1)); w('250 ok')
+            elif u == 'DATA':
+                w('354 go'); buf = []
+                while True:
+                    d = self.rfile.readline().decode('utf-8', 'replace')
+                    if d.rstrip('\r\n') == '.': break
+                    buf.append(d[1:] if d.startswith('..') else d)
+                FakeSmtp.mails.append({'rcpt': list(rcpt), 'raw': ''.join(buf)}); w('250 queued'); rcpt = []
+            elif u == 'QUIT': w('221 bye'); return
+            else: w('250 ok')
+socketserver.ThreadingTCPServer.allow_reuse_address = True
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 2525), FakeSmtp); threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+sql("DELETE FROM activity_log")
+Ad = C(); Ad.post('login', {'email': 'dira@t.dz', 'password': 'passA-1234'}, tok='login')
+Ad.post('children', {'act': 'save', 'first_name': 'ZZAJournal', 'last_name': 'Test', 'birth_date': '2024-05-01', 'gender': 'M', 'enroll_date': '2026-01-05', 'monthly_fee': '8000', 'section': 'ZZASect'}, a='form')
+jid = sql(f"SELECT id FROM children WHERE creche_id={a['cid']} AND first_name='ZZAJournal'")
+chk('journal : enfant créé → ligne child.create', sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action='child.create' AND label LIKE 'ZZAJournal%'") == '1', sql("SELECT action,label FROM activity_log"))
+Ad.post('children', {'act': 'save', 'id': jid, 'first_name': 'ZZAJournal', 'last_name': 'Test', 'birth_date': '2024-05-01', 'gender': 'M', 'enroll_date': '2026-01-05', 'monthly_fee': '9500', 'section': 'ZZASect'}, a='form', id=jid)
+d = sql(f"SELECT detail FROM activity_log WHERE action='child.update' AND entity_id={jid}")
+chk('journal : modification → détail avant/après', 'monthly_fee' in d and '8000' in d and '9500' in d, d)
+Ad.post('children', {'act': 'save', 'id': jid, 'first_name': 'ZZAJournal', 'last_name': 'Test', 'birth_date': '2024-05-01', 'gender': 'M', 'enroll_date': '2026-01-05', 'monthly_fee': '9500', 'section': 'ZZASect'}, a='form', id=jid)
+chk('journal : enregistrement sans changement = rien', sql("SELECT COUNT(*) FROM activity_log WHERE action='child.update'") == '1')
+Ad.post('children', {'act': 'save', 'first_name': '', 'last_name': ''}, a='form')
+chk('journal : échec de validation = rien', sql("SELECT COUNT(*) FROM activity_log WHERE action='child.create'") == '1')
+Ad.post('payments', {'act': 'pay', 'child_id': jid, 'amount': '3000', 'period': '2026-12', 'paid_at': '2026-12-03', 'kind': 'monthly', 'method': 'cash'})
+chk('journal : paiement encaissé', sql("SELECT COUNT(*) FROM activity_log WHERE action='payment.add' AND label LIKE 'ZZAJournal%'") == '1' and '3000' in sql("SELECT detail FROM activity_log WHERE action='payment.add'"))
+pid_ = sql(f"SELECT id FROM payments WHERE child_id={jid}")
+Ad.post('payments', {'act': 'delete', 'id': pid_})
+chk('journal : paiement supprimé (avec montant)', sql("SELECT COUNT(*) FROM activity_log WHERE action='payment.delete'") == '1' and '3000' in sql("SELECT detail FROM activity_log WHERE action='payment.delete'"))
+Ad.post('attendance', {'act': 'in', 'child_id': jid, 'day': '2026-12-03'})
+chk('journal : arrivée', sql("SELECT COUNT(*) FROM activity_log WHERE action='attendance.in'") == '1')
+Ad.post('users', {'act': 'save', 'name': 'ZZA Nouveau', 'email': 'nouveau@t.dz', 'role': 'staff', 'password': 'motdepasse-1'}, tok='users')
+chk('journal : compte créé, mot de passe jamais écrit', sql("SELECT COUNT(*) FROM activity_log WHERE action='user.create'") == '1' and 'motdepasse' not in sql("SELECT GROUP_CONCAT(detail) FROM activity_log"))
+Ad.post('settings', {'name': 'ZZA Creche', 'phone': '0555123456', 'currency_label': 'DA', 'open_time': '07:00', 'close_time': '18:30', 'late_after': '09:30', 'ratio_max': '6', 'sections': 'ZZASect'})
+chk('journal : réglages modifiés', sql("SELECT COUNT(*) FROM activity_log WHERE action='settings.update'") == '1', sql("SELECT action,detail FROM activity_log"))
+chk('journal : aucune ligne pour la crèche B', sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={b['cid']}") == '0')
+n_before = sql("SELECT COUNT(*) FROM activity_log")
+Ad.post('children', {'act': 'delete', 'id': b['child']}, id=b['child'])
+chk('journal : attaque sur un enfant de B = non journalisée (aucune écriture)', sql("SELECT COUNT(*) FROM activity_log") == n_before)
+html = Ad.get('activity', **{'from': '2020-01-01'})
+chk('journal : page du directeur', 'ZZAJournal' in html and 'Paiement supprimé' in html and 'ZZB' not in html, re.sub(r'<[^>]+>', ' ', html)[:200])
+chk('journal : filtre par type', 'Paiement' in Ad.get('activity', group='payment', **{'from': '2020-01-01'}) and 'Enfant ajouté' not in Ad.last)
+chk('journal : recherche', 'ZZAJournal' in Ad.get('activity', q='ZZAJournal', **{'from': '2020-01-01'}) and 'Compte créé' not in Ad.last)
+Em = C(); Em.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login')
+chk('journal : interdit à l\'employé', 'Accès refusé' in Em.get('activity') and 'Accès refusé' in Em.get('report'))
+chk('journal : interdit à la crèche B (voit le sien seulement)', 'ZZA' not in Bc.get('activity', **{'from': '2020-01-01'}))
+raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'activity', 'a': 'xlsx', 'from': '2020-01-01'})).read()
+zf = zipfile.ZipFile(io.BytesIO(raw)); sh_ = zf.read('xl/worksheets/sheet1.xml').decode()
+for nm in zf.namelist():
+    if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
+chk('journal : export Excel valide (XML bien formé, contenu)', 'ZZAJournal' in sh_ and 'ZZB' not in sh_)
+chk('journal : version PDF imprimable', 'ZZAJournal' in Ad.get('activity', a='print', **{'from': '2020-01-01'}) and 'window.print' in Ad.last)
+
+# ---- 8. rapport journalier + e-mail SMTP
+today = sql("SELECT DATE(NOW() + INTERVAL 1 HOUR)")
+rep = Ad.get('report', day=today)
+chk('rapport : page + indicateurs', 'Rapport journalier' in rep and 'ZZAEnfant' not in 'x' and 'ZZB' not in rep, re.sub(r'<[^>]+>', ' ', rep)[:200])
+sql(f"INSERT INTO payments (creche_id,child_id,period,amount,paid_at,kind) VALUES ({a['cid']},{a['child']},DATE_FORMAT(NOW() + INTERVAL 1 HOUR,'%Y-%m'),5000,DATE(NOW() + INTERVAL 1 HOUR),'monthly')")
+sql(f"INSERT INTO attendance (creche_id,child_id,day,status,note) VALUES ({a['cid']},{jid},DATE(NOW() + INTERVAL 1 HOUR),'sick','ZZArem fievre') ON DUPLICATE KEY UPDATE status='sick',note='ZZArem fievre'")
+rep = Ad.get('report', day=today)
+chk('rapport : encaissé, malade, remarque présents', '5 000' in rep and 'ZZAJournal' in rep and 'ZZArem' in rep, re.sub(r'<[^>]+>', ' ', rep)[:300])
+chk('rapport : aucune donnée de B', not re.search(r'ZZB|0555000222', rep))
+for kind in ('daily', 'weekly'):
+    Ad.post('report', {'act': 'send', 'day': today, 'kind': kind})
+chk('rapport : envoi manuel réussi (flash)', 'envoyé à' in Ad.last, re.sub(r'<[^>]+>', ' ', Ad.last)[:250])
+chk('rapport : 2 e-mails reçus par le serveur SMTP (jour + semaine)', len(FakeSmtp.mails) == 2, str(len(FakeSmtp.mails)))
+m1 = FakeSmtp.mails[0] if FakeSmtp.mails else {'rcpt': [], 'raw': ''}
+msg = email.message_from_string(m1['raw'])
+chk('rapport : destinataire = directeur de A seulement', m1['rcpt'] == ['dira@t.dz'], str(m1['rcpt']))
+parts = [p_ for p_ in msg.walk()]
+html_part = next((p_.get_payload(decode=True).decode() for p_ in parts if p_.get_content_type() == 'text/html'), '')
+chk('rapport : e-mail HTML avec jauge et chiffres, sans donnée de B', '<table' in html_part and 'ZZAJournal' in html_part and 'ZZB' not in html_part)
+att = next((p_ for p_ in parts if (p_.get_filename() or '').endswith('.xlsx')), None)
+chk('rapport : pièce jointe Excel lisible', att is not None and zipfile.ZipFile(io.BytesIO(att.get_payload(decode=True))).testzip() is None)
+chk('rapport : historique des envois', sql("SELECT COUNT(*) FROM report_log WHERE ok=1") == '2')
+Ad.post('report', {'act': 'config', 'on': '1', 'time': '18:30', 'days[]': '0', 'users[]': sql("SELECT id FROM users WHERE email='dira@t.dz'"), 'lang': 'ar', 'extra': 'proprio@t.dz, mauvaise-adresse', 'attach': '0', 'weekly_on': '0', 'weekly_day': '0'})
+FakeSmtp.mails.clear(); Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
+chk('rapport : adresses supplémentaires (invalide ignorée)', sorted(sum([m_['rcpt'] for m_ in FakeSmtp.mails], [])) == ['dira@t.dz', 'proprio@t.dz'], str([m_['rcpt'] for m_ in FakeSmtp.mails]))
+FakeSmtp.bad_auth = True; FakeSmtp.mails.clear(); Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
+chk('rapport : échec SMTP affiché et journalisé', 'Échec' in Ad.last or 'échec' in Ad.last.lower(), re.sub(r'<[^>]+>', ' ', Ad.last)[:200]); FakeSmtp.bad_auth = False
+chk('rapport : échec visible dans l\'historique', sql("SELECT COUNT(*) FROM report_log WHERE ok=0") >= '1')
+raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'report', 'a': 'xlsx', 'day': today})).read()
+zf = zipfile.ZipFile(io.BytesIO(raw)); names = [n_ for n_ in zf.namelist() if n_.startswith('xl/worksheets/')]
+for nm in zf.namelist():
+    if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
+chk('rapport : Excel à plusieurs feuilles, XML valide', len(names) >= 4 and 'ZZB' not in ''.join(zf.read(n_).decode() for n_ in names))
+chk('rapport : version PDF imprimable', 'window.print' in Ad.get('report', a='print', day=today) and 'ZZB' not in Ad.last)
+# paiements : export Excel / PDF
+raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'payments', 'a': 'xlsx', 'kind': 'monthly', 'period': today[:7]})).read()
+zf = zipfile.ZipFile(io.BytesIO(raw)); s1 = zf.read('xl/worksheets/sheet1.xml').decode()
+chk('paiements : vrai fichier Excel (pas du CSV), sans donnée de B', raw[:2] == b'PK' and 'ZZAEnfant' in s1 and 'ZZB' not in s1)
+chk('paiements : version PDF mise en forme', 'class="gauge"' in Ad.get('payments', a='print', kind='monthly', period=today[:7]) and 'ZZB' not in Ad.last)
+raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'children', 'a': 'xlsx'})).read()
+chk('enfants : export Excel', raw[:2] == b'PK' and b'ZZAEnfant' in zipfile.ZipFile(io.BytesIO(raw)).read('xl/worksheets/sheet1.xml') and b'ZZB' not in zipfile.ZipFile(io.BytesIO(raw)).read('xl/worksheets/sheet1.xml'))
+chk('enfants : version PDF', 'ZZAEnfant' in Ad.get('children', a='print') and 'ZZB' not in Ad.last)
+
+# ---- 9. envoi automatique (cron) : heure, jours, doublons
+FakeSmtp.mails.clear(); sql("DELETE FROM report_log"); sql(f"DELETE FROM settings WHERE creche_id IN ({a['cid']},{b['cid']}) AND k LIKE 'report\\_%'")
+cron_tok = subprocess.run(['php', '-r', 'require "' + os.environ.get('APP_DIR', '.') + '/src/bootstrap.php"; echo backup_token();'], capture_output=True, text=True, cwd=os.environ.get('APP_DIR', '.') + '/public').stdout.strip()
+def cron(): return urllib.request.urlopen(f"{B.rsplit('/', 1)[0]}/cron.php?token={cron_tok}").read().decode()
+try: urllib.request.urlopen(f"{B.rsplit('/', 1)[0]}/cron.php?token=faux"); chk('cron : mauvais jeton refusé', False)
+except urllib.error.HTTPError as e_: chk('cron : mauvais jeton refusé', e_.code == 403)
+sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_time','23:59') ON DUPLICATE KEY UPDATE v='23:59'")
+sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_days','0,1,2,3,4,5,6') ON DUPLICATE KEY UPDATE v=VALUES(v)")
+sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({a['cid']},'report_weekly_on','0') ON DUPLICATE KEY UPDATE v='0'")
+out = cron(); chk('cron : avant l\'heure choisie → rien envoyé', not FakeSmtp.mails, out)
+sql(f"UPDATE settings SET v='00:00' WHERE creche_id={a['cid']} AND k='report_time'")
+sql(f"INSERT INTO settings (creche_id,k,v) VALUES ({b['cid']},'report_on','0') ON DUPLICATE KEY UPDATE v='0'")
+out = cron(); chk('cron : heure passée → rapport de A envoyé, B désactivée = rien', len(FakeSmtp.mails) == 1 and FakeSmtp.mails[0]['rcpt'] == ['dira@t.dz'], out + str(len(FakeSmtp.mails)))
+out = cron(); chk('cron : pas de double envoi le même jour', len(FakeSmtp.mails) == 1, out)
+sql(f"UPDATE settings SET v='0' WHERE creche_id={a['cid']} AND k='report_days'"); sql("DELETE FROM report_log")
+dow = int(sql("SELECT DAYOFWEEK(NOW() + INTERVAL 1 HOUR) - 1")); sql(f"UPDATE settings SET v='{(dow + 1) % 7}' WHERE creche_id={a['cid']} AND k='report_days'")
+FakeSmtp.mails.clear(); out = cron(); chk('cron : jour non choisi → rien', not FakeSmtp.mails, out)
+chk('cron : sauvegarde quotidienne créée', 'sauvegarde : mahd-' in out or len(__import__('glob').glob(os.path.join(os.environ.get('APP_DIR', '.'), 'storage', 'backups', '*-auto.zip'))) >= 1, out)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

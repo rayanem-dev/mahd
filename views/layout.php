@@ -35,7 +35,10 @@ if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
     <?php foreach ($nav as $k => [$ic, $label]): ?>
       <a href="<?= e(url($k)) ?>" class="<?= $page === $k ? 'on' : '' ?>"><span><?= $ic ?></span> <?= e($label) ?></a>
     <?php endforeach; ?>
-    <?php if (is_director()): ?><a href="<?= e(url('users')) ?>" class="<?= $page === 'users' ? 'on' : '' ?>"><span>🔑</span> <?= e(t('users')) ?></a><?php endif; ?>
+    <?php if (is_director()): ?>
+      <a href="<?= e(url('report')) ?>" class="<?= $page === 'report' ? 'on' : '' ?>"><span>📊</span> <?= e(t('nav_report')) ?></a>
+      <a href="<?= e(url('activity')) ?>" class="<?= $page === 'activity' ? 'on' : '' ?>"><span>🧾</span> <?= e(t('nav_activity')) ?></a>
+      <a href="<?= e(url('users')) ?>" class="<?= $page === 'users' ? 'on' : '' ?>"><span>🔑</span> <?= e(t('users')) ?></a><?php endif; ?>
   </nav>
   <main>
     <?php foreach (flash() as [$type, $msg]): ?><div class="alert <?= e($type) ?>"><?= e($msg) ?></div><?php endforeach; ?>

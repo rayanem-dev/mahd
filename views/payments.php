@@ -84,44 +84,43 @@ $pct = $due > 0 ? min(100, round($paid / $due * 100)) : 0;
 $history = rows('SELECT p.*, c.first_name, c.last_name FROM payments p JOIN children c ON c.id=p.child_id WHERE p.creche_id=? AND p.kind=? AND p.period=? ORDER BY p.id DESC', [cid(), $kind, $period]);
 $today = date('Y-m-d');
 
-/* ---------- Export Excel (CSV UTF-8 ; séparateur « ; », lisible par Excel/LibreOffice) ---------- */
-if ($a === 'csv') {
-    $cell = static function ($v): string {   // neutralise l'injection de formules (= + - @) dans les champs saisis par les utilisateurs
-        $v = (string)$v;
-        if ($v !== '' && strpos("=+-@\t\r", $v[0]) !== false) $v = "'" . $v;
-        return '"' . str_replace('"', '""', $v) . '"';
-    };
-    while (ob_get_level()) ob_end_clean();
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="paiements-' . $kind . '-' . $period . '.csv"');
-    echo "\xEF\xBB\xBF";
-    $line = static fn(array $r) => implode(';', array_map($cell, $r)) . "\r\n";
-    echo $line([t('state_title'), creche()['name'], $kinds[$kind], $period]);
-    echo $line([t('reg_no'), t('children'), t('section'), t('due'), t('paid'), t('remaining'), t('status'), t('promise_short')]);
+/* ---------- Export Excel (.xlsx mis en forme : titre, en-têtes, lignes alternées, jauge, totaux, 2 feuilles) ---------- */
+if ($a === 'xlsx' || $a === 'csv') {   // « csv » : ancien lien, désormais servi en .xlsx
+    $cur = setting('currency_label', 'DA');
+    $b = new XlsxBook(); $o = ['rtl' => lang() === 'ar', 'footer' => 'Mahd — ' . creche()['name']];
+    $s1 = $b->sheet(t('state_title'), $o)->title(t('state_title') . ' — ' . creche()['name'], 8)->subtitle($kinds[$kind] . ' · ' . $period . ' · ' . date('d/m/Y'), 8)->blank();
+    $s1->header([t('reg_no'), t('children'), t('section'), t('due') . ' (' . $cur . ')', t('paid') . ' (' . $cur . ')', t('remaining') . ' (' . $cur . ')', t('rp_rate'), t('status')], [8, 28, 14, 14, 14, 14, 11, 14]);
     foreach ($kids as $k) {
-        $state = $k['due'] > 0 && $k['paid'] >= $k['due'] ? t('paid_full') : ($k['paid'] > 0 ? t('partial') : t('unpaid'));
-        echo $line([$k['reg_no'], child_name($k), $k['section'] ?? '', (float)$k['due'], (float)$k['paid'], max(0, (float)$k['due'] - (float)$k['paid']), $state, $k['promised'] ?? '']);
+        $full = $k['due'] > 0 && $k['paid'] >= $k['due'];
+        $state = $full ? t('paid_full') : ($k['paid'] > 0 ? t('partial') : t('unpaid'));
+        $s1->row([(int)$k['reg_no'], child_name($k), (string)($k['section'] ?? ''), (float)$k['due'], (float)$k['paid'], max(0, (float)$k['due'] - (float)$k['paid']), $k['due'] > 0 ? min(1, (float)$k['paid'] / (float)$k['due']) : 0, $state],
+            ['i', 't', 't', 'm', 'm', 'm', 'p', 'c'], ['colors' => [7 => $full ? '14866D' : ($k['paid'] > 0 ? 'B87500' : 'D64545')]]);
     }
-    echo $line(['', '', t('total'), $due, $paid, max(0, $due - $paid), '', '']);
-    exit;
+    $s1->dataBar(6)->total(['', t('total'), '', $due, $paid, max(0, $due - $paid), $pct / 100, ''], ['t', 't', 't', 'm', 'm', 'm', 'p', 't']);
+    $s2 = $b->sheet(t('rp_money'), $o)->title(t('rp_money') . ' — ' . $kinds[$kind] . ' ' . $period, 5)->blank();
+    $s2->header([t('date'), t('children'), t('amount') . ' (' . $cur . ')', t('method'), t('notes')], [13, 28, 16, 14, 40]);
+    $sum = 0;
+    foreach ($history as $h) { $sum += (float)$h['amount']; $s2->row([$h['paid_at'], trim($h['first_name'] . ' ' . $h['last_name']), (float)$h['amount'], t($h['method']), (string)($h['note'] ?? '')], ['d', 't', 'm', 'c', 'w']); }
+    $s2->total([t('total'), '', $sum, '', ''], ['t', 't', 'm', 't', 't']);
+    $b->download('paiements-' . $kind . '-' . $period . '.xlsx');
 }
 
-/* ---------- Version imprimable (PDF via « Imprimer » du navigateur) ---------- */
-if ($a === 'print'):
+/* ---------- Version imprimable / PDF (page autonome mise en forme ; « Imprimer → Enregistrer en PDF ») ---------- */
+if ($a === 'print') {
+    $cur = setting('currency_label', 'DA'); $M = fn($n) => rp_money($n, $cur);
+    doc_open(t('state_title') . ' — ' . $kinds[$kind], $period . ' · ' . date('d/m/Y'));
+    doc_kpis([[t('due'), $M($due), ''], [t('collected'), $M($paid), 'ok'], [t('to_collect'), $M(max(0, $due - $paid)), $due > $paid ? 'bad' : 'ok'], [t('active_children'), count($kids), '']]);
+    doc_gauge($pct, t('rp_gauge_month'), $M($paid) . ' / ' . $M($due), t('rp_rest_month') . ' : ' . $M(max(0, $due - $paid)));
+    $rowsP = [];
+    foreach ($kids as $k) {
+        $full = $k['due'] > 0 && $k['paid'] >= $k['due']; $tone = $full ? 'ok' : ($k['paid'] > 0 ? 'warn' : 'bad');
+        $rowsP[] = [str_pad((string)$k['reg_no'], 3, '0', STR_PAD_LEFT), child_name($k), (string)($k['section'] ?? ''), $M($k['due']), $M($k['paid']), ['v' => $M(max(0, $k['due'] - $k['paid'])), 'tone' => $full ? '' : 'bad'],
+            ['v' => $full ? t('paid_full') : ($k['paid'] > 0 ? t('partial') : t('unpaid')), 'tone' => $tone]];
+    }
+    if ($rowsP) doc_table([t('reg_no'), t('children'), t('section'), t('due'), t('paid'), t('remaining'), t('status')], $rowsP, ['c', 'l', 'l', 'n', 'n', 'n', 'c'], ['', t('total'), '', $M($due), $M($paid), $M(max(0, $due - $paid)), $pct . '%']); else doc_empty(t('none'));
+    doc_close();
+}
 ?>
-<div class="card receipt"><h2><?= e(t('state_title')) ?> — <?= e($kinds[$kind]) ?> — <?= e($period) ?></h2>
-<p><strong><?= e(creche()['name']) ?></strong></p>
-<table>
-<tr><th><?= e(t('reg_no')) ?></th><th><?= e(t('children')) ?></th><th><?= e(t('due')) ?></th><th><?= e(t('paid')) ?></th><th><?= e(t('remaining')) ?></th><th><?= e(t('status')) ?></th></tr>
-<?php foreach ($kids as $k):
-  $state = $k['due'] > 0 && $k['paid'] >= $k['due'] ? t('paid_full') : ($k['paid'] > 0 ? t('partial') : t('unpaid')); ?>
-<tr><td><?= str_pad((string)$k['reg_no'], 3, '0', STR_PAD_LEFT) ?></td><td><?= e(child_name($k)) ?></td><td><?= e(money($k['due'])) ?></td><td><?= e(money($k['paid'])) ?></td><td><?= e(money(max(0, $k['due'] - $k['paid']))) ?></td><td><?= e($state) ?></td></tr>
-<?php endforeach; ?>
-<tr><th colspan="2"><?= e(t('total')) ?></th><th><?= e(money($due)) ?></th><th><?= e(money($paid)) ?></th><th><?= e(money(max(0, $due - $paid))) ?></th><th><?= $pct ?>%</th></tr>
-</table>
-<p class="muted"><?= e(date('Y-m-d')) ?></p>
-<button class="btn primary noprint" onclick="window.print()"><?= e(t('print')) ?></button></div>
-<?php return; endif; ?>
 <div class="row between wrap"><h1><?= e(t('payments')) ?></h1>
 <?php if ($yearKind): ?>
   <form method="get" class="row"><input type="hidden" name="p" value="payments"><input type="hidden" name="kind" value="registration">
@@ -139,7 +138,7 @@ if ($a === 'print'):
 <div class="bar" title="<?= $pct ?>%"><i style="width:<?= $pct ?>%"></i></div>
 
 <p class="row wrap">
-  <a class="btn" href="<?= e(url('payments', ['a' => 'csv', 'kind' => $kind, 'period' => $period])) ?>">📊 <?= e(t('export_excel')) ?></a>
+  <a class="btn" href="<?= e(url('payments', ['a' => 'xlsx', 'kind' => $kind, 'period' => $period])) ?>">📊 <?= e(t('export_excel')) ?></a>
   <a class="btn" target="_blank" href="<?= e(url('payments', ['a' => 'print', 'kind' => $kind, 'period' => $period])) ?>">📄 <?= e(t('export_pdf')) ?></a>
 </p>
 

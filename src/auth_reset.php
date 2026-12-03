@@ -42,11 +42,9 @@ function pw_request(string $email): void
 }
 function pw_mail(array $u, string $link): bool
 {
-    $from = ms_cfg('contact_email') ?: 'no-reply@' . preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
     $body = str_replace(['{name}', '{url}', '{h}'], [$u['name'], $link, (string)PW_RESET_HOURS], t('pw_mail_body'));
-    $headers = "From: Mahd <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-    $to = str_replace(["\r", "\n"], '', (string)$u['email']);
-    return filter_var($to, FILTER_VALIDATE_EMAIL) ? @mail($to, '=?UTF-8?B?' . base64_encode(t('pw_mail_subject')) . '?=', $body, $headers) : false;
+    $html = '<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1D2B3A;max-width:520px;margin:auto;padding:14px" dir="' . dir_attr() . '">' . nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')) . '</div>';
+    return mail_send((string)$u['email'], t('pw_mail_subject'), $html, $body) === null;
 }
 /** Applique le nouveau mot de passe ; renvoie null si OK, sinon le code d'erreur. */
 function pw_reset(string $raw, string $pw, string $pw2): ?string

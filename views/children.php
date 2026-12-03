@@ -263,9 +263,30 @@ if ($sec !== '') { $sql .= ' AND c.section=?'; $p[] = $sec; }
 if ($yr !== '') { $sql .= ' AND c.school_year=?'; $p[] = $yr; }
 $list = rows($sql . ' ORDER BY c.reg_no', $p);
 $tabs = ['active' => t('tab_registered'), 'waiting' => t('tab_waiting'), 'left' => t('tab_left')];
+
+/* Export de la liste (mêmes filtres) : Excel mis en forme ou page imprimable / PDF */
+if ($a === 'xlsx' || $a === 'print') {
+    $par = [];
+    if ($list) foreach (rows('SELECT cp.child_id, p.full_name, p.phone FROM child_parent cp JOIN parents p ON p.id=cp.parent_id WHERE p.creche_id=? AND cp.child_id IN (' . implode(',', array_map('intval', array_column($list, 'id'))) . ') ORDER BY p.full_name', [cid()]) as $x) $par[$x['child_id']][] = $x;
+    $cur = setting('currency_label', 'DA'); $title = t('children') . ' — ' . $tabs[$st] . ($sec !== '' ? ' — ' . $sec : '') . ($yr !== '' ? ' — ' . $yr : '');
+    $data = array_map(fn($c) => [str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT), child_name($c), $c['gender'] === 'F' ? t('girl') : t('boy'), (string)$c['birth_date'], (string)($c['section'] ?? ''), (string)$c['enroll_date'], (float)$c['monthly_fee'],
+        implode(' / ', array_map(fn($x) => $x['full_name'], $par[$c['id']] ?? [])), implode(' / ', array_filter(array_map(fn($x) => $x['phone'], $par[$c['id']] ?? []))), trim($c['allergies'] . ' ' . $c['medical_notes'])], $list);
+    if ($a === 'xlsx') {
+        $b = new XlsxBook(); $sh = $b->sheet(t('children'), ['rtl' => lang() === 'ar', 'landscape' => true, 'footer' => 'Mahd — ' . creche()['name']]);
+        $sh->title($title . ' — ' . creche()['name'], 10)->subtitle(count($list) . ' · ' . date('d/m/Y'), 10)->blank();
+        $sh->header([t('reg_no'), t('full_name'), t('gender'), t('birth_date'), t('section'), t('enroll_date'), t('monthly_fee') . ' (' . $cur . ')', t('parents'), t('phone'), t('allergies')], [8, 28, 9, 13, 14, 13, 16, 32, 24, 30]);
+        foreach ($data as $r) $sh->row($r, ['c', 't', 'c', 'd', 't', 'd', 'm', 't', 't', 'w']);
+        $sh->total(['', t('total') . ' : ' . count($list), '', '', '', '', array_sum(array_column($data, 6)), '', '', ''], ['t', 't', 't', 't', 't', 't', 'm', 't', 't', 't']);
+        $b->download('enfants-' . $st . '-' . date('Y-m-d') . '.xlsx');
+    }
+    doc_open($title, count($list) . ' · ' . date('d/m/Y'), ['landscape' => true]);
+    if ($data) doc_table([t('reg_no'), t('full_name'), t('section'), t('birth_date'), t('monthly_fee'), t('parents'), t('phone')], array_map(fn($r) => [$r[0], $r[1], $r[4], $r[3], rp_money($r[6], $cur), $r[7], $r[8]], $data), ['c', 'l', 'l', 'c', 'n', 'l', 'l'], ['', t('total') . ' : ' . count($list), '', '', rp_money(array_sum(array_column($data, 6)), $cur), '', '']); else doc_empty(t('none'));
+    doc_close();
+}
 ?>
 <div class="row between"><h1><?= e(t('children')) ?></h1>
-<a class="btn primary" href="<?= e(url('children', ['a' => 'form', 'st' => $st])) ?>">+ <?= e(t('add')) ?></a></div>
+<div class="row"><a class="btn" href="<?= e(url('children', ['a' => 'xlsx', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📊 <?= e(t('export_excel')) ?></a><a class="btn" target="_blank" href="<?= e(url('children', ['a' => 'print', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📄 <?= e(t('export_pdf')) ?></a>
+<a class="btn primary" href="<?= e(url('children', ['a' => 'form', 'st' => $st])) ?>">+ <?= e(t('add')) ?></a></div></div>
 <div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $st === $k ? 'on' : '' ?>" href="<?= e(url('children', ['st' => $k, 'yr' => $yr])) ?>"><?= e($label) ?> <span class="muted">(<?= (int)($counts[$k] ?? 0) ?>)</span></a><?php endforeach; ?></div>
 <form class="row wrap" method="get"><input type="hidden" name="p" value="children"><input type="hidden" name="st" value="<?= e($st) ?>">
   <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search_hint')) ?>" class="grow">
