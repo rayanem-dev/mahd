@@ -465,4 +465,10 @@ hm = email.message_from_string(FakeSmtp.mails[0]['raw']) if FakeSmtp.mails else 
 chk('e-mail : sans adresse de réponse, pas d\'en-tête Reply-To', hm is not None and hm['Reply-To'] is None and 'ZZA Cr' in str(make_header(decode_header(hm['From']))))
 chk('e-mail : réglage visible dans le formulaire', 'name="contact_email"' in Ad.get('settings'))
 chk('e-mail : l\'e-mail de la crèche A n\'apparaît pas chez B', 'contact@zza.dz' not in Bc.get('settings'))
+
+# ---- 14. non-régression : la page Rapport ne doit pas écraser la configuration de l'application ($cfg global)
+rp_page = Ad.get('report')
+chk('rapport : la page voit bien le SMTP configuré (pas d\'écrasement de $cfg)', 'Fichier lu' not in rp_page and 'SMTP configuré' in rp_page, re.sub(r'<[^>]+>', ' ', rp_page)[-300:])
+Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'}); FakeSmtp.mails.clear(); Ad.post('report', {'act': 'send', 'day': today, 'kind': 'daily'})
+chk('rapport : l\'envoi manuel depuis la page passe bien par le SMTP (pas mail())', len(FakeSmtp.mails) >= 1)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
