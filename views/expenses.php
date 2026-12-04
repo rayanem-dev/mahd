@@ -103,6 +103,9 @@ $e0 = $edit ?: ['id' => 0, 'category_id' => null, 'spent_on' => min($to, max($fr
   <div class="card"><h3>🍩 <?= e(rx('Répartition du mois', 'توزيع الشهر', 'Month breakdown')) ?></h3><?= $parts ? dv_donut($parts, '') : '<p class="muted">—</p>' ?></div>
 </div>
 
+<details class="card"><summary><b>💵 <?= e(t('pay_salary')) ?></b> <span class="muted">— <?= e(rx('même page que Personnel', 'نفس صفحة الموظفين', 'same page as Staff')) ?></span></summary>
+<div class="row wrap"><?php foreach (rows("SELECT id, full_name FROM staff WHERE creche_id=? AND status='active' ORDER BY full_name", [$cid]) as $sx): ?><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => (int)$sx['id'], 'from' => 'expenses'])) ?>"><?= e($sx['full_name']) ?></a><?php endforeach; ?></div></details>
+
 <form method="post" enctype="multipart/form-data" class="card grid2" id="exform"><?= csrf_field() ?><input type="hidden" name="act" value="save"><input type="hidden" name="id" value="<?= (int)$e0['id'] ?>">
   <h3 class="span2"><?= e($edit ? t('edit') : rx('Ajouter une dépense', 'إضافة مصروف', 'Add an expense')) ?></h3>
   <label><?= e(t('date')) ?><input type="date" name="spent_on" value="<?= e($e0['spent_on']) ?>" required></label>
@@ -119,7 +122,7 @@ $e0 = $edit ?: ['id' => 0, 'category_id' => null, 'spent_on' => min($to, max($fr
 
 <div class="card"><h3><?= e(rx('Dépenses du mois', 'مصاريف الشهر', 'Month expenses')) ?> — <?= e($label) ?></h3>
 <div class="tablewrap"><table><thead><tr><th><?= e(t('date')) ?></th><th><?= e(rx('Catégorie', 'الفئة', 'Category')) ?></th><th><?= e(rx('Détail', 'التفاصيل', 'Detail')) ?></th><th><?= e(t('amount')) ?></th><th></th></tr></thead><tbody>
-<?php foreach ($paid as $p): ?><tr><td><?= e($p['paid_at']) ?></td><td><span class="chip">👩‍🏫 <?= e(rx('Salaires', 'الرواتب', 'Salaries')) ?></span></td><td><?= e($p['full_name']) ?> <span class="muted"><?= e($p['period']) ?></span></td><td><?= money($p['amount']) ?></td><td><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => (int)$p['staff_id']])) ?>">↗</a></td></tr><?php endforeach; ?>
+<?php foreach ($paid as $p): ?><tr><td><?= e($p['paid_at']) ?></td><td><span class="chip">👩‍🏫 <?= e(rx('Salaires', 'الرواتب', 'Salaries')) ?></span></td><td><?= e($p['full_name']) ?> <span class="muted"><?= e($p['period']) ?></span></td><td><?= money($p['amount']) ?></td><td><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => (int)$p['staff_id'], 'from' => 'expenses'])) ?>">↗</a></td></tr><?php endforeach; ?>
 <?php foreach ($lines as $l): ?><tr><td><?= e($l['spent_on']) ?></td><td><?= e($l['category_id'] ? ($catName[(int)$l['category_id']] ?? '') : '—') ?></td>
   <td><?= e(trim($l['supplier'] . ' ' . $l['note'])) ?><?= $l['recurring_id'] ? ' <span class="muted">🔁</span>' : '' ?></td><td><?= money($l['amount']) ?></td>
   <td class="row"><?php if ($l['attachment']): ?><a class="btn sm" target="_blank" href="<?= e(url('expense_file', ['id' => (int)$l['id']])) ?>">📎</a><?php endif; ?>

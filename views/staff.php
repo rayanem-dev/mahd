@@ -26,11 +26,11 @@ if (is_post()) {
         } else {
             flash(t('amount') . ' ?', 'err');
         }
-        redirect(url('staff', ['a' => 'pay', 'id' => $id]));
+        redirect(url('staff', ['a' => 'pay', 'id' => $id] + (isset($_GET['from']) ? ['from' => 'expenses'] : [])));
     }
     if (post('act') === 'delete_pay') {
         q('DELETE FROM staff_payments WHERE id=? AND staff_id=? AND creche_id=?', [(int)post('pay_id'), $id, cid()]);
-        redirect(url('staff', ['a' => 'pay', 'id' => $id]));
+        redirect(url('staff', ['a' => 'pay', 'id' => $id] + (isset($_GET['from']) ? ['from' => 'expenses'] : [])));
     }
     if (post('act') === 'delete') {
         q('DELETE FROM staff WHERE id=? AND creche_id=?', [$id, cid()]);
@@ -72,8 +72,9 @@ if ($a === 'pay') {
       <input type="number" name="amount" min="1" value="<?= (int)$s['salary'] ?>" required>
       <select name="method"><option value="cash"><?= e(t('cash')) ?></option><option value="transfer"><?= e(t('transfer')) ?></option><option value="cheque"><?= e(t('cheque')) ?></option></select>
       <input type="date" name="paid_at" value="<?= e(date('Y-m-d')) ?>">
-      <button class="btn primary"><?= e(t('pay_salary')) ?></button> <a class="btn" href="<?= e(url('staff')) ?>"><?= e(t('cancel')) ?></a>
+      <button class="btn primary"><?= e(t('pay_salary')) ?></button> <a class="btn" href="<?= e(url(isset($_GET['from']) ? 'expenses' : 'staff')) ?>"><?= e(t('cancel')) ?></a>
     </form>
+    <p><a class="btn sm" href="<?= e(url('expenses')) ?>">💸 <?= e(rx('Voir dans Dépenses', 'عرض في المصاريف', 'See in Expenses')) ?></a></p>
     <h3><?= e(t('salary_history')) ?></h3>
     <div class="card"><table>
     <?php foreach ($hist as $h): ?><tr><td><?= e($h['period']) ?></td><td><?= e(money($h['amount'])) ?></td><td class="muted"><?= e($h['paid_at']) ?> · <?= e(t($h['method'])) ?></td>

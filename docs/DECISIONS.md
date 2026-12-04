@@ -51,3 +51,4 @@
 - 2026-12-14 · le tableau de bord se compose selon les droits de la personne, pas selon sa fonction · une cuisinière sans droit « enfants » ne voit que son pointage, le menu (modifiable) et les allergies du jour
 
 - 2026-12-15 · la paie reste saisie dans Personnel et est seulement affichée dans Dépenses (pas de double saisie) · pièces jointes de dépenses autorisées (choix du propriétaire), accessibles uniquement aux droits finance · supprimer une catégorie garde les lignes (sans catégorie)
+- 2026-12-15 · le paiement des salaires garde une seule page (Personnel) ; Dépenses y renvoie, pas de second formulaire
