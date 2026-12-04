@@ -740,4 +740,22 @@ chk('limite : une fois le délai écoulé, le bon mot de passe entre (rien n\'es
 chk('limite : aucune adresse IP ni identifiant en clair dans le journal', sql("SELECT COUNT(*) FROM login_attempts WHERE ip_hash LIKE '%127.0.0.1%' OR ident_hash LIKE '%dira%'") == '0')
 chk('limite : la réussite efface le compteur de la paire', sql("SELECT COUNT(*) FROM login_attempts") == '0')
 sql("DELETE FROM login_attempts")
+# ---- 25. historique des mensualités
+kid = sql(f"SELECT id FROM children WHERE creche_id={a['cid']} AND first_name LIKE 'ZZAEnfant%' LIMIT 1")
+sql(f"UPDATE children SET enroll_date=DATE_SUB(CURDATE(), INTERVAL 4 MONTH), monthly_fee=10000, status='active' WHERE id={kid}")
+sql(f"DELETE FROM fee_history WHERE child_id={kid}")
+mois = sql("SELECT DATE_FORMAT(CURDATE(),'%Y-%m')")
+Ad.post('children', {'act': 'save', 'id': kid, 'first_name': 'ZZAEnfant', 'last_name': 'ZZANom', 'enroll_date': sql(f"SELECT enroll_date FROM children WHERE id={kid}"), 'monthly_fee': '12000'}, tok='children', tokargs={'a': 'form', 'id': kid}, id=kid)
+hist = sql(f"SELECT CONCAT(from_period,'=',CAST(amount AS UNSIGNED)) FROM fee_history WHERE child_id={kid} ORDER BY from_period").split('\n')
+chk('tarifs : le changement crée le point de départ (ancien tarif) et le nouveau tarif au mois courant', len(hist) == 2 and hist[0].endswith('=10000') and hist[1] == mois + '=12000', str(hist))
+Ad.post('children', {'act': 'save', 'id': kid, 'first_name': 'ZZAEnfant', 'last_name': 'ZZANom', 'enroll_date': sql(f"SELECT enroll_date FROM children WHERE id={kid}"), 'monthly_fee': '12000'}, tok='children', tokargs={'a': 'form', 'id': kid}, id=kid)
+chk('tarifs : enregistrer sans changer le tarif n\'ajoute rien', sql(f"SELECT COUNT(*) FROM fee_history WHERE child_id={kid}") == '2')
+prev = sql("SELECT DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH,'%Y-%m')")
+def due2():
+    r = subprocess.run(['php', '-r', f'$GLOBALS["cfg"]=["db_host"=>"127.0.0.1","db_name"=>"iso","db_user"=>"iso","db_pass"=>"iso","timezone"=>"Africa/Algiers","default_lang"=>"fr","base_url"=>""]; require "{APP}/src/bootstrap.php"; echo json_encode([fee_due_for_period("{prev}", {a["cid"]}), fee_due_for_period("{mois}", {a["cid"]})]);'], capture_output=True, text=True)
+    return _j.loads(r.stdout) if r.stdout.startswith('[') else [0, 0]
+v1 = due2(); sql(f"UPDATE fee_history SET amount=20000 WHERE child_id={kid} AND from_period='{mois}'"); v2 = due2(); sql(f"UPDATE fee_history SET amount=12000 WHERE child_id={kid} AND from_period='{mois}'")
+chk('tarifs : le mois passé garde l\'ancien tarif (inchangé), le mois courant suit le nouveau', v1[0] == v2[0] and v2[1] - v1[1] == 8000, str(v1) + str(v2))
+chk('tarifs : le tableau de bord trace un objectif par mois', Ad.get('dashboard').count('class="tg"') >= 5)
+chk('tarifs : la crèche B n\'a aucune ligne d\'historique de A', sql(f"SELECT COUNT(*) FROM fee_history WHERE creche_id={b['cid']} AND child_id={kid}") == '0')
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
