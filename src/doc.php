@@ -10,7 +10,7 @@ function doc_open(string $title, string $subtitle = '', array $o = []): void
     while (ob_get_level()) ob_end_clean();
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="' . e(lang()) . '" dir="' . dir_attr() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title . ' — ' . $cr) . '</title><style>
-:root{--pri:' . cr_color(creche()) . ';--ink:#1d2b3a;--muted:#667789;--line:#d7dfe9;--soft:#eef3f9;--ok:#14866d;--bad:#d64545;--warn:#b87500}
+:root{--pri:' . cr_pri(creche()) . ';--ink:#1d2b3a;--muted:#667789;--line:#d7dfe9;--soft:#eef3f9;--ok:#14866d;--bad:#d64545;--warn:#b87500}
 *{box-sizing:border-box}body{font:13px/1.45 "Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);margin:0;background:#e9eef4}
 .sheet{max-width:' . ($land ? '1100' : '800') . 'px;margin:18px auto;background:#fff;padding:26px 30px;border-radius:10px;box-shadow:0 2px 14px #0002}
 .head{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--pri);padding-bottom:12px;margin-bottom:14px}.head img{height:46px}

@@ -2,7 +2,7 @@
 require_director();
 if (is_post() && post('act') === 'brand') {
     $col = strtolower(post('brand_color'));
-    q('UPDATE creches SET brand_color=? WHERE id=?', [preg_match('/^#[0-9a-f]{6}$/', $col) && $col !== '#3f6fa3' ? $col : null, cid()]);
+    q('UPDATE creches SET brand_color=? WHERE id=?', [preg_match('/^#[0-9a-f]{6}$/', $col) && $col !== CR_ACC ? $col : null, cid()]);
     if (post('remove_logo') === '1') cr_logo_remove(cid());
     $lf = $_FILES['logo'] ?? null; $le = null;
     if ($lf && $lf['error'] !== UPLOAD_ERR_NO_FILE) $le = cr_logo_store($lf, cid());
@@ -39,7 +39,9 @@ $c = creche();
   <div class="row wrap" style="align-items:center"><?php if (cr_logo_url($c)): ?><img src="<?= e(cr_logo_url($c)) ?>" alt="" style="max-height:60px;max-width:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff"><?php endif; ?>
     <label class="grow"><?= e(rx('Logo (PNG, JPEG, WebP)', 'الشعار', 'Logo (PNG, JPEG, WebP)')) ?><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     <?php if (cr_logo_url($c)): ?><label class="check"><input type="checkbox" name="remove_logo" value="1"> <?= e(rx('Retirer le logo', 'إزالة الشعار', 'Remove logo')) ?></label><?php endif; ?></div>
-  <label><?= e(rx('Couleur principale', 'اللون الرئيسي', 'Main colour')) ?> <input type="color" name="brand_color" value="<?= e(cr_color($c)) ?>" style="width:70px;height:36px;padding:2px"></label>
+  <strong><?= e(rx('Thème de la crèche', 'سمة الحضانة', 'Crèche theme')) ?></strong> <span class="muted small"><?= e(rx('(le clair et le sombre s\'adaptent tout seuls)', '(يتكيف الفاتح والداكن تلقائيا)', '(light and dark adapt automatically)')) ?></span>
+  <div class="swatches"><?php foreach (cr_palettes() as $pk => $pv): ?><label class="sw" title="<?= e(rx($pv[0], $pv[1], $pv[2])) ?>"><input type="radio" name="palette" value="<?= e($pv[3]) ?>"<?= cr_color($c) === $pv[3] ? ' checked' : '' ?> onchange="document.getElementById('bc').value=this.value"><span style="background:<?= e($pv[3]) ?>"></span><small><?= e(rx($pv[0], $pv[1], $pv[2])) ?></small></label><?php endforeach; ?></div>
+  <label><?= e(rx('Ou une autre couleur', 'أو لون آخر', 'Or another colour')) ?> <input type="color" id="bc" name="brand_color" value="<?= e(cr_color($c)) ?>" style="width:70px;height:36px;padding:2px"></label>
   <button class="btn primary"><?= e(t('save')) ?></button>
   <?php if (!empty($c['slug'])): ?><hr><p><strong><?= e(rx('Lien de connexion de votre crèche', 'رابط دخول حضانتك', 'Your crèche login link')) ?></strong><br><input readonly class="ltr" value="<?= e(cr_login_url($c)) ?>" onclick="this.select()" style="width:100%"><br>
     <span class="muted small"><?= e(rx('Code de la crèche', 'رمز الحضانة', 'Crèche code')) ?> : <strong class="ltr"><?= e($c['slug']) ?></strong> — <?= e(rx('à donner à votre équipe ; les parents reçoivent le lien dans leur invitation.', 'أعطه لفريقك؛ يتلقى الأولياء الرابط في دعوتهم.', 'give it to your team; parents get the link in their invitation.')) ?></span></p><?php endif; ?>

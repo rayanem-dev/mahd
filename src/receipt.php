@@ -59,7 +59,7 @@ function rc_card(array $d): string
 {
     $p = $d['pay']; $cur = $d['cur']; $L = fn($x) => "\u{2066}" . $x . "\u{2069}"; $M = fn($n) => $L(rp_money($n, $cur)); $rtl = dir_attr() === 'rtl'; $al = $rtl ? 'right' : 'left'; $ar = $rtl ? 'left' : 'right';
     $kinds = ['monthly' => t('kind_monthly'), 'registration' => t('kind_registration'), 'transport' => t('kind_transport')];
-    $ink = '#1d2b3a'; $pri = cr_color($d['creche']); $mut = '#667789'; $line = '#d7dfe9';
+    $ink = '#1d2b3a'; $pri = cr_pri($d['creche']); $mut = '#667789'; $line = '#d7dfe9';
     $pill = $d['full'] ? '<span style="display:inline-block;background:#e3f5ee;color:#14866d;border:1px solid #14866d;border-radius:99px;padding:4px 14px;font-weight:700">' . e(t('rc_full')) . '</span>'
         : '<span style="display:inline-block;background:#fff4de;color:#b87500;border:1px solid #b87500;border-radius:99px;padding:4px 14px;font-weight:700">' . e(t('rc_partial')) . '</span>';
     $pct = $d['due'] > 0 ? (int)min(100, round($d['paid'] / $d['due'] * 100)) : 0; $col = $d['full'] ? '#14866d' : '#e0a030';
@@ -97,7 +97,7 @@ function rc_page(array $d, string $actions = ''): void
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: private, no-store'); header('X-Robots-Tag: noindex');
     echo '<!doctype html><html lang="' . e(lang()) . '" dir="' . dir_attr() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . e(t('receipt') . ' ' . $d['id']) . '</title><style>
 body{margin:0;background:#e9eef4;padding:14px;font-family:"Segoe UI",Tahoma,Arial,sans-serif}.bar{max-width:400px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.bar a,.bar button{border:0;background:#3f6fa3;color:#fff;border-radius:99px;padding:9px 16px;font:600 13px inherit;cursor:pointer;text-decoration:none;font-family:inherit}.bar .g{background:#fff;color:#3f6fa3;border:1px solid #3f6fa3}.bar .w{background:#1a9d56}
+.bar a,.bar button{border:0;background:' . cr_pri($d['creche']) . ';color:#fff;border-radius:99px;padding:9px 16px;font:600 13px inherit;cursor:pointer;text-decoration:none;font-family:inherit}.bar .g{background:#fff;color:#3f6fa3;border:1px solid #3f6fa3}.bar .w{background:#1a9d56}
 .ok{max-width:400px;margin:0 auto 10px;background:#e3f5ee;color:#14866d;border-radius:10px;padding:8px 12px;text-align:center;font-weight:600}
 @page{size:A6;margin:6mm}@media print{body{background:#fff;padding:0}.bar,.ok{display:none}}</style></head><body>' . $actions . rc_card($d) . '</body></html>';
 }
