@@ -14,7 +14,7 @@ $remember = function (array $u, string $pw) {
     $st = $u['staff_id'] ? row('SELECT phone FROM staff WHERE id=? AND creche_id=?', [$u['staff_id'], cid()]) : null;
     $fnName = $u['function_id'] ? (string)val('SELECT name FROM staff_functions WHERE id=? AND creche_id=?', [$u['function_id'], cid()]) : '';
     $_SESSION['pm_creds'][(int)$u['id']] = ['pw' => $pw, 'login' => $u['email'], 'name' => $u['name'], 'phone' => (string)($st['phone'] ?? ''), 'mail' => (string)($u['contact_email'] ?? ''), 'fn' => $fnName, 'at' => time()];
-    if (count($_SESSION['pm_creds']) > 20) array_shift($_SESSION['pm_creds']);
+    if (count($_SESSION['pm_creds']) > 80) array_shift($_SESSION['pm_creds']);
 };
 if (is_post()) {
     $act = post('act');
@@ -75,6 +75,19 @@ if (is_post()) {
         }
         redirect(url('users'));
     }
+    if ($act === 'creds_all') {   // envoi groupé : nouveau mot de passe + e-mail automatique + cartes WhatsApp pour chaque personne concernée
+        $everOn = array_column(rows("SELECT DISTINCT user_id FROM activity_log WHERE creche_id=? AND action='login' AND user_id IS NOT NULL", [cid()]), 'user_id', 'user_id'); $nOk = $nMail = $nFail = $nSkip = 0; $lg = $pickLang(post('lang'));
+        foreach (rows("SELECT * FROM users WHERE creche_id=? AND role<>'super' AND id<>? ORDER BY name", [cid(), user()['id']]) as $u) {
+            if (isset($everOn[$u['id']]) && !isset($_POST['again'])) { $nSkip++; continue; }   // déjà connecté : on ne lui change pas son mot de passe sans demande
+            if ($u['email'] === 'demo') continue;
+            $pw = pm_gen_password(); q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id'], cid()]); $remember($u, $pw); $nOk++;
+            $to = trim((string)($u['contact_email'] ?? ''));
+            if (filter_var($to, FILTER_VALIDATE_EMAIL)) { $er = pm_send_mail($C, $to, $u['name'], $u['email'], $pw, $lg, (string)$_SESSION['pm_creds'][(int)$u['id']]['fn']); if ($er === null) $nMail++; else $nFail++; }
+        }
+        act_log('user.creds_all', 'user', null, '', $nOk . ' / ' . $nMail);
+        flash($nOk ? str_replace(['{n}', '{m}', '{f}'], [(string)$nOk, (string)$nMail, (string)$nFail], rx('{n} accès créés · {m} e-mails envoyés · {f} échecs. Les autres : envoyez par WhatsApp depuis les cartes ci-dessous.', 'تم إنشاء {n} دخولا · {m} بريدا أُرسل · {f} فشل. للبقية: أرسل عبر واتساب من البطاقات أدناه.', '{n} accesses created · {m} e-mails sent · {f} failures. For the others: send by WhatsApp from the cards below.')) : rx('Personne à traiter : tous se sont déjà connectés.', 'لا أحد للمعالجة: الجميع سجل الدخول سابقا.', 'Nobody to process: everyone has already signed in.'));
+        redirect(url('users'));
+    }
     if ($act === 'close_creds') { unset($_SESSION['pm_creds'][(int)post('id')]); redirect(url('users')); }
     if ($act === 'delete') {
         q("DELETE FROM users WHERE id=? AND creche_id=? AND role<>'super' AND id<>?", [$id ?: (int)post('id'), cid(), user()['id']]);
@@ -110,6 +123,12 @@ $curFn = $edit['function_id'] ?? 0;
 $val = fn(string $k, $d = '') => $edit ? ($edit[$k] ?? $d) : ($fromStaff ? ($k === 'name' ? $fromStaff['full_name'] : ($fromStaff[$k] ?? $d)) : $d);
 ?>
 <h1><?= e(t('users')) ?></h1>
+<form method="post" class="card row wrap"><?= csrf_field() ?><input type="hidden" name="act" value="creds_all">
+  <b>📨 <?= e(rx('Envoyer les accès à toutes les personnes', 'إرسال الدخول لكل الأشخاص', 'Send access to everyone')) ?></b>
+  <label><?= e(rx('Langue', 'اللغة', 'Language')) ?> <select name="lang"><?php foreach ($langs as $lk => $ln): ?><option value="<?= e($lk) ?>" <?= $lk === $myLang ? 'selected' : '' ?>><?= e($ln) ?></option><?php endforeach; ?></select></label>
+  <label class="check"><input type="checkbox" name="again"> <?= e(rx('Inclure ceux déjà connectés (leur mot de passe sera remplacé)', 'تضمين من سجّل الدخول سابقا (ستُستبدل كلمة مرورهم)', 'Include those already signed in (their password will be replaced)')) ?></label>
+  <button class="btn primary" data-confirm="<?= e(rx('Créer un mot de passe et envoyer les accès aux personnes qui ne se sont jamais connectées ?', 'إنشاء كلمة مرور وإرسال الدخول لمن لم يسجل الدخول أبدا؟', 'Create a password and send access to people who never signed in?')) ?>">📨 <?= e(rx('Envoyer', 'إرسال', 'Send')) ?></button>
+  <span class="muted small"><?= e(rx('E-mail automatique (adresse de contact) + carte WhatsApp pour chacun.', 'بريد تلقائي (عنوان الاتصال) + بطاقة واتساب لكل شخص.', 'Automatic e-mail (contact address) + a WhatsApp card for each.')) ?></span></form>
 <p class="muted"><?= e(rx('Une personne = un accès + une fiche personnel, créés ensemble. La fonction pré-coche des droits que vous pouvez modifier.', 'الشخص = حساب دخول + بطاقة موظف تُنشآن معا. الوظيفة تحدد حقوقا مسبقة يمكنك تعديلها.', 'A person = a login + a staff record, created together. The function pre-ticks rights you can change.')) ?></p>
 
 <?php foreach ($creds as $uid => $cr): $waTxt = fn($l) => pm_wa_text($C, $cr['name'], $cr['login'], $cr['pw'], $l, $cr['fn']); ?>
