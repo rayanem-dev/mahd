@@ -9,6 +9,13 @@ if ($GLOBALS['cfg'] === null && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'ins
 $GLOBALS['cfg'] = $GLOBALS['cfg'] ?? ['timezone' => 'Africa/Algiers', 'default_lang' => 'ar', 'base_url' => ''];
 date_default_timezone_set($GLOBALS['cfg']['timezone']);
 
+set_exception_handler(function (Throwable $e): void {   // jamais de détail technique à l'écran (sauf 'debug' => true dans config.php)
+    error_log('Mahd: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: text/html; charset=utf-8'); }
+    while (ob_get_level() > 0) ob_end_clean();
+    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:3rem"><h2>Erreur interne / خطأ داخلي</h2><p>Réessayez ou contactez le support. / أعد المحاولة أو اتصل بالدعم.</p>';
+    if (!empty($GLOBALS['cfg']['debug'])) echo '<pre dir="ltr">Fatal error: ' . htmlspecialchars($e->getMessage()) . '</pre>';
+});
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_start();
 
@@ -80,6 +87,10 @@ function check_csrf(): void
     }
 }
 function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
+/** Montant saisi : 0 si illisible ou trop grand pour la base (évite une erreur 500). */
+function amount_in(string $k): float { $v = round((float)str_replace([',', ' '], ['.', ''], post($k)), 2); return ($v > 0 && $v <= 99999999) ? $v : 0.0; }
+/** Date AAAA-MM-JJ valide saisie, sinon $default. */
+function date_in(string $k, string $default = ''): string { $v = post($k); return (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && checkdate((int)substr($v, 5, 2), (int)substr($v, 8, 2), (int)substr($v, 0, 4))) ? $v : $default; }
 function post(string $k, $d = ''): string { return trim((string)($_POST[$k] ?? $d)); }
 /** Montant (ex. « 14 000 DA »). Affichage : isolé gauche→droite pour rester lisible en arabe ; $plain = true pour du texte brut (messages WhatsApp). */
 function money($n, bool $plain = false): string

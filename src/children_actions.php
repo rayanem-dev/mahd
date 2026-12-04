@@ -41,6 +41,10 @@ function children_handle_post(int $id): void
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'delete' && is_director() && get_child($id)) {
+        if ((int)val('SELECT COUNT(*) FROM payments WHERE child_id=? AND creche_id=?', [$id, cid()]) > 0) {   // les encaissements font partie de la comptabilité
+            flash(rx('Suppression refusée : cet enfant a des paiements enregistrés (ils font partie des recettes). Passez-le en « Sorti » à la place.', 'تعذر الحذف: لهذا الطفل مدفوعات مسجلة (وهي جزء من الإيرادات). اجعل حالته «خرج» بدلا من ذلك.', 'Deletion refused: this child has recorded payments (part of revenue). Set them to “Left” instead.'), 'err');
+            redirect(url('children', ['a' => 'file', 'id' => $id]));
+        }
         ph_avatar_remove(cid(), $id);
         q('DELETE FROM children WHERE id=? AND creche_id=?', [$id, cid()]);
         ph_gc(cid());

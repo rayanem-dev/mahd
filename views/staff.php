@@ -18,14 +18,14 @@ if (is_post()) {
     }
     if (post('act') === 'pay_salary') {
         $sx = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [$id, cid()]);
-        $amount = (float)post('amount');
+        $amount = amount_in('amount');
         $per = post('period'); $okIn = $sx && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', $per);
         if ($okIn) ex_lock(cid(), $id);   // anti double paiement : contrôle + insertion sous verrou
         if ($okIn && !isset($_POST['extra']) && ex_salary_over(cid(), $id, $per, $amount)) {
             flash(rx('Refusé : ce paiement dépasse le salaire de la période (déjà payé ou montant trop élevé). Pour une prime ou une avance, cochez « Paiement supplémentaire ».', 'مرفوض: الدفعة تتجاوز راتب الفترة (مدفوع مسبقا أو مبلغ كبير). للمنحة أو السلفة فعّل «دفعة إضافية».', 'Refused: this payment exceeds the salary for the period (already paid or amount too high). For a bonus or advance, tick “Extra payment”.'), 'err');
         } elseif ($okIn) {
             q('INSERT INTO staff_payments (creche_id,staff_id,period,amount,paid_at,method,note) VALUES (?,?,?,?,?,?,?)',
-                [cid(), $id, $per, $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null]);
+                [cid(), $id, $per, $amount, date_in('paid_at', date('Y-m-d')), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null]);
             flash(t('saved'));
         } else {
             flash(t('amount') . ' ?', 'err');
@@ -38,6 +38,10 @@ if (is_post()) {
         redirect(url('staff', ['a' => 'pay', 'id' => $id] + (isset($_GET['from']) ? ['from' => 'expenses'] : [])));
     }
     if (post('act') === 'delete') {
+        if ((int)val('SELECT COUNT(*) FROM staff_payments WHERE staff_id=? AND creche_id=?', [$id, cid()]) > 0) {   // l'historique de paie (dépenses, bilans) ne doit pas disparaître
+            flash(rx('Suppression refusée : des salaires ont été payés à cette personne (ils font partie des dépenses). Passez-la en « Parti » à la place.', 'تعذر الحذف: دُفعت رواتب لهذا الشخص (وهي جزء من المصاريف). اجعل حالته «غادر» بدلا من ذلك.', 'Deletion refused: salaries were paid to this person (they are part of expenses). Set them to “Left” instead.'), 'err');
+            redirect(url('staff', ['a' => 'form', 'id' => $id]));
+        }
         q('DELETE FROM staff WHERE id=? AND creche_id=?', [$id, cid()]);
         flash(t('deleted'));
         redirect(url('staff'));

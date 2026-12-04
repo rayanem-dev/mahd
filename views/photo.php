@@ -2,7 +2,7 @@
 /* Sert une photo (ou sa miniature) après contrôle d'accès : équipe de la crèche, ou parent lié à un enfant de la photo (consentement ≥ 1). Jamais de lien public. */
 $id = (int)($_GET['id'] ?? 0); $thumb = ($_GET['s'] ?? '') === 't'; $cidP = 0;
 $S = function_exists('pt_session') ? pt_session() : null;
-if (user() && cid()) { $cidP = cid(); $ok = true; }
+if (user() && cid()) { $cidP = cid(); $ok = has_perm('photos'); }
 elseif ($S) { $cidP = (int)$S['cid']; $ok = ph_parent_can($cidP, (int)$S['pid'], $id); }
 else $ok = false;
 /* Photo de profil d'un enfant : équipe de sa crèche ou parent lié */
