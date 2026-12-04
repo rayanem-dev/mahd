@@ -113,12 +113,29 @@ function pt_data(int $cid, int $pid): array
             $last = (int)val("SELECT COALESCE(MAX(id),0) FROM payments WHERE creche_id=? AND child_id=? AND kind='monthly' AND period=?", [$cid, $k['id'], $per]);
             $months[] = ['period' => $per, 'due' => $due, 'paid' => $paid, 'rest' => max(0.0, $due - $paid), 'full' => $due > 0 && $paid >= $due, 'last' => $last];
         }
-        $out[] = ['child' => $k, 'photos' => (int)($k['photo_level'] ?? 0) >= 1 ? ph_album($cid, (int)$k['id']) : [], 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
+        $ym = date('Y-m'); $monthPres = (int)val('SELECT COUNT(*) FROM attendance WHERE child_id=? AND creche_id=? AND check_in IS NOT NULL AND day>=?', [$k['id'], $cid, $ym . '-01']);
+        $openDays = (int)val('SELECT COUNT(DISTINCT day) FROM attendance WHERE creche_id=? AND check_in IS NOT NULL AND day>=?', [$cid, $ym . '-01']);
+        $vac = rows('SELECT name, due_on, done_on FROM vaccinations WHERE child_id=? AND creche_id=? AND done_on IS NULL AND due_on IS NOT NULL ORDER BY due_on LIMIT 3', [$k['id'], $cid]);
+        $bd = null;
+        if ($k['birth_date']) { $n = date('Y') . substr((string)$k['birth_date'], 4); if ($n < $today) $n = (date('Y') + 1) . substr((string)$k['birth_date'], 4); $bd = (int)((strtotime($n) - strtotime($today)) / 86400); }
+        $ph = (int)($k['photo_level'] ?? 0) >= 1 ? ph_album($cid, (int)$k['id'], 120) : [];
+        $stats = ['present' => $monthPres, 'open' => $openDays, 'rate' => $openDays ? min(1, $monthPres / $openDays) : null];
+        $out[] = ['stats' => $stats, 'vaccines' => $vac, 'birthday_in' => $bd, 'avatar' => $ph ? (int)$ph[0]['id'] : 0, 'photos_today' => count(array_filter($ph, fn($x) => $x['taken_on'] === $today)),
+                  'child' => $k, 'photos' => $ph, 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
     }
     $pays = rows("SELECT p.id, p.amount, p.paid_at, p.period, p.kind, c.first_name FROM payments p JOIN children c ON c.id=p.child_id AND c.creche_id=p.creche_id JOIN child_parent cp ON cp.child_id=c.id
                   WHERE p.creche_id=? AND cp.parent_id=? ORDER BY p.paid_at DESC, p.id DESC LIMIT 10", [$cid, $pid]);
     foreach ($pays as &$p) $p['token'] = rc_token((int)$p['id'], $cid);
     unset($p);
     $msgs = rows("SELECT body, kind, COALESCE(sent_at, created_at) AS at FROM messages WHERE creche_id=? AND parent_id=? AND status='sent' ORDER BY id DESC LIMIT 15", [$cid, $pid]);
-    return ['parent' => $par, 'creche' => $cr, 'kids' => $out, 'pays' => $pays, 'msgs' => $msgs, 'cur' => $cur];
+    try { $menu = row('SELECT lunch, snack, notes FROM menus WHERE creche_id=? AND day=?', [$cid, $today]); } catch (Throwable $e) { $menu = null; }
+    return ['cc' => (string)rp_set($cid, 'country_code', '213'), 'menu' => $menu, 'parent' => $par, 'creche' => $cr, 'kids' => $out, 'pays' => $pays, 'msgs' => $msgs, 'cur' => $cur];
+}
+
+/** Numéro WhatsApp international (chiffres) d'un téléphone local, sans dépendre de la crèche de la session équipe. */
+function pt_wa(string $phone, string $cc): string
+{
+    $d = preg_replace('/\D+/', '', $phone); if ($d === '') return '';
+    if (str_starts_with($d, '00')) return substr($d, 2);
+    return str_starts_with($d, '0') ? $cc . substr($d, 1) : $d;
 }

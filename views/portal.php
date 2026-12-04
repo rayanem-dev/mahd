@@ -27,43 +27,98 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   <button class="btn primary"><?= e(t('login')) ?></button>
   <p class="muted"><?= e(t('pt_help')) ?></p><?= brand_powered_html() ?>
 </form>
-<?php else: $cr = $D['creche']; ?>
-<div class="topbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--card,#fff);border-bottom:1px solid #d7dfe9">
-  <div><strong><?= e($cr['name']) ?></strong><div class="muted"><?= e($D['parent']['full_name']) ?> · <span class="ltr"><?= e($cr['phone'] ?? '') ?></span></div></div>
-  <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="logout"><button class="btn small"><?= e(t('logout')) ?></button></form></div>
-<main style="max-width:760px;margin:0 auto;padding:12px">
+<?php else: $cr = $D['creche']; $first = trim(explode(' ', (string)$D['parent']['full_name'])[0]); $hr = (int)date('G');
+  $hello = $hr < 12 ? rx('Bonjour', 'صباح الخير', 'Good morning') : ($hr < 18 ? rx('Bonjour', 'مرحبا', 'Hello') : rx('Bonsoir', 'مساء الخير', 'Good evening'));
+  $wa = pt_wa((string)($cr['phone'] ?? ''), $D['cc']); ?>
+<div class="pt-hero">
+  <div class="pt-hero-in">
+    <?php if (cr_logo_url($cr)): ?><img src="<?= e(cr_logo_url($cr)) ?>" alt="" class="pt-logo"><?php endif; ?>
+    <div class="grow"><div class="pt-hi"><?= e($hello) ?> <?= e($first) ?> 👋</div><div class="pt-sub"><?= e($cr['name']) ?></div></div>
+    <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="logout"><button class="btn small"><?= e(t('logout')) ?></button></form>
+  </div>
+  <div class="pt-quick">
+    <?php if (!empty($cr['phone'])): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $cr['phone'])) ?>">📞 <span><?= e(rx('Appeler', 'اتصال', 'Call')) ?></span></a><?php endif; ?>
+    <?php if ($wa): ?><a href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener">💬 <span>WhatsApp</span></a><?php endif; ?>
+    <?php if (!empty($cr['address'])): ?><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($cr['address'])) ?>" target="_blank" rel="noopener">📍 <span><?= e(rx('Itinéraire', 'الموقع', 'Directions')) ?></span></a><?php endif; ?>
+    <a href="#pt-msgs">✉️ <span><?= e(t('pt_messages')) ?></span></a>
+  </div>
+</div>
+<main class="pt-main">
 <?php if (!$D['kids']): ?><p class="card muted"><?= e(t('pt_nokids')) ?></p><?php endif; ?>
-<?php foreach ($D['kids'] as $K): $k = $K['child']; $td = $K['today'];
-  if ($td && $td['check_in']) { $st = $td['check_out'] ? ['mid', t('pt_left') . ' ' . $L(substr($td['check_out'], 0, 5))] : ['ok', t('pt_here') . ' ' . $L(substr($td['check_in'], 0, 5))]; }
+<?php foreach ($D['kids'] as $K): $k = $K['child']; $td = $K['today']; $stt = $K['stats'];
+  if ($td && $td['check_in']) { $st = $td['check_out'] ? ['mid', '👋 ' . t('pt_left') . ' ' . $L(substr($td['check_out'], 0, 5))] : ['ok', '😊 ' . t('pt_here') . ' ' . $L(substr($td['check_in'], 0, 5))]; }
   elseif ($td && $td['status'] === 'sick') $st = ['bad', '🤒 ' . t('sick')];
   elseif ($td && $td['status'] === 'excused') $st = ['mid', '✓ ' . t('excused')];
-  else $st = ['warn', t('pt_not_yet')]; ?>
-<div class="card">
-  <div class="row between wrap"><h2 style="margin:0"><?= e(child_name($k)) ?> <span class="muted"><?= e($k['section'] ?: '') ?></span></h2><span class="tag <?= $st[0] ?>"><?= e($st[1]) ?></span></div>
-  <?php if ($K['photos']): ?><h3>📷 <?= e(rx('Photos', 'الصور', 'Photos')) ?></h3>
-  <div class="photogrid small"><?php foreach ($K['photos'] as $ph): ?><a class="ph" href="<?= e(url('photo', ['id' => $ph['id']])) ?>" target="_blank" title="<?= e($ph['caption'] ?: $ph['taken_on']) ?>"><img loading="lazy" src="<?= e(url('photo', ['id' => $ph['id'], 's' => 't'])) ?>" alt=""></a><?php endforeach; ?></div>
-  <p class="muted small"><?= e(rx('Touchez une photo pour l\'agrandir ; « Enregistrer l\'image » pour la télécharger.', 'المس الصورة لتكبيرها ثم احفظها لتنزيلها.', 'Tap a photo to enlarge it; save the image to download it.')) ?></p><?php endif; ?>
-  <h3><?= e(t('pt_payments')) ?></h3>
-  <table><?php foreach ($K['months'] as $m): $rest = $m['rest']; ?>
-    <tr><td class="ltr" style="white-space:nowrap"><?= e($m['period']) ?></td><td style="white-space:nowrap"><?= e($M($m['due'])) ?></td>
-      <td><span class="tag <?= $m['full'] ? 'ok' : ($m['paid'] > 0 ? 'mid' : 'bad') ?>"><?= e($m['full'] ? t('rc_full') : ($m['paid'] > 0 ? t('rc_partial') . ' — ' . t('rc_rest') . ' ' . $M($rest) : t('unpaid') . ' — ' . $M($rest))) ?></span></td></tr>
-  <?php endforeach; if (!$K['months']) echo '<tr><td class="muted">—</td></tr>'; ?></table>
-  <h3><?= e(t('pt_attendance')) ?></h3>
-  <table><?php foreach ($K['att'] as $x): ?>
-    <tr><td class="ltr"><?= e($x['day']) ?></td><td class="ltr"><?php
-      if ($x['check_in']) echo e(substr($x['check_in'], 0, 5)) . ' → ' . ($x['check_out'] ? e(substr($x['check_out'], 0, 5)) : '…');
-      elseif ($x['status'] === 'sick') echo '🤒 ' . e(t('sick')); elseif ($x['status'] === 'excused') echo '✓ ' . e(t('excused')); else echo '<span class="muted">' . e(t('absent')) . '</span>'; ?></td></tr>
-  <?php endforeach; if (!$K['att']) echo '<tr><td class="muted">' . e(t('pt_none')) . '</td></tr>'; ?></table>
-</div>
+  else $st = ['warn', '⏳ ' . t('pt_not_yet')];
+  $restTotal = array_sum(array_column($K['months'], 'rest')); $lateVac = array_filter($K['vaccines'], fn($v) => $v['due_on'] < date('Y-m-d')); ?>
+<section class="card pt-kid">
+  <div class="pt-kid-head">
+    <?php if ($K['avatar']): ?><img class="pt-avatar" src="<?= e(url('photo', ['id' => $K['avatar'], 's' => 't'])) ?>" alt=""><?php else: ?><div class="pt-avatar pt-initial"><?= e(mb_substr($k['first_name'], 0, 1)) ?></div><?php endif; ?>
+    <div class="grow"><h2><?= e(child_name($k)) ?></h2><div class="muted"><?= e(age_label($k['birth_date'])) ?><?= $k['section'] ? ' · ' . e($k['section']) : '' ?></div></div>
+    <span class="tag <?= $st[0] ?> pt-state"><?= e($st[1]) ?></span>
+  </div>
+  <?php if ($K['birthday_in'] !== null && $K['birthday_in'] <= 7): ?><p class="pt-banner bday">🎂 <?= e($K['birthday_in'] === 0 ? rx('Joyeux anniversaire', 'عيد ميلاد سعيد', 'Happy birthday') . ' ' . $k['first_name'] . ' ! 🎉' : rx('Anniversaire de ' . $k['first_name'] . ' dans ' . $K['birthday_in'] . ' jour(s)', 'عيد ميلاد ' . $k['first_name'] . ' بعد ' . $K['birthday_in'] . ' يوم', $k['first_name'] . '\'s birthday in ' . $K['birthday_in'] . ' day(s)')) ?></p><?php endif; ?>
+  <?php if ($K['photos_today']): ?><p class="pt-banner photo">📷 <?= e(rx($K['photos_today'] . ' nouvelle(s) photo(s) aujourd\'hui', $K['photos_today'] . ' صورة جديدة اليوم', $K['photos_today'] . ' new photo(s) today')) ?></p><?php endif; ?>
+  <?php if ($restTotal > 0): ?><p class="pt-banner pay">💰 <?= e(rx('Reste à payer', 'المتبقي للدفع', 'Left to pay')) ?> : <strong><?= e($M($restTotal)) ?></strong></p><?php endif; ?>
+  <?php if ($lateVac): ?><p class="pt-banner vac">💉 <?= e(rx('Un vaccin est à faire : ', 'تلقيح مطلوب: ', 'A vaccination is due: ')) ?><?= e(reset($lateVac)['name']) ?></p><?php endif; ?>
+
+  <?php if ($td && ($td['dropped_by'] || $td['picked_by'])): ?><p class="muted small">🚪 <?= $td['dropped_by'] ? e(rx('Déposé par', 'أحضره', 'Dropped by')) . ' <strong>' . e($td['dropped_by']) . '</strong> ' : '' ?><?= $td['picked_by'] ? ' · ' . e(rx('Récupéré par', 'استلمه', 'Picked up by')) . ' <strong>' . e($td['picked_by']) . '</strong>' : '' ?></p><?php endif; ?>
+
+  <?php if ($K['photos']): ?>
+  <details class="pt-sec" open><summary>📷 <?= e(rx('Photos', 'الصور', 'Photos')) ?> <span class="tag"><?= count($K['photos']) ?></span></summary>
+    <div class="photogrid small" data-gallery><?php foreach ($K['photos'] as $ph): $cp = ($ph['caption'] ?: $ph['taken_on']); ?><a class="ph" href="<?= e(url('photo', ['id' => $ph['id']])) ?>" data-full="<?= e(url('photo', ['id' => $ph['id']])) ?>" data-dl="<?= e(url('photo', ['id' => $ph['id'], 'dl' => 1])) ?>" data-cap="<?= e($cp) ?>" title="<?= e($cp) ?>"><img loading="lazy" src="<?= e(url('photo', ['id' => $ph['id'], 's' => 't'])) ?>" alt=""></a><?php endforeach; ?></div>
+    <p class="row wrap"><a class="btn small" href="<?= e(url('photo', ['zip' => 1, 'child' => $k['id']])) ?>">⬇ <?= e(rx('Télécharger tout l\'album', 'تنزيل الألبوم كاملا', 'Download the whole album')) ?></a></p>
+    <p class="muted small"><?= e(rx('Touchez une photo pour l\'agrandir, la télécharger ou la partager. Merci de ne pas publier les photos où apparaissent d\'autres enfants.', 'المس الصورة لتكبيرها أو تنزيلها أو مشاركتها. نرجو عدم نشر الصور التي يظهر فيها أطفال آخرون.', 'Tap a photo to enlarge, download or share it. Please do not post photos showing other children.')) ?></p>
+  </details>
+  <?php endif; ?>
+
+  <details class="pt-sec"<?= $K['photos'] ? '' : ' open' ?>><summary>🗓 <?= e(rx('Présence', 'الحضور', 'Attendance')) ?><?php if ($stt['rate'] !== null): ?> <span class="tag ok"><?= round($stt['rate'] * 100) ?> %</span><?php endif; ?></summary>
+    <?php if ($stt['open']): ?><p class="muted small"><?= e(rx('Ce mois-ci', 'هذا الشهر', 'This month')) ?> : <strong><?= (int)$stt['present'] ?></strong> / <?= (int)$stt['open'] ?> <?= e(rx('jours', 'أيام', 'days')) ?></p>
+    <div class="pt-bar"><i style="width:<?= (int)round($stt['rate'] * 100) ?>%"></i></div><?php endif; ?>
+    <table><?php foreach ($K['att'] as $x): ?>
+      <tr><td class="ltr"><?= e($x['day']) ?></td><td class="ltr"><?php
+        if ($x['check_in']) echo e(substr($x['check_in'], 0, 5)) . ' → ' . ($x['check_out'] ? e(substr($x['check_out'], 0, 5)) : '…');
+        elseif ($x['status'] === 'sick') echo '🤒 ' . e(t('sick')); elseif ($x['status'] === 'excused') echo '✓ ' . e(t('excused')); else echo '<span class="muted">' . e(t('absent')) . '</span>'; ?></td></tr>
+    <?php endforeach; if (!$K['att']) echo '<tr><td class="muted">' . e(t('pt_none')) . '</td></tr>'; ?></table>
+  </details>
+
+  <details class="pt-sec"<?= $restTotal > 0 ? ' open' : '' ?>><summary>💰 <?= e(t('pt_payments')) ?><?= $restTotal > 0 ? ' <span class="tag bad">' . e($M($restTotal)) . '</span>' : ' <span class="tag ok">✓</span>' ?></summary>
+    <table><?php foreach ($K['months'] as $m): $rest = $m['rest']; ?>
+      <tr><td class="ltr" style="white-space:nowrap"><?= e($m['period']) ?></td><td style="white-space:nowrap"><?= e($M($m['due'])) ?></td>
+        <td><span class="tag <?= $m['full'] ? 'ok' : ($m['paid'] > 0 ? 'mid' : 'bad') ?>"><?= e($m['full'] ? t('rc_full') : ($m['paid'] > 0 ? t('rc_partial') . ' — ' . t('rc_rest') . ' ' . $M($rest) : t('unpaid') . ' — ' . $M($rest))) ?></span></td></tr>
+    <?php endforeach; if (!$K['months']) echo '<tr><td class="muted">—</td></tr>'; ?></table>
+  </details>
+
+  <?php if ($k['allergies'] || $k['medical_notes'] || $K['vaccines']): ?>
+  <details class="pt-sec"><summary>🩺 <?= e(rx('Santé', 'الصحة', 'Health')) ?></summary>
+    <?php if ($k['allergies']): ?><p>⚠️ <strong><?= e(t('allergies')) ?></strong> : <?= e($k['allergies']) ?></p><?php endif; ?>
+    <?php if ($k['medical_notes']): ?><p>📝 <?= e($k['medical_notes']) ?></p><?php endif; ?>
+    <?php foreach ($K['vaccines'] as $v): ?><p>💉 <?= e($v['name']) ?> — <span class="ltr"><?= e($v['due_on']) ?></span> <?= $v['due_on'] < date('Y-m-d') ? '<span class="tag bad">' . e(rx('en retard', 'متأخر', 'overdue')) . '</span>' : '' ?></p><?php endforeach; ?>
+    <p class="muted small"><?= e(rx('Une information à corriger ? Dites-le à la crèche.', 'معلومة تحتاج تصحيحا؟ أخبروا الحضانة.', 'Something to correct? Tell the crèche.')) ?></p>
+  </details>
+  <?php endif; ?>
+</section>
 <?php endforeach; ?>
-<div class="card"><h3><?= e(t('pt_receipts')) ?></h3><table>
+
+<?php if ($D['menu'] && ($D['menu']['lunch'] || $D['menu']['snack'])): ?>
+<section class="card"><h3 style="margin-top:0">🍽 <?= e(rx('Au menu aujourd\'hui', 'قائمة اليوم', 'Today\'s menu')) ?></h3>
+  <?php if ($D['menu']['lunch']): ?><p>🥘 <strong><?= e(t('lunch')) ?></strong> : <?= e($D['menu']['lunch']) ?></p><?php endif; ?>
+  <?php if ($D['menu']['snack']): ?><p>🍎 <strong><?= e(t('snack')) ?></strong> : <?= e($D['menu']['snack']) ?></p><?php endif; ?>
+  <?php if ($D['menu']['notes']): ?><p class="muted"><?= e($D['menu']['notes']) ?></p><?php endif; ?></section>
+<?php endif; ?>
+
+<section class="card"><h3 style="margin-top:0">🧾 <?= e(t('pt_receipts')) ?></h3><table>
 <?php foreach ($D['pays'] as $p): ?>
   <tr><td class="ltr" style="white-space:nowrap"><?= e($p['paid_at']) ?></td><td><?= e($p['first_name']) ?></td><td style="white-space:nowrap"><strong><?= e($M($p['amount'])) ?></strong></td>
     <td><?php if ($p['token'] !== ''): ?><a class="btn small" target="_blank" rel="noopener" href="<?= e(rc_url($p['token'], lang())) ?>">🧾 <?= e(t('receipt')) ?></a><?php endif; ?></td></tr>
-<?php endforeach; if (!$D['pays']) echo '<tr><td class="muted">' . e(t('pt_none')) . '</td></tr>'; ?></table></div>
-<div class="card"><h3><?= e(t('pt_messages')) ?></h3>
-<?php foreach ($D['msgs'] as $m): ?><div class="line"><span class="muted ltr"><?= e(substr((string)$m['at'], 0, 16)) ?></span> <span class="tag"><?= e(t('k_' . $m['kind'])) ?></span><br><?= nl2br(e($m['body'])) ?></div><hr>
-<?php endforeach; if (!$D['msgs']) echo '<p class="muted">' . e(t('pt_none')) . '</p>'; ?></div>
+<?php endforeach; if (!$D['pays']) echo '<tr><td class="muted">' . e(t('pt_none')) . '</td></tr>'; ?></table></section>
+
+<section class="card" id="pt-msgs"><h3 style="margin-top:0">✉️ <?= e(t('pt_messages')) ?></h3>
+<?php foreach ($D['msgs'] as $m): ?><div class="line"><span class="muted ltr"><?= e(substr((string)$m['at'], 0, 16)) ?></span> <span class="tag"><?= e(t('k_' . $m['kind'])) ?></span><br><?= nl2br(e($m['body'])) ?></div>
+<?php endforeach; if (!$D['msgs']) echo '<p class="muted">' . e(t('pt_none')) . '</p>'; ?></section>
+
+<section class="card muted small center">🕘 <?= e(rx('Horaires', 'الأوقات', 'Opening hours')) ?> : <span class="ltr"><?= e(substr((string)$cr['open_time'], 0, 5)) ?> – <?= e(substr((string)$cr['close_time'], 0, 5)) ?></span><?= !empty($cr['phone']) ? ' · 📞 <span class="ltr">' . e($cr['phone']) . '</span>' : '' ?><?= !empty($cr['address']) ? '<br>📍 ' . e($cr['address']) : '' ?></section>
 </main>
+<script src="<?= e(asset_url('assets/gallery.js')) ?>"></script>
 <?php endif; ?>
 <?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p><?php endif; ?><?= chrome_foot(false) ?></body></html>
