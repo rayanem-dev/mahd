@@ -13,8 +13,8 @@ $back = fn(array $x = []) => redirect(url('expenses', $x + ['m' => $month]));
 if (is_post()) {
     $act = post('act'); $id = (int)($_POST['id'] ?? 0);
     if ($act === 'save') {
-        $amount = round((float)str_replace(',', '.', post('amount')), 2); $date = post('spent_on');
-        if ($amount <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { flash(t('amount') . ' ?', 'err'); $back(); }
+        $amount = amount_in('amount'); $date = date_in('spent_on');
+        if ($amount <= 0 || $date === '') { flash(t('amount') . ' ?', 'err'); $back(); }
         $newCat = mb_substr(post('new_cat'), 0, 80); $catId = $catOf(post('category_id'));
         if ($newCat !== '') { q('INSERT IGNORE INTO expense_categories (creche_id,name,sort) VALUES (?,?,?)', [$cid, $newCat, 99]); $catId = (int)val('SELECT id FROM expense_categories WHERE creche_id=? AND name=?', [$cid, $newCat]); }
         $old = $id ? row('SELECT * FROM expenses WHERE id=? AND creche_id=?', [$id, $cid]) : null;
@@ -42,9 +42,9 @@ if (is_post()) {
         $back();
     }
     if ($act === 'sal_pay') {   // paiement de salaires depuis la liste (même table que Personnel)
-        $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', post('paid_at')) ? post('paid_at') : date('Y-m-d'); $meth = $method(post('method')); $n = 0; $pay = (string)($_POST['pay'] ?? '');
+        $d = date_in('paid_at', date('Y-m-d')); $meth = $method(post('method')); $n = 0; $pay = (string)($_POST['pay'] ?? '');
         if ($pay === 'all') { foreach (ex_salary_due($cid, $month) as $r) if ($r['rest'] > 0) $n += ex_salary_pay($cid, $r['id'], $month, $r['rest'], $meth, $d) ? 1 : 0; }
-        elseif (ctype_digit($pay)) { $amt = round((float)str_replace(',', '.', (string)($_POST['amt'][$pay] ?? '')), 2); $n += ex_salary_pay($cid, (int)$pay, $month, $amt, $meth, $d) ? 1 : 0; }
+        elseif (ctype_digit($pay)) { $_POST['_a'] = (string)($_POST['amt'][$pay] ?? ''); $amt = amount_in('_a'); $n += ex_salary_pay($cid, (int)$pay, $month, $amt, $meth, $d) ? 1 : 0; }
         elseif (preg_match('/^(\d+)\|(\d{4}-\d{2})$/', (string)($_POST['arr'] ?? ''), $mm)) {   // retard : on règle le reste calculé côté serveur
             foreach (ex_salary_arrears($cid, $month) as $r) if ($r['id'] === (int)$mm[1] && $r['period'] === $mm[2]) $n += ex_salary_pay($cid, $r['id'], $r['period'], $r['rest'], $meth, $d) ? 1 : 0;
         }

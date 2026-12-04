@@ -14,10 +14,10 @@ if (is_post()) {
     $pk = in_array(post('kind'), array_keys($kinds), true) ? post('kind') : 'monthly';
     if ($act === 'pay') {
         $c = get_child((int)post('child_id'));
-        $amount = (float)post('amount');
+        $amount = amount_in('amount');
         if ($c && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
             q('INSERT INTO payments (creche_id,child_id,period,amount,paid_at,method,note,created_by,kind) VALUES (?,?,?,?,?,?,?,?,?)',
-                [cid(), $c['id'], post('period'), $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null, user()['id'], $pk]);
+                [cid(), $c['id'], post('period'), $amount, date_in('paid_at', date('Y-m-d')), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null, user()['id'], $pk]);
             $payId = (int)db()->lastInsertId();
             $link = ($tk = rc_token($payId)) !== '' ? rc_url($tk, lang()) : '';
             $d = rc_data(cid(), $payId);
