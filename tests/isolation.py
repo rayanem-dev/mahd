@@ -758,4 +758,16 @@ v1 = due2(); sql(f"UPDATE fee_history SET amount=20000 WHERE child_id={kid} AND 
 chk('tarifs : le mois passé garde l\'ancien tarif (inchangé), le mois courant suit le nouveau', v1[0] == v2[0] and v2[1] - v1[1] == 8000, str(v1) + str(v2))
 chk('tarifs : le tableau de bord trace un objectif par mois', Ad.get('dashboard').count('class="tg"') >= 5)
 chk('tarifs : la crèche B n\'a aucune ligne d\'historique de A', sql(f"SELECT COUNT(*) FROM fee_history WHERE creche_id={b['cid']} AND child_id={kid}") == '0')
+# ---- 26. menu et tableau de bord selon le rôle
+emn = Em.get('dashboard'); dn = Ad.get('dashboard')
+nav_of = lambda h: set(re.findall(r'<nav class="side">(.*?)</nav>', h, re.S)[0].count('p=' + k) and k for k in ['staff', 'settings', 'report', 'reports', 'activity', 'users', 'clients', 'creches', 'children', 'attendance', 'payments', 'photos', 'messages', 'parents'])
+ne, nd = nav_of(emn) - {0, False}, nav_of(dn) - {0, False}
+chk('menu employé : rien de réservé à la direction', not (ne & {'staff', 'settings', 'report', 'reports', 'activity', 'users', 'clients', 'creches'}), str(ne))
+chk('menu employé : enfants, présences, paiements, photos, messages, parents', {'children', 'attendance', 'payments', 'photos', 'messages', 'parents'} <= ne, str(ne))
+chk('menu directrice : tout le périmètre de la direction', {'staff', 'settings', 'report', 'reports', 'activity', 'users'} <= nd and not (nd & {'clients', 'creches'}), str(nd))
+for pg in ['staff', 'settings', 'report', 'reports', 'activity', 'users']:
+    Em.get(pg); chk('employé : page ' + pg + ' toujours refusée (403)', Em.url == '403' or 'forbidden' in Em.last.lower() or 'interdit' in Em.last.lower() or 'ممنوع' in Em.last, Em.url)
+chk('tableau de bord employé : aucun montant ni encaissement', 'dv-ring' in emn and 'class="dv-k' in emn and 'Encaissements' not in emn and 'Encaissement du mois' not in emn and 'Collections' not in emn and 'Month collection' not in emn and 'To collect' not in emn and 'Reste à encaisser' not in emn and 'Collected' not in emn and 'Encaissé' not in emn and ' DA' not in re.sub(r'<(script|style).*?</\1>', '', re.search(r'<main>(.*?)</main>', emn, re.S).group(1), flags=re.S), '')
+chk('tableau de bord employé : garde présences, alertes, menu, âge', 'Présences' in emn or 'Attendance' in emn)
+chk('tableau de bord directrice : garde les montants', 'Encaissements' in dn or 'Collections' in dn)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

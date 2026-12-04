@@ -45,3 +45,4 @@
 - 2026-12-12 · contrôle d'affichage automatisé (pas de défilement horizontal en 390 px, clair/sombre) dans la CI · les captures seules ne protègent pas des régressions de mise en page
 - 2026-12-12 · traductions : audit automatique des `rx()` + export CSV pour relecteur, plutôt qu'une migration massive vers les fichiers de langue (risque élevé, gain faible)
 - 2026-12-13 · historique des mensualités daté au mois (pas au jour) · cohérent avec la facturation mensuelle ; un changement de tarif ne réécrit jamais le passé
+- 2026-12-13 · un seul tableau des droits de page pour le menu et le contrôle d'accès · on ne montre à chacun que ce qu'il peut ouvrir ; ajouter un écran = le classer une seule fois

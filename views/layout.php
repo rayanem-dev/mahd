@@ -2,9 +2,11 @@
 $nav = [
     'dashboard' => ['🏠', t('dashboard')], 'children' => ['🧸', t('children')], 'parents' => ['👪', t('parents')],
     'staff' => ['👩‍🏫', t('staff')], 'attendance' => ['🕘', t('attendance')], 'payments' => ['💰', t('payments')],
-    'messages' => ['💬', t('messages')], 'settings' => ['⚙️', t('settings')],
+    'messages' => ['💬', t('messages')], 'photos' => ['📷', rx('Photos', 'الصور', 'Photos')], 'settings' => ['⚙️', t('settings')],
+    'report' => ['📊', t('nav_report')], 'reports' => ['📑', rx('Rapports', 'التقارير', 'Reports')], 'activity' => ['🧾', t('nav_activity')],
+    'users' => ['🔑', t('users')], 'clients' => ['📇', t('ms_clients')], 'creches' => ['🏫', t('creches')],
 ];
-if (is_super()) { $nav['clients'] = ['📇', t('ms_clients')]; $nav['creches'] = ['🏫', t('creches')]; }
+$nav = array_filter($nav, fn($k) => can_page($k), ARRAY_FILTER_USE_KEY);   // chacun ne voit que ce qu'il peut ouvrir
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,12 +37,6 @@ if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
     <?php foreach ($nav as $k => [$ic, $label]): ?>
       <a href="<?= e(url($k)) ?>" class="<?= $page === $k ? 'on' : '' ?>"><span><?= $ic ?></span> <?= e($label) ?></a>
     <?php endforeach; ?>
-    <a href="<?= e(url('photos')) ?>" class="<?= $page === 'photos' ? 'on' : '' ?>"><span>📷</span> <?= e(rx('Photos', 'الصور', 'Photos')) ?></a>
-    <?php if (is_director()): ?>
-      <a href="<?= e(url('report')) ?>" class="<?= $page === 'report' ? 'on' : '' ?>"><span>📊</span> <?= e(t('nav_report')) ?></a>
-      <a href="<?= e(url('reports')) ?>" class="<?= $page === 'reports' ? 'on' : '' ?>"><span>📑</span> <?= e(rx('Rapports', 'التقارير', 'Reports')) ?></a>
-      <a href="<?= e(url('activity')) ?>" class="<?= $page === 'activity' ? 'on' : '' ?>"><span>🧾</span> <?= e(t('nav_activity')) ?></a>
-      <a href="<?= e(url('users')) ?>" class="<?= $page === 'users' ? 'on' : '' ?>"><span>🔑</span> <?= e(t('users')) ?></a><?php endif; ?>
   </nav>
   <main>
     <?php foreach (flash() as [$type, $msg]): ?><div class="alert <?= e($type) ?>"><?= e($msg) ?></div><?php endforeach; ?>
