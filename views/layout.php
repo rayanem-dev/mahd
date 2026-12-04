@@ -3,7 +3,7 @@ $nav = [
     'dashboard' => ['🏠', t('dashboard')], 'children' => ['🧸', t('children')], 'parents' => ['👪', t('parents')],
     'staff' => ['👩‍🏫', t('staff')], 'attendance' => ['🕘', t('attendance')], 'payments' => ['💰', t('payments')],
     'messages' => ['💬', t('messages')], 'photos' => ['📷', rx('Photos', 'الصور', 'Photos')], 'settings' => ['⚙️', t('settings')],
-    'report' => ['📊', t('nav_report')], 'reports' => ['📑', rx('Rapports', 'التقارير', 'Reports')], 'activity' => ['🧾', t('nav_activity')],
+    'expenses' => ['💸', rx('Dépenses', 'المصاريف', 'Expenses')], 'report' => ['📊', t('nav_report')], 'reports' => ['📑', rx('Rapports', 'التقارير', 'Reports')], 'activity' => ['🧾', t('nav_activity')],
     'users' => ['🔑', t('users')], 'clients' => ['📇', t('ms_clients')], 'creches' => ['🏫', t('creches')],
 ];
 $nav = array_filter($nav, fn($k) => can_page($k), ARRAY_FILTER_USE_KEY);   // chacun ne voit que ce qu'il peut ouvrir

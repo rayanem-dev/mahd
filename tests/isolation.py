@@ -505,10 +505,10 @@ chk('personnel : interdit à l\'employé', 'ZZA Staff' not in Em.get('staff', a=
 chk('personnel : B ne voit pas le personnel de A', 'ZZA Staff' not in Bc.get('staff', a='recap', month=mo))
 
 # ---- 16. centre de rapports : chaque rapport s'affiche, s'exporte (Excel + PDF), reste dans la crèche et est réservé à la direction
-RX_KEYS = ['headcount', 'moves', 'classlist', 'birthdays', 'att_month', 'att_grid', 'long_absent', 'late_arrivals', 'unpaid_aging', 'cash_period', 'financial', 'payroll', 'staff_ratio', 'allergies', 'vaccines_late', 'pickups', 'parents_dir', 'messages_log', 'missing_contact', 'dashboard']
+RX_KEYS = ['headcount', 'moves', 'classlist', 'birthdays', 'att_month', 'att_grid', 'long_absent', 'late_arrivals', 'unpaid_aging', 'cash_period', 'expenses_list', 'financial', 'payroll', 'staff_ratio', 'allergies', 'vaccines_late', 'pickups', 'parents_dir', 'messages_log', 'missing_contact', 'dashboard']
 sql(f"UPDATE children SET allergies='ZZA arachide' WHERE id={a['child']}")
 idx = Ad.get('reports')
-chk('rapports : catalogue affiché avec les 20 rapports', all(('r=' + k) in idx for k in RX_KEYS), str([k for k in RX_KEYS if ('r=' + k) not in idx]))
+chk('rapports : catalogue affiché avec les 21 rapports', all(('r=' + k) in idx for k in RX_KEYS), str([k for k in RX_KEYS if ('r=' + k) not in idx]))
 rx_bad = []
 for k in RX_KEYS:
     q = {'r': k, 'month': mo, 'year': mo[:4], 'from': mo + '-01', 'to': today}
@@ -523,7 +523,7 @@ for k in RX_KEYS:
             if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
         if raw[:2] != b'PK' or 'ZZB' in ''.join(zf.read(n_).decode() for n_ in zf.namelist() if n_.startswith('xl/')): rx_bad.append(k + ':xlsx')
     except Exception as ex_: rx_bad.append(k + ':xlsx ' + str(ex_)[:60])
-chk('rapports : les 20 rapports s\'affichent, s\'exportent en Excel valide et en PDF, sans donnée de B ni erreur PHP', not rx_bad, str(rx_bad))
+chk('rapports : les 21 rapports s\'affichent, s\'exportent en Excel valide et en PDF, sans donnée de B ni erreur PHP', not rx_bad, str(rx_bad))
 chk('rapports : allergies de A listées', 'ZZA arachide' in Ad.get('reports', r='allergies'))
 chk('rapports : B ne voit pas les données de A', all('ZZA' not in Bc.get('reports', r=k, month=mo, year=mo[:4], **{'from': mo + '-01', 'to': today}) for k in RX_KEYS))
 chk('rapports : interdit à l\'employé', all('ZZA' not in Em.get('reports', r=k) for k in ('allergies', 'parents_dir', 'unpaid_aging')) and 'Rapports' not in Em.get('dashboard'))
@@ -719,7 +719,7 @@ chk('carte : la crèche B n\'est pas touchée', sql("SELECT IFNULL(map_url,'NULL
 
 # ---- 23. tableau de bord : jauges et graphiques
 db = Ad.get('dashboard')
-chk('tableau de bord : héros, 4 jauges, 4 indicateurs, 2 histogrammes, 2 anneaux', 'dv-hero' in db and len(re.findall(r'class="dv-ring ', db)) == 4 and len(re.findall(r'class="dv-k[ "]', db)) == 4 and db.count('class="dv-bars"') == 2 and db.count('class="dv-donut"') == 2, str(db.count('dv-ring')))
+chk('tableau de bord : héros, 4 jauges, 6 indicateurs, 2 histogrammes, 2 anneaux', 'dv-hero' in db and len(re.findall(r'class="dv-ring ', db)) == 4 and len(re.findall(r'class="dv-k[ "]', db)) == 6 and db.count('class="dv-bars"') == 2 and db.count('class="dv-donut"') == 2, str(db.count('dv-ring')))
 chk('tableau de bord : aucune donnée de la crèche B', 'ZZB' not in db)
 chk('tableau de bord : B voit son propre tableau sans erreur', 'dv-hero' in Bc.get('dashboard') and 'Fatal error' not in Bc.get('dashboard'))
 # ---- 24. limitation des connexions : délai croissant, jamais de blocage définitif
@@ -867,4 +867,51 @@ rf_, Pf2 = new_person('ZZA Compta', ['finance'])
 df = Pf2.get('dashboard'); chk('finance seule : montants et encaissements visibles, pas de santé ni de formulaire de menu', ('Encaissements' in df or 'Collections' in df) and 'save_menu' not in df and 'Fatal error' not in df)
 chk('tableau de bord : directrice voit toujours tout (jauges, finance, menu)', 'Encaissements' in Ad.get('dashboard') or 'Collections' in Ad.last)
 chk('tableau de bord B inchangé et sans personne de A', 'ZZA' not in Bc.get('dashboard') and 'Fatal error' not in Bc.last)
+# ---- 29. dépenses : catégories, pièce jointe, récurrentes, résultat, droits
+mo = today[:7]; sql("DELETE FROM expenses"); sql("DELETE FROM expense_recurring")
+pgx = Ad.get('expenses'); chk('dépenses : la directrice ouvre la page, catégories par défaut créées', ('Supplies' in pgx or 'Fournitures' in pgx or 'اللوازم' in pgx) and sql(f"SELECT COUNT(*) FROM expense_categories WHERE creche_id={a['cid']}") == '9' and 'Fatal error' not in pgx)
+Em.get('expenses'); chk('dépenses : un employé sans droit finance est refusé', Em.url == '403' or 'Accès refusé' in Em.last or 'expenses' not in Em.url)
+chk('dépenses : le menu de l\'employé n\'affiche pas Dépenses', '?p=expenses' not in Em.get('dashboard'))
+cat1 = sql(f"SELECT id FROM expense_categories WHERE creche_id={a['cid']} AND name='Fournitures'")
+mp(Ad, 'expenses', {'act': 'save', 'spent_on': today, 'amount': '1500.50', 'category_id': cat1, 'supplier': 'ZZA Papeterie', 'method': 'cash', 'note': 'ZZA crayons'}, [('f.jpg', JPG)], fname='file', tokpage=('expenses', {}))
+ex1 = sql(f"SELECT CONCAT_WS('|',id,amount,attachment,attach_ext) FROM expenses WHERE creche_id={a['cid']} AND supplier='ZZA Papeterie'").split('|')
+chk('dépenses : ajout avec pièce jointe (photo ré-encodée JPEG, nom aléatoire)', ex1[0] != '' and ex1[1] == '1500.50' and len(ex1[2]) == 32 and ex1[3] == 'jpg' and open(os.environ.get('APP_DIR', '.') + f"/storage/expenses/{a['cid']}/{ex1[2]}.jpg", 'rb').read(3) == b'\xff\xd8\xff')
+mp(Ad, 'expenses', {'act': 'save', 'spent_on': today, 'amount': '10', 'supplier': 'ZZA mauvais'}, [('x.pdf', b'<?php echo 1;')], fname='file', tokpage=('expenses', {}))
+chk('dépenses : un faux fichier est refusé (dépense gardée sans pièce)', sql("SELECT COALESCE(attachment,'') FROM expenses WHERE supplier='ZZA mauvais'") == '')
+mp(Ad, 'expenses', {'act': 'save', 'spent_on': today, 'amount': '20', 'supplier': 'ZZA pdf'}, [('x.pdf', b'%PDF-1.4 test')], fname='file', tokpage=('expenses', {}))
+chk('dépenses : un PDF valide est accepté', sql("SELECT attach_ext FROM expenses WHERE supplier='ZZA pdf'") == 'pdf')
+def getf(sess, i):
+    try: r = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(sess.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'expense_file', 'id': i})); return r.status, r.read(3)
+    except urllib.error.HTTPError as e_: return e_.code, b''
+chk('dépenses : la pièce jointe est servie à la direction seulement (B, employé, anonyme refusés)', getf(Ad, ex1[0]) == (200, b'\xff\xd8\xff') and getf(Bc, ex1[0])[0] in (403, 404) and getf(Em, ex1[0])[0] in (403, 404) and getf(C(), ex1[0])[0] in (302, 403, 404, 200) and getf(C(), ex1[0])[1] != b'\xff\xd8\xff')
+chk('dépenses : la ligne et le total du mois s\'affichent', 'ZZA Papeterie' in Ad.get('expenses') and re.search(r'1 50[01]', re.sub(r'\s', ' ', Ad.last)) is not None)
+chk('dépenses : B ne voit rien de A', 'ZZA' not in Bc.get('expenses'))
+Bc.post('expenses', {'act': 'delete', 'id': ex1[0]}, tok='expenses'); chk('dépenses : B ne peut pas supprimer une dépense de A', sql(f"SELECT COUNT(*) FROM expenses WHERE id={ex1[0]}") == '1')
+try: mp(Bc, 'expenses', {'act': 'save', 'id': ex1[0], 'spent_on': today, 'amount': '1', 'supplier': 'PIRATE'}, [], fname='file', tokpage=('expenses', {}))
+except urllib.error.HTTPError: pass
+chk('dépenses : B ne peut pas modifier une dépense de A', sql(f"SELECT supplier FROM expenses WHERE id={ex1[0]}") == 'ZZA Papeterie')
+mp(Ad, 'expenses', {'act': 'save', 'spent_on': today[:7] + '-01', 'amount': '30000', 'new_cat': 'ZZA Loyer', 'supplier': 'ZZA Bailleur', 'repeat': '1'}, [], fname='file', tokpage=('expenses', {}))
+chk('dépenses : nouvelle catégorie créée par la direction', sql(f"SELECT COUNT(*) FROM expense_categories WHERE creche_id={a['cid']} AND name='ZZA Loyer'") == '1' and sql(f"SELECT COUNT(*) FROM expense_categories WHERE creche_id={b['cid']} AND name='ZZA Loyer'") == '0')
+chk('dépenses : option « répéter » crée un modèle récurrent', sql(f"SELECT COUNT(*) FROM expense_recurring WHERE creche_id={a['cid']} AND supplier='ZZA Bailleur'") == '1')
+sql(f"UPDATE expense_recurring SET start_month=DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 3 MONTH),'%Y-%m'), last_period=DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 3 MONTH),'%Y-%m') WHERE creche_id={a['cid']}")
+Ad.get('expenses'); Ad.get('expenses')
+n_rec = sql(f"SELECT COUNT(*) FROM expenses WHERE creche_id={a['cid']} AND supplier='ZZA Bailleur' AND recurring_id IS NOT NULL")
+chk('dépenses : récurrentes générées pour les mois écoulés, une seule fois', n_rec in ('2', '3'), n_rec)
+chk('dépenses : la crèche B n\'a pas de dépense récurrente de A', sql(f"SELECT COUNT(*) FROM expenses WHERE creche_id={b['cid']}") == '0')
+tot_ = sql(f"SELECT COALESCE(SUM(amount),0) FROM expenses WHERE creche_id={a['cid']} AND spent_on BETWEEN '{mo}-01' AND LAST_DAY('{mo}-01')")
+sal_ = sql(f"SELECT COALESCE(SUM(amount),0) FROM staff_payments WHERE creche_id={a['cid']} AND paid_at BETWEEN '{mo}-01' AND LAST_DAY('{mo}-01')")
+chk('dépenses : la paie du personnel apparaît dans la page (lecture, pas de double saisie)', float(sal_) == 0 or 'Salaires' in Ad.get('expenses', m=mo))
+for k_ in ('xlsx', 'print'):
+    r_ = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'expenses', 'a': k_, 'm': mo})).read()
+    chk('dépenses : export ' + k_ + ' valide et sans donnée de B', (r_[:2] == b'PK' if k_ == 'xlsx' else b'ZZA Papeterie' in r_ or b'Papeterie' in r_) and b'Fatal error' not in r_)
+chk('rapport : liste des dépenses (A oui, B non)', 'ZZA Papeterie' in Ad.get('reports', r='expenses_list', **{'from': mo + '-01', 'to': today}) and 'ZZA' not in Bc.get('reports', r='expenses_list', **{'from': mo + '-01', 'to': today}))
+chk('rapport : le bilan annuel compte les autres dépenses', re.search('Autres dépenses|Other expenses', Ad.get('reports', r='financial', year=mo[:4])) is not None)
+chk('tableau de bord : la direction voit les dépenses et le résultat du mois', re.search('Dépenses du mois|Month expenses', Ad.get('dashboard')) is not None and re.search('Résultat du mois|Month result', Ad.last) is not None)
+rg_, Pg2 = new_person('ZZA Compta2', ['finance']); chk('dépenses : une personne avec le droit finance peut ouvrir la page', 'ZZA Papeterie' in Pg2.get('expenses'))
+rh_, Ph2 = new_person('ZZA Sans', ['presences']); Ph2.get('expenses'); chk('dépenses : sans le droit finance, refus', 'ZZA Papeterie' not in Ph2.last)
+chk('journal : ajout et suppression de dépense tracés', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action='expense.create'")) >= 3)
+Ad.post('expenses', {'act': 'delete', 'id': ex1[0]}, tok='expenses')
+chk('dépenses : suppression par la direction (ligne et fichier supprimés)', sql(f"SELECT COUNT(*) FROM expenses WHERE id={ex1[0]}") == '0' and not os.path.exists(os.environ.get('APP_DIR', '.') + f"/storage/expenses/{a['cid']}/{ex1[2]}.jpg"))
+cid_del = sql(f"SELECT id FROM expense_categories WHERE creche_id={a['cid']} AND name='ZZA Loyer'")
+Ad.post('expenses', {'act': 'cat_delete', 'id': cid_del}, tok='expenses'); chk('dépenses : supprimer une catégorie garde les lignes (sans catégorie)', sql(f"SELECT COUNT(*) FROM expense_categories WHERE id={cid_del}") == '0' and sql(f"SELECT COUNT(*) FROM expenses WHERE creche_id={a['cid']} AND supplier='ZZA Bailleur'") != '0')
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

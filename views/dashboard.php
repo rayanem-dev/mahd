@@ -113,7 +113,9 @@ $unpaidSum = 0.0; foreach ($unpaidKids as $u) $unpaidSum += $u['monthly_fee'] - 
   <?php if ($kids): ?><div class="dv-k"><i>🧸</i><b><?= $active ?></b><span><?= e(t('active_children')) ?></span></div>
   <div class="dv-k"><i>👩‍🏫</i><b><?= $staffCount ?></b><span><?= e(t('staff')) ?></span></div><?php endif; ?>
   <?php if ($fin): ?><div class="dv-k"><i>💰</i><b><?= e(money($collected)) ?></b><span><?= e(t('collected_month')) ?></span></div>
-  <div class="dv-k <?= $unpaidKids ? 'bad' : '' ?>"><i>⏳</i><b><?= e(money($unpaidSum)) ?></b><span><?= e(t('to_collect')) ?> · <?= count($unpaidKids) ?> <?= e(t('unpaid_month')) ?></span></div><?php endif; ?>
+  <div class="dv-k <?= $unpaidKids ? 'bad' : '' ?>"><i>⏳</i><b><?= e(money($unpaidSum)) ?></b><span><?= e(t('to_collect')) ?> · <?= count($unpaidKids) ?> <?= e(t('unpaid_month')) ?></span></div>
+  <?php $exM = ex_month(cid(), date('Y-m')); ?><a class="dv-k" href="<?= e(url('expenses')) ?>"><i>💸</i><b><?= e(money($exM['out'])) ?></b><span><?= e(rx('Dépenses du mois', 'مصاريف الشهر', 'Month expenses')) ?></span></a>
+  <div class="dv-k <?= $exM['result'] >= 0 ? 'ok' : 'bad' ?>"><i>⚖️</i><b><?= e(money($exM['result'])) ?></b><span><?= e(rx('Résultat du mois', 'نتيجة الشهر', 'Month result')) ?></span></div><?php endif; ?>
 </div><?php endif; ?>
 <?php if ($kids || $fin): ?><div class="grid2">
   <?php if ($kids): ?><div class="card"><h3>📈 <?= e(rx('Présences — 14 derniers jours', 'الحضور — آخر 14 يوما', 'Attendance — last 14 days')) ?></h3>
