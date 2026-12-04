@@ -19,6 +19,8 @@ $notPicked = rows('SELECT c.first_name, c.last_name, a.check_in FROM attendance 
 $birthdays = rows('SELECT first_name, last_name, DAY(birth_date) d FROM children WHERE creche_id=? AND status="active" AND MONTH(birth_date)=MONTH(?) ORDER BY d', [cid(), $today]);
 $staffCount = (int)val('SELECT COUNT(*) FROM staff WHERE creche_id=? AND status="active"', [cid()]);
 $closing = substr(creche()['close_time'], 0, 5);
+$fin = is_director();
+if (!$fin) $unpaidKids = [];   // les montants (encaissé, reste à encaisser, impayés) ne s'affichent qu'à la direction
 ?>
 <?php
 /* ---- Priorité 2 : capacité, ratio, menu, alertes médicales, vaccins ---- */
@@ -66,38 +68,38 @@ $unpaidSum = 0.0; foreach ($unpaidKids as $u) $unpaidSum += $u['monthly_fee'] - 
     <p><?= $present > 0 ? e(rx($present . ' enfant(s) présent(s) sur ' . $active . ($stillHere ? ', ' . $stillHere . ' encore sur place' : ''), $present . ' حاضر من ' . $active . ($stillHere ? '، ' . $stillHere . ' لا يزال موجودا' : ''), $present . ' of ' . $active . ' children present' . ($stillHere ? ', ' . $stillHere . ' still here' : ''))) : e(rx('Aucun enfant pointé pour le moment.', 'لا يوجد أطفال مسجلون حاليا.', 'No child checked in yet.')) ?></p></div>
   <div class="dv-acts">
     <a class="btn" href="<?= e(url('attendance')) ?>">🕘 <?= e(t('attendance')) ?></a>
-    <a class="btn" href="<?= e(url('payments')) ?>">💰 <?= e(t('payments')) ?></a>
+    <?php if ($fin): ?><a class="btn" href="<?= e(url('payments')) ?>">💰 <?= e(t('payments')) ?></a><?php endif; ?>
     <a class="btn" href="<?= e(url('children')) ?>">🧸 <?= e(t('children')) ?></a>
   </div>
 </section>
 <div class="dv-rings card">
   <?= dv_ring($presPct, round($presPct) . '%', rx('Présence du jour', 'حضور اليوم', 'Today\'s attendance'), $present . ' / ' . $active, $presPct >= 60 ? 'ok' : 'acc') ?>
-  <?= dv_ring($recov, round($recov) . '%', rx('Encaissement du mois', 'تحصيل الشهر', 'Month collection'), strip_tags(money($collected, true)) . ' / ' . money($due, true), $recov >= 80 ? 'ok' : ($recov >= 50 ? 'warn' : 'bad')) ?>
+  <?php if ($fin): ?><?= dv_ring($recov, round($recov) . '%', rx('Encaissement du mois', 'تحصيل الشهر', 'Month collection'), strip_tags(money($collected, true)) . ' / ' . money($due, true), $recov >= 80 ? 'ok' : ($recov >= 50 ? 'warn' : 'bad')) ?><?php endif; ?>
   <?= dv_ring($occPct, $capTotal > 0 ? round($occPct) . '%' : '—', rx('Occupation', 'الإشغال', 'Occupancy'), $capTotal > 0 ? $active . ' / ' . $capTotal . ' ' . rx('places', 'مقاعد', 'places') : rx('Capacités à saisir dans Réglages', 'أدخل السعات في الإعدادات', 'Set capacities in Settings'), $occPct >= 100 ? 'bad' : ($occPct >= 85 ? 'warn' : 'acc')) ?>
   <?= dv_ring(min(100, $ratioPct), $educatorsHere > 0 || $childrenHere > 0 ? $childrenHere . ':' . $educatorsHere : '—', rx('Encadrement', 'التأطير', 'Staffing'), rx('enfants : éducatrices (max ' . $ratioMax . ' par éducatrice)', 'أطفال : مربيات (الحد ' . $ratioMax . ' لكل مربية)', 'children : educators (max ' . $ratioMax . ' each)'), $ratioBad ? 'bad' : ($ratioPct >= 85 ? 'warn' : 'ok')) ?>
 </div>
 <div class="dv-kpis">
   <div class="dv-k"><i>🧸</i><b><?= $active ?></b><span><?= e(t('active_children')) ?></span></div>
   <div class="dv-k"><i>👩‍🏫</i><b><?= $staffCount ?></b><span><?= e(t('staff')) ?></span></div>
-  <div class="dv-k"><i>💰</i><b><?= e(money($collected)) ?></b><span><?= e(t('collected_month')) ?></span></div>
-  <div class="dv-k <?= $unpaidKids ? 'bad' : '' ?>"><i>⏳</i><b><?= e(money($unpaidSum)) ?></b><span><?= e(t('to_collect')) ?> · <?= count($unpaidKids) ?> <?= e(t('unpaid_month')) ?></span></div>
+  <?php if ($fin): ?><div class="dv-k"><i>💰</i><b><?= e(money($collected)) ?></b><span><?= e(t('collected_month')) ?></span></div>
+  <div class="dv-k <?= $unpaidKids ? 'bad' : '' ?>"><i>⏳</i><b><?= e(money($unpaidSum)) ?></b><span><?= e(t('to_collect')) ?> · <?= count($unpaidKids) ?> <?= e(t('unpaid_month')) ?></span></div><?php endif; ?>
 </div>
 <div class="grid2">
   <div class="card"><h3>📈 <?= e(rx('Présences — 14 derniers jours', 'الحضور — آخر 14 يوما', 'Attendance — last 14 days')) ?></h3>
     <?= dv_bars($attBars) ?>
     <p class="muted small"><?= e(rx('Moyenne les jours d\'ouverture', 'المتوسط في أيام العمل', 'Average on open days')) ?> : <b><?= e($attAvg) ?></b></p></div>
-  <div class="card"><h3>💶 <?= e(rx('Encaissements — 6 mois', 'التحصيلات — 6 أشهر', 'Collections — 6 months')) ?></h3>
+  <?php if ($fin): ?><div class="card"><h3>💶 <?= e(rx('Encaissements — 6 mois', 'التحصيلات — 6 أشهر', 'Collections — 6 months')) ?></h3>
     <?= dv_bars($cashBars, $cashTargets, ' ' . setting('currency_label', 'DA')) ?>
-    <p class="muted small"><span class="dv-dash"></span> <?= e(rx('Objectif de chaque mois (tarifs en vigueur ce mois-là)', 'هدف كل شهر (الأسعار السارية في ذلك الشهر)', 'Each month\'s target (fees in force that month)')) ?> · <?= e(rx('ce mois', 'هذا الشهر', 'this month')) ?> : <b><?= e(money($due)) ?></b></p></div>
+    <p class="muted small"><span class="dv-dash"></span> <?= e(rx('Objectif de chaque mois (tarifs en vigueur ce mois-là)', 'هدف كل شهر (الأسعار السارية في ذلك الشهر)', 'Each month\'s target (fees in force that month)')) ?> · <?= e(rx('ce mois', 'هذا الشهر', 'this month')) ?> : <b><?= e(money($due)) ?></b></p></div><?php endif; ?>
   <div class="card"><h3>🎈 <?= e(rx('Répartition par âge', 'التوزيع حسب العمر', 'Age breakdown')) ?></h3><?= dv_donut($ageParts, (string)$active) ?></div>
   <div class="card"><h3>👧👦 <?= e(rx('Filles / garçons', 'إناث / ذكور', 'Girls / boys')) ?></h3><?= dv_donut($genParts, (string)$active) ?></div>
 </div>
 <div class="grid2">
   <div class="card"><h3>⚠️ <?= e(t('alerts')) ?></h3>
     <?php foreach ($notPicked as $n): ?><div class="line">🕘 <?= e($n['first_name'] . ' ' . $n['last_name']) ?> — <?= e(t('not_picked')) ?> <span class="muted ltr">(<?= e(substr($n['check_in'], 0, 5)) ?>)</span></div><?php endforeach; ?>
-    <?php foreach (array_slice($unpaidKids, 0, 6) as $u): ?><div class="line">💰 <?= e($u['first_name'] . ' ' . $u['last_name']) ?> — <?= e(money($u['monthly_fee'] - $u['paid'])) ?></div><?php endforeach; ?>
+    <?php if ($fin) foreach (array_slice($unpaidKids, 0, 6) as $u): ?><div class="line">💰 <?= e($u['first_name'] . ' ' . $u['last_name']) ?> — <?= e(money($u['monthly_fee'] - $u['paid'])) ?></div><?php endforeach; ?>
     <?php if (!$notPicked && !$unpaidKids) echo '<p class="muted">' . e(t('no_alerts')) . '</p>'; ?>
-    <a class="btn small" href="<?= e(url('payments')) ?>"><?= e(t('payments')) ?></a>
+    <?php if ($fin): ?><a class="btn small" href="<?= e(url('payments')) ?>"><?= e(t('payments')) ?></a><?php endif; ?>
   </div>
   <div class="card"><h3>🎂 <?= e(t('birthdays')) ?></h3>
     <?php foreach ($birthdays as $b): ?><div class="line"><?= (int)$b['d'] ?> — <?= e($b['first_name'] . ' ' . $b['last_name']) ?></div><?php endforeach; if (!$birthdays) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
