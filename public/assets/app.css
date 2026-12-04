@@ -162,3 +162,12 @@ body.pt{background:var(--bg)}.pt-wrap{max-width:640px;margin:0 auto;padding:0 0 
 @media (prefers-reduced-motion:reduce){.dv-ring .v,.dv-bars .b{animation:none}}
 @media (max-width:600px){.dv-hero{padding:16px}.dv-hero h1{font-size:1.25rem}.dv-ring svg{width:76px;height:76px}}
 @media (max-width:600px){.dv-rings{grid-template-columns:1fr 1fr;gap:12px}.dv-ring{flex-direction:column;text-align:center}.dv-kpis{grid-template-columns:1fr 1fr}.dv-k{padding:12px 12px 12px 12px}[dir=rtl] .dv-k{padding:12px}.dv-k i{position:static;margin-bottom:6px}}
+
+/* ---- Téléphone : jamais de défilement horizontal de la page (les tableaux défilent dans leur carte) ---- */
+main{min-width:0}
+@media (max-width:700px){.row{flex-wrap:wrap}.card{overflow-x:auto;max-width:100%}.card .row.between{gap:8px}form.row{flex-wrap:wrap}}
+/* Carte : si l'aperçu OpenStreetMap ne charge pas (hors ligne, bloqué), le lien « Ouvrir la carte » reste visible dessous */
+.mapbox{position:relative;height:220px;border-radius:14px;overflow:hidden;background:var(--soft)}
+.mapbox .mapfb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font-weight:600}
+.mapbox .mapfb small{color:var(--muted);font-weight:400}
+.mapbox iframe{position:relative;width:100%;height:100%;border:0;display:block}

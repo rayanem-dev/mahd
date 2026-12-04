@@ -1,0 +1,227 @@
+fichier;français;arabe;anglais
+children.php;"La photo de profil demande l'autorisation photo des parents (Photos → Autorisations).";"الصورة الشخصية تتطلب ترخيص الأولياء (الصور ← التراخيص).";"A profile photo needs the parents' photo consent (Photos → Consents)."
+children.php;Photos;الصور;Photos
+children.php;"Photo de profil de l'enfant (le parent peut aussi l'ajouter depuis son espace)";"الصورة الشخصية للطفل (يمكن للولي إضافتها من فضائه أيضا)";"Child profile photo (the parent can also add it from their space)"
+children.php;"Aucune photo ne peut être prise tant que les parents n'ont pas signé.";"لا يمكن التقاط صور قبل توقيع الأولياء.";"No photo may be taken until parents have signed."
+children.php;Autorisation;الترخيص;Consent
+children.php;Album;الألبوم;Album
+creches.php;"Code invalide ou déjà pris (3-30 lettres minuscules, chiffres, tirets).";"رمز غير صالح أو مستعمل.";"Invalid or taken code."
+creches.php;"Code de connexion";"رمز الدخول";"Login code"
+dashboard.php;"Moins d'1 an";"أقل من سنة";"Under 1"
+dashboard.php;ans;سنة;yrs
+dashboard.php;ans;سنوات;yrs
+dashboard.php;ans;سنوات;yrs
+dashboard.php;"Non renseigné";"غير محدد";Unknown
+dashboard.php;Garçons;ذكور;Boys
+dashboard.php;Filles;إناث;Girls
+dashboard.php;"Bonne matinée";"صباح الخير";"Good morning"
+dashboard.php;"Bon après-midi";"مساء الخير";"Good afternoon"
+dashboard.php;"Bonne soirée";"مساء الخير";"Good evening"
+dashboard.php;"Aucun enfant pointé pour le moment.";"لا يوجد أطفال مسجلون حاليا.";"No child checked in yet."
+dashboard.php;"Présence du jour";"حضور اليوم";"Today's attendance"
+dashboard.php;"Encaissement du mois";"تحصيل الشهر";"Month collection"
+dashboard.php;Occupation;الإشغال;Occupancy
+dashboard.php;places;مقاعد;places
+dashboard.php;"Capacités à saisir dans Réglages";"أدخل السعات في الإعدادات";"Set capacities in Settings"
+dashboard.php;Encadrement;التأطير;Staffing
+dashboard.php;"Présences — 14 derniers jours";"الحضور — آخر 14 يوما";"Attendance — last 14 days"
+dashboard.php;"Moyenne les jours d'ouverture";"المتوسط في أيام العمل";"Average on open days"
+dashboard.php;"Encaissements — 6 mois";"التحصيلات — 6 أشهر";"Collections — 6 months"
+dashboard.php;"Objectif mensuel (mensualités actuelles)";"الهدف الشهري (الاشتراكات الحالية)";"Monthly target (current fees)"
+dashboard.php;"Répartition par âge";"التوزيع حسب العمر";"Age breakdown"
+dashboard.php;"Filles / garçons";"إناث / ذكور";"Girls / boys"
+layout.php;Photos;الصور;Photos
+layout.php;Rapports;التقارير;Reports
+login.php;"Code de la crèche";"رمز الحضانة";"Crèche code"
+login.php;"ex. nour";"مثال: nour";"e.g. nour"
+parents.php;"Espace parents actif";"فضاء الأولياء مفعّل";"Parent space active"
+parents.php;"Sans téléphone";"بدون هاتف";"No phone"
+parents.php;"Sans enfant lié";"بدون طفل مرتبط";"No child linked"
+parents.php;Actif;مفعّل;Active
+parents.php;Invité;مدعو;Invited
+parents.php;"Invitation expirée";"انتهت الدعوة";"Invite expired"
+parents.php;Désactivé;معطّل;Disabled
+parents.php;"Pas de compte";"بدون حساب";"No account"
+parents.php;"Aucun enfant lié";"لا يوجد طفل مرتبط";"No child linked"
+photos.php;"Fichier invalide ou trop lourd (12 Mo max)";"ملف غير صالح أو ثقيل (12 م.ب كحد أقصى)";"Invalid or too large file (12 MB max)"
+photos.php;"Format non accepté (JPEG, PNG ou WebP)";"صيغة غير مقبولة (JPEG أو PNG أو WebP)";"Format not accepted (JPEG, PNG or WebP)"
+photos.php;"Image trop grande";"الصورة كبيرة جدا";"Image too large"
+photos.php;"Espace photos de la crèche plein";"مساحة صور الحضانة ممتلئة";"Crèche photo space is full"
+photos.php;"Échec d'enregistrement";"فشل الحفظ";"Save failed"
+photos.php;"Choisissez au moins un enfant dont les parents ont donné leur accord.";"اختر طفلا واحدا على الأقل وافق أولياؤه.";"Pick at least one child whose parents have consented."
+photos.php;"photo(s) enregistrée(s)";"صورة محفوظة";"photo(s) saved"
+photos.php;"Indiquez qui a donné l'accord.";"اذكر من منح الموافقة.";"Say who gave the consent."
+photos.php;"Autorisations photos";"تراخيص الصور";"Photo consents"
+photos.php;"Formulaire à signer";"نموذج للتوقيع";"Form to sign"
+photos.php;"Décision des parents";"قرار الأولياء";"Parents' decision"
+photos.php;"Donné par (parent / représentant)";"صاحب الموافقة (الولي / الممثل)";"Given by (parent / guardian)"
+photos.php;"Formulaire papier signé reçu et archivé";"تم استلام النموذج الورقي الموقع وأرشفته";"Signed paper form received and filed"
+photos.php;"Retirer l'accord (« Aucune photo ») supprime l'enfant de toutes ses photos ; celles où il est seul sont effacées.";"سحب الموافقة يحذف الطفل من كل صوره، وتُمحى الصور التي يظهر فيها وحده.";"Withdrawing consent removes the child from all photos; photos with only that child are deleted."
+photos.php;"Historique (preuve)";"السجل (إثبات)";"History (proof)"
+photos.php;Photos;الصور;Photos
+photos.php;"Autorisations des parents";"تراخيص الأولياء";"Parents' consents"
+photos.php;"Prévenir les parents";"إخبار الأولياء";"Let parents know"
+photos.php;"Un clic ouvre WhatsApp avec le message prêt ; vous envoyez vous-même.";"بنقرة واحدة يفتح واتساب بالرسالة جاهزة؛ ترسلها بنفسك.";"One tap opens WhatsApp with the message ready; you send it yourself."
+photos.php;"Aucun enfant n'a encore d'autorisation photo. Faites signer le formulaire aux parents, puis enregistrez-le dans « Autorisations des parents ».";"لا يوجد طفل بترخيص صور بعد. اطلب من الأولياء توقيع النموذج ثم سجّله في «تراخيص الأولياء».";"No child has a photo consent yet. Have parents sign the form, then record it under “Parents' consents”."
+photos.php;"Ajouter des photos";"إضافة صور";"Add photos"
+photos.php;"Photos (appareil photo ou galerie, 15 max)";"الصور (الكاميرا أو المعرض، 15 كحد أقصى)";"Photos (camera or gallery, max 15)"
+photos.php;"Légende (facultatif)";"تعليق (اختياري)";"Caption (optional)"
+photos.php;"Qui est sur la photo ?";"من في الصورة؟";"Who is in the photo?"
+photos.php;"(seuls les enfants autorisés sont proposés — ne photographiez pas les autres)";"(يظهر الأطفال المرخّص لهم فقط — لا تصوّر الآخرين)";"(only consented children are listed — do not photograph others)"
+photos.php;Envoyer;إرسال;Upload
+photos.php;"Tous les enfants";"كل الأطفال";"All children"
+photos.php;"Mo utilisés";"م.ب مستعملة";"MB used"
+photos.php;"Tout cocher";"تحديد الكل";"Select all"
+photos.php;"Télécharger la sélection (zip)";"تنزيل المحدد (zip)";"Download selection (zip)"
+photos.php;"Publiables seulement";"القابلة للنشر فقط";"Publishable only"
+photos.php;"Tous les parents autorisent la publication";"كل الأولياء يسمحون بالنشر";"All parents allow publication"
+portal.php;"par le parent";"من الولي";"by the parent"
+portal.php;"Code de la crèche";"رمز الحضانة";"Crèche code"
+portal.php;Bonjour;"صباح الخير";"Good morning"
+portal.php;Bonjour;مرحبا;Hello
+portal.php;Bonsoir;"مساء الخير";"Good evening"
+portal.php;Appeler;اتصال;Call
+portal.php;Itinéraire;الموقع;Directions
+portal.php;"Changer la photo de profil";"تغيير الصورة الشخصية";"Change profile photo"
+portal.php;"Joyeux anniversaire";"عيد ميلاد سعيد";"Happy birthday"
+portal.php;"Reste à payer";"المتبقي للدفع";"Left to pay"
+portal.php;"Un vaccin est à faire : ";"تلقيح مطلوب: ";"A vaccination is due: "
+portal.php;"Déposé par";أحضره;"Dropped by"
+portal.php;"Récupéré par";استلمه;"Picked up by"
+portal.php;Photos;الصور;Photos
+portal.php;"Télécharger tout l'album";"تنزيل الألبوم كاملا";"Download the whole album"
+portal.php;"Touchez une photo pour l'agrandir, la télécharger ou la partager. Merci de ne pas publier les photos où apparaissent d'autres enfants.";"المس الصورة لتكبيرها أو تنزيلها أو مشاركتها. نرجو عدم نشر الصور التي يظهر فيها أطفال آخرون.";"Tap a photo to enlarge, download or share it. Please do not post photos showing other children."
+portal.php;Présence;الحضور;Attendance
+portal.php;"Ce mois-ci";"هذا الشهر";"This month"
+portal.php;jours;أيام;days
+portal.php;Santé;الصحة;Health
+portal.php;"en retard";متأخر;overdue
+portal.php;"Une information à corriger ? Dites-le à la crèche.";"معلومة تحتاج تصحيحا؟ أخبروا الحضانة.";"Something to correct? Tell the crèche."
+portal.php;"Au menu aujourd'hui";"قائمة اليوم";"Today's menu"
+portal.php;Horaires;الأوقات;"Opening hours"
+reports.php;Année;السنة;Year
+reports.php;Du;من;From
+reports.php;Au;إلى;To
+reports.php;"Au moins (jours)";"على الأقل (أيام)";"At least (days)"
+reports.php;Toutes;الكل;All
+reports.php;Afficher;عرض;Show
+reports.php;Rapports;التقارير;Reports
+reports.php;"Choisissez un rapport : affichage à l'écran, puis export Excel ou PDF.";"اختر تقريرا: عرض على الشاشة ثم تصدير Excel أو PDF.";"Pick a report: view it on screen, then export to Excel or PDF."
+settings.php;"Logo refusé (PNG, JPEG ou WebP, 3 Mo max).";"الشعار مرفوض (PNG أو JPEG أو WebP، 3 م.ب كحد أقصى).";"Logo rejected (PNG, JPEG or WebP, 3 MB max)."
+settings.php;"Identité de la crèche";"هوية الحضانة";"Crèche identity"
+settings.php;"Votre logo et votre couleur apparaissent sur la page de connexion, l'en-tête, les reçus, les rapports PDF et les e-mails. « Propulsé par Mahd » reste en petit.";"يظهر شعارك ولونك في صفحة الدخول والرأس والوصولات وتقارير PDF والرسائل. يبقى «مدعوم من مهد» صغيرا.";"Your logo and colour appear on the login page, header, receipts, PDF reports and e-mails. “Powered by Mahd” stays small."
+settings.php;"Logo (PNG, JPEG, WebP)";الشعار;"Logo (PNG, JPEG, WebP)"
+settings.php;"Retirer le logo";"إزالة الشعار";"Remove logo"
+settings.php;"Thème de la crèche";"سمة الحضانة";"Crèche theme"
+settings.php;"(le clair et le sombre s'adaptent tout seuls)";"(يتكيف الفاتح والداكن تلقائيا)";"(light and dark adapt automatically)"
+settings.php;"Ou une autre couleur";"أو لون آخر";"Or another colour"
+settings.php;"Lien de connexion de votre crèche";"رابط دخول حضانتك";"Your crèche login link"
+settings.php;"Code de la crèche";"رمز الحضانة";"Crèche code"
+settings.php;"à donner à votre équipe ; les parents reçoivent le lien dans leur invitation.";"أعطه لفريقك؛ يتلقى الأولياء الرابط في دعوتهم.";"give it to your team; parents get the link in their invitation."
+settings.php;"Position sur la carte";"الموقع على الخريطة";"Map position"
+settings.php;"Collez un lien Google Maps (Partager) ou des coordonnées. Sans cela, la carte cherche votre adresse.";"الصق رابط خرائط Google (مشاركة) أو إحداثيات. وإلا ستبحث الخريطة عن عنوانك.";"Paste a Google Maps link (Share) or coordinates. Otherwise the map searches your address."
+settings.php;"Position refusée : autorisez la localisation dans le navigateur, ou collez un lien.";"تم رفض الموقع: اسمح بالتحديد في المتصفح أو الصق رابطا.";"Location denied: allow it in the browser, or paste a link."
+settings.php;"Utiliser ma position actuelle";"استخدام موقعي الحالي";"Use my current location"
+settings.php;"Voir sur la carte";"عرض على الخريطة";"View on map"
+settings.php;"Ouvrir la carte";"فتح الخريطة";"Open the map"
+brand.php;"Propulsé par Mahd";"مدعوم من مهد";"Powered by Mahd"
+photos.php;"Aucune photo";"لا صور";"No photos"
+photos.php;"Album des parents";"ألبوم الأولياء";"Parents' album"
+photos.php;"Album + médias de la crèche";"الألبوم + وسائط الحضانة";"Album + crèche media"
+photos.php;"Format non accepté (JPEG, PNG ou WebP).";"صيغة غير مقبولة (JPEG أو PNG أو WebP).";"Format not accepted (JPEG, PNG or WebP)."
+photos.php;"Image trop grande.";"الصورة كبيرة جدا.";"Image too large."
+photos.php;"Fichier invalide ou trop lourd (12 Mo max).";"ملف غير صالح أو ثقيل (12 م.ب كحد أقصى).";"Invalid or too large file (12 MB max)."
+rcenter.php;"Enfants et effectifs";"الأطفال والأعداد";"Children and headcount"
+rcenter.php;Présence;الحضور;Attendance
+rcenter.php;Argent;المال;Money
+rcenter.php;Personnel;الموظفون;Staff
+rcenter.php;"Santé et sécurité";"الصحة والسلامة";"Health and safety"
+rcenter.php;"Parents et communication";"الأولياء والتواصل";"Parents and communication"
+rcenter.php;Direction;الإدارة;Management
+rcenter.php;"Effectif par section";"عدد الأطفال حسب القسم";"Headcount by section"
+rcenter.php;Capacité;الطاقة;Capacity
+rcenter.php;Occupation;الإشغال;Occupancy
+rcenter.php;Entrée;دخول;Joined
+rcenter.php;Sortie;خروج;Left
+rcenter.php;"Entrées et sorties";"الدخول والخروج";"Enrolments and departures"
+rcenter.php;"Liste de classe";"قائمة القسم";"Class list"
+rcenter.php;Présent;حاضر;Present
+rcenter.php;"Anniversaires du mois";"أعياد ميلاد الشهر";"Birthdays of the month"
+rcenter.php;Âge;العمر;Turns
+rcenter.php;"Présences du mois";"حضور الشهر";"Monthly attendance"
+rcenter.php;"jours d'ouverture";"أيام عمل";"open days"
+rcenter.php;Présents;حاضر;Present
+rcenter.php;Taux;النسبة;Rate
+rcenter.php;"Taux de présence";"نسبة الحضور";"Attendance rate"
+rcenter.php;"Jours d'ouverture";"أيام العمل";"Open days"
+rcenter.php;"Feuille de présence mensuelle";"ورقة الحضور الشهرية";"Monthly attendance sheet"
+rcenter.php;présent;حاضر;present
+rcenter.php;"Absences prolongées";"الغيابات الطويلة";"Extended absences"
+rcenter.php;"jours d'ouverture de suite";"أيام عمل متتالية";"open days in a row"
+rcenter.php;"Depuis le";منذ;Since
+rcenter.php;Jours;أيام;Days
+rcenter.php;"Retards à l'arrivée";"التأخرات عند الوصول";"Late arrivals"
+rcenter.php;après;بعد;after
+rcenter.php;Arrivée;الوصول;Arrival
+rcenter.php;"Mois courant";"الشهر الحالي";"Current month"
+rcenter.php;mois;شهر;month
+rcenter.php;mois;أشهر;months
+rcenter.php;mois;أشهر;months
+rcenter.php;"Impayés avec ancienneté";"المتأخرات حسب القدم";"Unpaid fees by age"
+rcenter.php;"Mensualités, 12 derniers mois";"الاشتراكات الشهرية آخر 12 شهرا";"Monthly fees, last 12 months"
+rcenter.php;"Mois impayés";"أشهر غير مدفوعة";"Months unpaid"
+rcenter.php;"Plus ancien";الأقدم;Oldest
+rcenter.php;Ancienneté;القدم;Age
+rcenter.php;"Total impayé";"مجموع المتأخرات";"Total unpaid"
+rcenter.php;"Total encaissé";"المجموع المقبوض";"Total received"
+rcenter.php;Encaissements;المقبوضات;"Payments received"
+rcenter.php;paiements;دفعة;payments
+rcenter.php;"N° reçu";"رقم الوصل";Receipt
+rcenter.php;Type;النوع;Type
+rcenter.php;"Bilan annuel";"الحصيلة السنوية";"Yearly balance"
+rcenter.php;"Encaissé = tous les paiements reçus dans le mois ; solde = encaissé − salaires payés";"المقبوض = كل المدفوعات في الشهر ؛ الرصيد = المقبوض − الأجور";"Collected = all payments received in the month; balance = collected − salaries paid"
+rcenter.php;"Dû (mensualités)";المستحق;"Due (monthly fees)"
+rcenter.php;Taux;النسبة;Rate
+rcenter.php;"Salaires payés";الأجور;"Salaries paid"
+rcenter.php;Solde;الرصيد;Balance
+rcenter.php;"Salaires payés";الأجور;"Salaries paid"
+rcenter.php;Solde;الرصيد;Balance
+rcenter.php;"État des salaires";"كشف الأجور";"Payroll status"
+rcenter.php;Payé;المدفوع;Paid
+rcenter.php;Payé;المدفوع;Paid
+rcenter.php;"Ratio enfants par éducatrice";"نسبة الأطفال لكل مربية";"Children per educator"
+rcenter.php;limite;الحد;limit
+rcenter.php;Éducatrices;المربيات;Educators
+rcenter.php;"Jours au-dessus de la limite";"أيام فوق الحد";"Days over the limit"
+rcenter.php;"Allergies et notes médicales";"الحساسية والملاحظات الطبية";"Allergies and medical notes"
+rcenter.php;"Vaccins en retard";"التلقيحات المتأخرة";"Overdue vaccinations"
+rcenter.php;Vaccin;التلقيح;Vaccine
+rcenter.php;"Prévu le";المقرر;Due
+rcenter.php;"Jours de retard";"أيام التأخر";"Days late"
+rcenter.php;"Personnes autorisées à récupérer";"الأشخاص المخولون بالاستلام";"Authorised pick-up persons"
+rcenter.php;"Annuaire des parents";"دليل الأولياء";"Parents directory"
+rcenter.php;"Messages envoyés";"الرسائل المرسلة";"Messages sent"
+rcenter.php;Type;النوع;Type
+rcenter.php;"Aucun parent lié";"لا يوجد ولي";"No parent linked"
+rcenter.php;"Pas de téléphone";"لا يوجد هاتف";"No phone"
+rcenter.php;"Enfants sans parent ou sans téléphone";"أطفال بدون ولي أو هاتف";"Children without parent or phone"
+rcenter.php;Problème;المشكلة;Issue
+rcenter.php;"Enfants inscrits";"الأطفال المسجلون";"Enrolled children"
+rcenter.php;"Liste d'attente";"قائمة الانتظار";"Waiting list"
+rcenter.php;"Jours d'ouverture";"أيام العمل";"Open days"
+rcenter.php;"Taux de présence";"نسبة الحضور";"Attendance rate"
+rcenter.php;"Mensualités dues";"الاشتراكات المستحقة";"Monthly fees due"
+rcenter.php;"Taux d'encaissement";"نسبة التحصيل";"Collection rate"
+rcenter.php;"Salaires payés";"الأجور المدفوعة";"Salaries paid"
+rcenter.php;"Solde (encaissé − salaires)";الرصيد;"Balance (collected − salaries)"
+rcenter.php;"Vaccins en retard";"تلقيحات متأخرة";"Overdue vaccinations"
+rcenter.php;"Enfants avec allergie / note médicale";"أطفال بحساسية أو ملاحظة طبية";"Children with allergy / medical note"
+rcenter.php;"Enfants sans parent lié";"أطفال بدون ولي";"Children without linked parent"
+rcenter.php;"Tableau de bord mensuel";"لوحة القيادة الشهرية";"Monthly dashboard"
+rcenter.php;Indicateur;المؤشر;Indicator
+rcenter.php;Valeur;القيمة;Value
+rcenter.php;Présence;الحضور;Attendance
+rcenter.php;Solde;الرصيد;Balance
+throttle.php;min;د;min
+throttle.php;s;ث;s
+throttle.php;"Trop de tentatives. Réessayez dans ";"محاولات كثيرة. أعد المحاولة بعد ";"Too many attempts. Try again in "
