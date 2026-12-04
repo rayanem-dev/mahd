@@ -26,11 +26,47 @@ function cr_by_slug(string $s): ?array
     $s = strtolower(trim($s)); if (!cr_slug_ok($s)) return null;
     try { return row('SELECT * FROM creches WHERE slug=?', [$s]); } catch (Throwable $e) { return null; }
 }
-function cr_color(?array $c): string { $h = (string)($c['brand_color'] ?? ''); return preg_match('/^#[0-9a-f]{6}$/i', $h) ? strtolower($h) : '#3f6fa3'; }
-function cr_dark(string $hex, float $f = 0.78): string
+const CR_ACC = '#7a86d9';   // lavande douce : thème par défaut
+/** Palettes proposées à la direction (clé => [fr, ar, en, couleur d'accent]). Tout le thème clair ET sombre en est déduit. */
+function cr_palettes(): array
 {
-    [$r, $g, $b] = [hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2))];
-    return sprintf('#%02x%02x%02x', (int)($r * $f), (int)($g * $f), (int)($b * $f));
+    return ['lavande' => ['Lavande', 'لافندر', 'Lavender', '#7a86d9'], 'menthe' => ['Menthe', 'نعناع', 'Mint', '#4fb99f'], 'peche' => ['Pêche', 'خوخي', 'Peach', '#f2937f'], 'rose' => ['Rose', 'وردي', 'Rose', '#e888b1'],
+            'ciel' => ['Ciel', 'سماوي', 'Sky', '#5aa9e6'], 'sauge' => ['Sauge', 'مريمية', 'Sage', '#8cb894'], 'abricot' => ['Abricot', 'مشمشي', 'Apricot', '#eba14b'], 'violet' => ['Violette', 'بنفسجي', 'Violet', '#a07be0']];
+}
+function cr_rgb(string $h): array { return [hexdec(substr($h, 1, 2)), hexdec(substr($h, 3, 2)), hexdec(substr($h, 5, 2))]; }
+function cr_hex(array $c): string { return sprintf('#%02x%02x%02x', max(0, min(255, (int)round($c[0]))), max(0, min(255, (int)round($c[1]))), max(0, min(255, (int)round($c[2])))); }
+function cr_mix(string $a, string $b, float $t): string { $x = cr_rgb($a); $y = cr_rgb($b); return cr_hex([$x[0] * (1 - $t) + $y[0] * $t, $x[1] * (1 - $t) + $y[1] * $t, $x[2] * (1 - $t) + $y[2] * $t]); }
+function cr_scale(string $a, float $f): string { $x = cr_rgb($a); return cr_hex([$x[0] * $f, $x[1] * $f, $x[2] * $f]); }
+function cr_contrast(string $a, string $b = '#ffffff'): float
+{
+    $l = function (string $h): float { $o = 0.0; foreach ([0.2126, 0.7152, 0.0722] as $i => $w) { $v = cr_rgb($h)[$i] / 255; $o += $w * ($v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4); } return $o; };
+    $x = $l($a); $y = $l($b); return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
+}
+/** Couleur d'accent de la crèche (celle choisie, sinon lavande). */
+function cr_color(?array $c): string { $h = (string)($c['brand_color'] ?? ''); return preg_match('/^#[0-9a-f]{6}$/i', $h) ? strtolower($h) : CR_ACC; }
+/** Couleur de boutons / en-têtes : l'accent, foncé juste ce qu'il faut pour que le texte blanc reste lisible. */
+function cr_pri(?array $c): string { return cr_pri_of(cr_color($c)); }
+function cr_pri_of(string $acc): string { $f = 1.0; $p = $acc; while (cr_contrast($p) < 4.2 && $f > 0.4) { $f -= 0.03; $p = cr_scale($acc, $f); } return $p; }
+/** Toutes les variables du thème, clair et sombre, déduites d'UNE couleur d'accent. */
+function cr_theme_vars(string $acc): array
+{
+    $pri = cr_pri_of($acc); $priD = cr_scale($pri, 0.8); $w = '#ffffff'; $base = '#0f0e17'; $ink = cr_mix($priD, '#000000', 0.55);
+    $light = ['bg' => cr_mix($acc, $w, 0.93), 'card' => $w, 'card2' => cr_mix($acc, $w, 0.96), 'ink' => $ink, 'muted' => cr_mix($ink, $w, 0.36), 'pri' => $pri, 'pri-d' => $priD, 'acc' => $acc,
+              'soft' => cr_mix($acc, $w, 0.86), 'line' => cr_mix($acc, $w, 0.78), 'inp' => $w, 'inpb' => cr_mix($acc, $w, 0.62), 'tag' => cr_mix($acc, $w, 0.84), 'side' => $priD, 'on' => '#ffffff'];
+    $dark = ['bg' => cr_mix($acc, $base, 0.93), 'card' => cr_mix($acc, $base, 0.89), 'card2' => cr_mix($acc, $base, 0.92), 'ink' => '#ece9f6', 'muted' => cr_mix('#ece9f6', $base, 0.42), 'pri' => $acc, 'pri-d' => cr_mix($acc, $w, 0.35), 'acc' => $acc,
+             'soft' => cr_mix($acc, $base, 0.8), 'line' => cr_mix($acc, $base, 0.76), 'inp' => cr_mix($acc, $base, 0.93), 'inpb' => cr_mix($acc, $base, 0.7), 'tag' => cr_mix($acc, $base, 0.78), 'side' => cr_mix($acc, $base, 0.86), 'on' => $base];
+    return ['light' => $light, 'dark' => $dark];
+}
+function cr_theme_css(string $acc): string
+{
+    $t = cr_theme_vars($acc); $f = fn($v) => implode(';', array_map(fn($k, $x) => '--' . $k . ':' . $x, array_keys($v), $v));
+    return ':root{' . $f($t['light']) . '}:root[data-theme="dark"]{' . $f($t['dark']) . ';color-scheme:dark}';
+}
+/** Style de marque à placer dans <head> APRÈS la feuille de style : thème complet de la crèche (rien si elle garde le thème par défaut). */
+function brand_css(?array $c): string
+{
+    $a = cr_color($c); if ($a === CR_ACC) return '';
+    return '<style>' . cr_theme_css($a) . '</style><meta name="theme-color" content="' . cr_pri_of($a) . '">';
 }
 /** Adresse du logo (null si la crèche n'en a pas). $abs = adresse complète (e-mails). */
 function cr_logo_url(?array $c, bool $abs = false): ?string
@@ -40,12 +76,6 @@ function cr_logo_url(?array $c, bool $abs = false): ?string
     return ($abs ? app_base_url() : ($GLOBALS['cfg']['base_url'] ?? '')) . $q;
 }
 function cr_login_url(array $c, string $page = 'login'): string { return app_base_url() . '/index.php?p=' . $page . '&c=' . rawurlencode((string)($c['slug'] ?? '')); }
-/** Style de marque (couleur principale) à placer dans <head>. */
-function brand_css(?array $c): string
-{
-    $h = cr_color($c); if ($h === '#3f6fa3') return '';
-    return '<style>:root{--pri:' . $h . ';--pri-d:' . cr_dark($h) . '}</style><meta name="theme-color" content="' . $h . '">';
-}
 /** Crèche à afficher sur une page publique : ?c=code, sinon le dernier code utilisé sur cet appareil. */
 function brand_public(): ?array
 {

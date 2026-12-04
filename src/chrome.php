@@ -8,7 +8,7 @@ function chrome_head(): string
 {
     $bc = $GLOBALS['brand_creche'] ?? ((function_exists('user') && user()) ? creche() : null);
     return '<link rel="icon" href="' . asset_url('assets/favicon.png') . '"><link rel="manifest" href="' . asset_url('manifest.json') . '">'
-        . '<link rel="apple-touch-icon" href="' . asset_url('apple-touch-icon.png') . '"><meta name="theme-color" content="#3f6fa3">'
+        . '<link rel="apple-touch-icon" href="' . asset_url('apple-touch-icon.png') . '"><meta name="theme-color" content="' . cr_pri_of(cr_color($GLOBALS['brand_creche'] ?? null)) . '">'
         . '<link rel="stylesheet" href="' . asset_url('assets/app.css') . '">' . brand_css($bc);  // après la feuille de style : la couleur de marque doit la surcharger
 }
 

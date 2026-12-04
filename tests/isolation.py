@@ -692,4 +692,17 @@ chk('profil : sans connexion, aucune écriture', sql(f"SELECT avatar FROM childr
 pp = Ad.get('parents')
 chk('page Parents : cartes, indicateurs, contacts, enfants liés', 'pgrid' in pp and 'pcard' in pp and 'tel:' in pp and 'wa.me/' in pp and 'ZZAJournal' in pp and 'ZZB' not in pp, re.sub(r'<[^>]+>', ' ', pp)[:200])
 chk('page Parents : B ne voit pas A', 'ZZA' not in Bc.get('parents'))
+
+# ---- 21. thème doux : défaut cohérent avec le CSS, palettes lisibles, choix par la direction
+APP = os.environ.get('APP_DIR', '.')
+r_ = subprocess.run(['php', '-r', 'require "' + APP + '/src/brand.php"; function rx($a,$b,$c){return $a;} $bad=[]; foreach (cr_palettes() as $k=>$v) { if (cr_contrast(cr_pri_of($v[3])) < 4.0) $bad[]=$k; } echo json_encode(["css"=>cr_theme_css(CR_ACC), "bad"=>$bad]);'], capture_output=True, text=True).stdout
+th = _j.loads(r_) if r_.startswith('{') else {'css': '', 'bad': ['?']}
+cssf = open(APP + '/public/assets/app.css', encoding='utf-8').read(); lt, dk = th['css'].split('}:root[data-theme="dark"]{')
+chk('thème : les variables par défaut du CSS = celles calculées par PHP (clair et sombre)', lt in cssf and dk.rstrip('}') .split(';color-scheme')[0] in cssf, lt[:60])
+chk('thème : chaque palette garde un texte de bouton lisible (contraste ≥ 4)', th['bad'] == [], str(th['bad']))
+st = Ad.get('settings'); chk('thème : la direction voit les 8 palettes', st.count('name="palette"') == 8 and ('Lavande' in st or 'Lavender' in st))
+Ad.post('settings', {'act': 'brand', 'brand_color': '#4fb99f'}, tok='settings')
+hd = Ad.get('dashboard'); chk('thème : palette choisie appliquée à tout le thème (clair + sombre), après la feuille de style', '--bg:#' in hd and hd.find(':root[data-theme="dark"]{--bg:') > hd.find('assets/app.css') and '--acc:#4fb99f' in hd)
+chk('thème : la crèche B garde le thème par défaut', '--acc:#4fb99f' not in Bc.get('dashboard'))
+Ad.post('settings', {'act': 'brand', 'brand_color': '#7a86d9'}, tok='settings'); chk('thème : revenir à la lavande = thème par défaut (rien d\'injecté)', '--acc:#' not in Ad.get('dashboard'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
