@@ -29,7 +29,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.16.1';
+const APP_VERSION = '2026.12.16.2';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -116,11 +116,20 @@ function phone_digits(?string $phone): string
 }
 
 /* ---------- Authentification & multi-crèche ---------- */
+function pw_fp(string $hash): string { return substr(hash('sha256', $hash), 0, 24); }
+/** Après un changement de mot de passe fait par la personne connectée elle-même : sa session reste ouverte, les autres se ferment. */
+function pw_session_keep(int $uid): void { if ($uid === (int)($_SESSION['uid'] ?? 0)) $_SESSION['pwf'] = pw_fp((string)val('SELECT password_hash FROM users WHERE id=?', [$uid])); }
 function user(): ?array
 {
     static $u = false;
     if ($u === false) {
         $u = isset($_SESSION['uid']) ? row('SELECT * FROM users WHERE id=? AND active=1', [$_SESSION['uid']]) : null;
+        /* Changement de mot de passe = les autres sessions de cette personne sont fermées : la session garde l'empreinte du mot de passe avec lequel elle a été ouverte. */
+        if ($u && !ms_in_support()) {
+            $fp = pw_fp((string)$u['password_hash']);
+            if (!isset($_SESSION['pwf'])) $_SESSION['pwf'] = $fp;
+            elseif (!hash_equals((string)$_SESSION['pwf'], $fp)) { unset($_SESSION['uid'], $_SESSION['pwf'], $_SESSION['creche_id']); $u = null; }
+        }
     }
     return $u;
 }
