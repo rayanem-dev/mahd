@@ -158,7 +158,7 @@ function pt_mail_html(array $c, string $name, string $link, string $lang): strin
         . '<div style="padding:22px;color:#1f2340"><p style="font-size:16px;margin:0 0 8px">' . $E(sprintf($s['hello'], $name)) . '</p><p style="margin:0 0 14px">' . $E(sprintf($s['intro'], $c['name'])) . '</p>'
         . '<p style="text-align:center;margin:20px 0"><a href="' . $E($link) . '" style="background:' . $E($pri) . ';color:#fff;text-decoration:none;padding:12px 26px;border-radius:99px;font-weight:600;display:inline-block">' . $E($s['btn']) . '</a></p>'
         . '<p style="font-size:12px;color:#6b7280;margin:0">' . $E(sprintf($s['note'], PT_INVITE_DAYS)) . '</p></div>'
-        . '<div style="padding:10px;text-align:center;font-size:11px;color:#9aa0b4;border-top:1px solid #eef0f6">' . $E(rx('Propulsé par Mahd', 'مدعوم من مهد', 'Powered by Mahd')) . '</div></div>';
+        . '<div style="padding:10px;text-align:center;font-size:11px;color:#9aa0b4;border-top:1px solid #eef0f6">' . $E(rx('Propulsé par Mahd', 'مطور من مهد', 'Powered by Mahd')) . '</div></div>';
 }
 /** Prépare les accès de tous les parents d'enfants inscrits (actifs) qui n'en ont pas encore : e-mail envoyé tout de suite, lien WhatsApp prêt. Retourne les lignes à afficher. */
 function pt_bulk_invite(string $lang, bool $again): array
