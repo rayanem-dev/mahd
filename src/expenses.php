@@ -110,6 +110,9 @@ function ex_salary_arrears(int $cid, string $month): array
     usort($out, fn($x, $y) => [$x['period'], $x['name']] <=> [$y['period'], $y['name']]);
     return $out;
 }
+/** Verrou court par personne : deux clics simultanés (double-clic, rechargement) ne peuvent pas passer le contrôle en même temps. */
+function ex_lock(int $cid, int $staffId): void { try { db()->query('SELECT GET_LOCK(' . db()->quote('salpay_' . $cid . '_' . $staffId) . ', 5)')->fetchColumn(); } catch (Throwable $e) {} }
+function ex_unlock(int $cid, int $staffId): void { try { db()->query('SELECT RELEASE_LOCK(' . db()->quote('salpay_' . $cid . '_' . $staffId) . ')')->fetchColumn(); } catch (Throwable $e) {} }
 /** Garde-fou : sans $extra, on refuse de dépasser le salaire de la période (évite les doubles paiements). */
 function ex_salary_over(int $cid, int $staffId, string $period, float $amount): bool
 {
@@ -121,8 +124,10 @@ function ex_salary_pay(int $cid, int $staffId, string $period, float $amount, st
 {
     $s = row('SELECT id, full_name FROM staff WHERE id=? AND creche_id=?', [$staffId, $cid]);
     if (!$s || $amount <= 0 || !preg_match('/^\d{4}-\d{2}$/', $period) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return false;
-    if (!$extra && ex_salary_over($cid, $staffId, $period, $amount)) return false;
+    ex_lock($cid, $staffId);
+    if (!$extra && ex_salary_over($cid, $staffId, $period, $amount)) { ex_unlock($cid, $staffId); return false; }
     q('INSERT INTO staff_payments (creche_id,staff_id,period,amount,paid_at,method) VALUES (?,?,?,?,?,?)', [$cid, $staffId, $period, round($amount, 2), $date, in_array($method, ['cash', 'transfer', 'cheque'], true) ? $method : 'cash']);
+    ex_unlock($cid, $staffId);
     act_log('staff.pay', 'staff', $staffId, $s['full_name'] . ' ' . $period . ' ' . $amount);
     return true;
 }
