@@ -45,7 +45,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   <div class="pt-quick">
     <?php if (!empty($cr['phone'])): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $cr['phone'])) ?>">📞 <span><?= e(rx('Appeler', 'اتصال', 'Call')) ?></span></a><?php endif; ?>
     <?php if ($wa): ?><a href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener">💬 <span>WhatsApp</span></a><?php endif; ?>
-    <?php if (!empty($cr['address'])): ?><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($cr['address'])) ?>" target="_blank" rel="noopener">📍 <span><?= e(rx('Itinéraire', 'الموقع', 'Directions')) ?></span></a><?php endif; ?>
+    <?php if ($ml = cr_map_link($cr)): ?><a href="<?= e($ml) ?>" target="_blank" rel="noopener">📍 <span><?= e(rx('Itinéraire', 'الموقع', 'Directions')) ?></span></a><?php endif; ?>
     <a href="#pt-msgs">✉️ <span><?= e(t('pt_messages')) ?></span></a>
   </div>
 </div>
@@ -126,7 +126,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 <?php foreach ($D['msgs'] as $m): ?><div class="line"><span class="muted ltr"><?= e(substr((string)$m['at'], 0, 16)) ?></span> <span class="tag"><?= e(t('k_' . $m['kind'])) ?></span><br><?= nl2br(e($m['body'])) ?></div>
 <?php endforeach; if (!$D['msgs']) echo '<p class="muted">' . e(t('pt_none')) . '</p>'; ?></section>
 
-<section class="card muted small center">🕘 <?= e(rx('Horaires', 'الأوقات', 'Opening hours')) ?> : <span class="ltr"><?= e(substr((string)$cr['open_time'], 0, 5)) ?> – <?= e(substr((string)$cr['close_time'], 0, 5)) ?></span><?= !empty($cr['phone']) ? ' · 📞 <span class="ltr">' . e($cr['phone']) . '</span>' : '' ?><?= !empty($cr['address']) ? '<br>📍 ' . e($cr['address']) : '' ?></section>
+<section class="card muted small center">🕘 <?= e(rx('Horaires', 'الأوقات', 'Opening hours')) ?> : <span class="ltr"><?= e(substr((string)$cr['open_time'], 0, 5)) ?> – <?= e(substr((string)$cr['close_time'], 0, 5)) ?></span><?= !empty($cr['phone']) ? ' · 📞 <span class="ltr">' . e($cr['phone']) . '</span>' : '' ?><?= !empty($cr['address']) ? '<br>' . (($ml = cr_map_link($cr)) ? '<a href="' . e($ml) . '" target="_blank" rel="noopener">📍 ' . e($cr['address']) . '</a>' : '📍 ' . e($cr['address'])) : '' ?></section>
 </main>
 <script src="<?= e(asset_url('assets/gallery.js')) ?>"></script>
 <?php endif; ?>

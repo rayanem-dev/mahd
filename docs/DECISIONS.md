@@ -38,3 +38,4 @@
 - 2026-12-08 · partage des photos : pas de lien public ; zip/partage pour les parents de l'enfant, WhatsApp préparé par la crèche · le contrôle d'accès et le consentement restent la règle
 - 2026-12-09 · le parent peut ajouter la photo de profil de son enfant (seule écriture du portail) · l'équipe, elle, doit avoir l'autorisation photo ; la photo de profil n'entre dans aucun album ni publication
 - 2026-12-10 · thème doux par défaut (lavande) + palette au choix de la directrice · une seule couleur d'accent génère clair et sombre, avec contraste garanti ; la crèche reste toujours en thème doux
+- 2026-12-10 · position carte = coordonnées ou lien https, sans clé d'API · aperçu OpenStreetMap, ouverture dans Google Maps ; à défaut, recherche sur l'adresse
