@@ -65,6 +65,7 @@ function pt_login(string $ident, string $pw, string $code = ''): ?string
     if ($ident === '' || mb_strlen($ident) > 150 || $pw === '') return 'bad';
     if (str_contains($ident, '@')) { $col = 'email_key'; $key = strtolower($ident); } else { $col = 'phone_key'; $key = pt_phone_key($ident); }
     if ($key === '') return 'bad';
+    if (($w = lg_wait('portal', $key)) > 0) { $GLOBALS['pt_wait'] = $w; return 'wait'; }
     $bc = trim($code) !== '' ? cr_by_slug($code) : null;
     if (trim($code) !== '' && !$bc) return 'bad';
     try {
@@ -78,8 +79,10 @@ function pt_login(string $ident, string $pw, string $code = ''): ?string
         session_regenerate_id(true);
         brand_remember(cr_by_slug((string)val('SELECT slug FROM creches WHERE id=?', [$a['creche_id']])));
         $_SESSION['portal'] = ['aid' => (int)$a['id'], 'cid' => (int)$a['creche_id'], 'pid' => (int)$a['parent_id']];
+        lg_ok('portal', $key);
         return null;
     }
+    lg_fail('portal', $key);
     return $susp ? 'suspended' : 'bad';
 }
 /** Session parent encore valide (compte actif, crèche utilisable) ; sinon null et la session est fermée. */

@@ -28,9 +28,9 @@ function chrome_foot(bool $install = true): string
         'privacy' => [t('privacy'), url('confidentialite')], 'terms' => [t('terms'), url('conditions')],
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-    $h = '<script src="' . asset_url('assets/basdepage.js') . '"></script>';
+    $h = '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script>';
     if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script>';
-    $h .= '<script>(function(){var C=' . $j . ';'
+    $h .= '<script nonce="' . csp_nonce() . '">(function(){var C=' . $j . ';'
         . 'BasDePage.monter({nom:"Mahd",version:C.version,comparer:{urlSite:C.versionUrl},'
         . 'copyright:C.copy,copyrightLien:{texte:"JawlaDev",href:"https://jawladev.com"},'
         . 'liens:[{label:C.privacy[0],href:C.privacy[1]},{label:C.terms[0],href:C.terms[1]}],'

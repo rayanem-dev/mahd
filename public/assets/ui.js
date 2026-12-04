@@ -1,0 +1,37 @@
+/* Comportements d'interface déclarés par attributs data-* (la politique de contenu interdit les gestionnaires onclick="" en ligne).
+   data-autosubmit · data-confirm="texte" · data-print · data-select · data-nav-toggle · data-copy="texte" data-copied="message"
+   data-invert="sélecteur" · data-color-to="id" · data-geo-to="id" data-geo-denied="message" */
+(function () {
+  'use strict';
+  var d = document;
+  function closest(el, sel) { return el && el.closest ? el.closest(sel) : null; }
+  d.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-autosubmit') && t.form) t.form.submit();
+    if (t.getAttribute && t.getAttribute('data-color-to')) { var c = d.getElementById(t.getAttribute('data-color-to')); if (c) c.value = t.value; }
+  });
+  d.addEventListener('submit', function (e) {
+    var f = e.target, m = f.getAttribute && f.getAttribute('data-confirm');
+    if (m && !window.confirm(m)) e.preventDefault();
+  }, true);
+  d.addEventListener('click', function (e) {
+    var el = closest(e.target, '[data-confirm],[data-print],[data-select],[data-nav-toggle],[data-copy],[data-invert],[data-geo-to]');
+    if (!el) return;
+    var m = el.getAttribute('data-confirm');
+    if (m && el.tagName !== 'FORM' && !window.confirm(m)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (el.hasAttribute('data-print')) window.print();
+    if (el.hasAttribute('data-select') && el.select) el.select();
+    if (el.hasAttribute('data-nav-toggle')) d.body.classList.toggle('nav-open');
+    if (el.hasAttribute('data-copy') && navigator.clipboard) navigator.clipboard.writeText(el.getAttribute('data-copy')).then(function () { window.alert(el.getAttribute('data-copied') || ''); });
+    var inv = el.getAttribute('data-invert');
+    if (inv) d.querySelectorAll(inv).forEach(function (c) { c.checked = !c.checked; });
+    var g = el.getAttribute('data-geo-to');
+    if (g) {
+      if (!navigator.geolocation) { window.alert(el.getAttribute('data-geo-denied') || ''); return; }
+      el.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var i = d.getElementById(g); if (i) i.value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6); el.disabled = false;
+      }, function () { el.disabled = false; window.alert(el.getAttribute('data-geo-denied') || ''); }, { enableHighAccuracy: true, timeout: 15000 });
+    }
+  });
+})();

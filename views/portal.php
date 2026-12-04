@@ -28,7 +28,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 <form method="post" class="card auth-card"><?= csrf_field() ?><input type="hidden" name="act" value="login">
   <?= brand_logo_img($brandC, '<img class="logo-login" src="' . e($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd">') ?>
   <h2><?= e($brandC ? $brandC['name'] . ' — ' : '') ?><?= e(t('pt_title')) ?></h2>
-  <?php if ($err === 'bad'): ?><p class="alert err"><?= e(t('pt_bad')) ?></p><?php elseif ($err === 'suspended'): ?><p class="alert err"><?= e(t('pt_suspended')) ?></p><?php endif; ?>
+  <?php if ($err === 'bad'): ?><p class="alert err"><?= e(t('pt_bad')) ?></p><?php elseif ($err === 'wait'): ?><p class="alert err"><?= e(lg_wait_msg((int)($GLOBALS['pt_wait'] ?? 5))) ?></p><?php elseif ($err === 'suspended'): ?><p class="alert err"><?= e(t('pt_suspended')) ?></p><?php endif; ?>
   <label><?= e(rx('Code de la crèche', 'رمز الحضانة', 'Crèche code')) ?><input name="creche_code" class="ltr" value="<?= e($brandC['slug'] ?? '') ?>" autocapitalize="none" spellcheck="false"></label>
   <label><?= e(t('pt_ident')) ?><input name="ident" class="ltr" autocomplete="username" required autofocus></label>
   <label><?= e(t('password')) ?><input type="password" name="password" autocomplete="current-password" required></label>
@@ -62,7 +62,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   <div class="pt-kid-head">
     <form method="post" enctype="multipart/form-data" class="pt-avwrap"><?= csrf_field() ?><input type="hidden" name="act" value="avatar"><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>">
       <?= ph_avatar_html($k, 56) ?>
-      <label class="pt-cam" title="<?= e(rx('Changer la photo de profil', 'تغيير الصورة الشخصية', 'Change profile photo')) ?>">📷<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" onchange="this.form.submit()" hidden></label></form>
+      <label class="pt-cam" title="<?= e(rx('Changer la photo de profil', 'تغيير الصورة الشخصية', 'Change profile photo')) ?>">📷<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-autosubmit hidden></label></form>
     <div class="pt-id"><h2><?= e(child_name($k)) ?></h2><div class="muted"><?= e(age_label($k['birth_date'])) ?><?= $k['section'] ? ' · ' . e($k['section']) : '' ?></div></div>
   </div>
   <div class="pt-statebar"><span class="tag <?= $st[0] ?> pt-state"><?= e($st[1]) ?></span></div>

@@ -54,7 +54,7 @@ if ($a === 'form') {
       <label><?= e(t('status')) ?><select name="status"><option value="active" <?= $s['status'] === 'active' ? 'selected' : '' ?>><?= e(t('active')) ?></option><option value="left" <?= $s['status'] === 'left' ? 'selected' : '' ?>><?= e(t('left')) ?></option></select></label>
       <label class="check span2"><input type="checkbox" name="is_educator" <?= $s['is_educator'] ? 'checked' : '' ?>> <?= e(t('is_educator')) ?></label>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('staff')) ?>"><?= e(t('cancel')) ?></a>
-      <?php if ($id): ?><button class="btn danger" name="act" value="delete" formnovalidate onclick="return confirm('<?= e(t('confirm_delete')) ?>')"><?= e(t('delete')) ?></button><?php endif; ?></div>
+      <?php if ($id): ?><button class="btn danger" name="act" value="delete" formnovalidate data-confirm="<?= e(t('confirm_delete')) ?>"><?= e(t('delete')) ?></button><?php endif; ?></div>
     </form>
     <?php
     return;
@@ -76,7 +76,7 @@ if ($a === 'pay') {
     <h3><?= e(t('salary_history')) ?></h3>
     <div class="card"><table>
     <?php foreach ($hist as $h): ?><tr><td><?= e($h['period']) ?></td><td><?= e(money($h['amount'])) ?></td><td class="muted"><?= e($h['paid_at']) ?> · <?= e(t($h['method'])) ?></td>
-      <td><form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="delete_pay"><input type="hidden" name="pay_id" value="<?= (int)$h['id'] ?>"><button class="btn small danger">✕</button></form></td></tr>
+      <td><form method="post" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="delete_pay"><input type="hidden" name="pay_id" value="<?= (int)$h['id'] ?>"><button class="btn small danger">✕</button></form></td></tr>
     <?php endforeach; if (!$hist) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
     <?php
     return;

@@ -14,3 +14,4 @@ C
 APP_DIR="$T/app" MAHD_URL=http://127.0.0.1:8098/index.php DB_NAME=iso python3 "$R/tests/isolation.py"
 php "$R/tests/backup.php" "$T/app" http://127.0.0.1:8098
 node "$R/tests/live_search.js"
+MAHD_URL=http://127.0.0.1:8098/index.php node "$R/tests/csp_crawl.js"

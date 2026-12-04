@@ -99,7 +99,7 @@ function rc_page(array $d, string $actions = ''): void
 body{margin:0;background:#e9eef4;padding:14px;font-family:"Segoe UI",Tahoma,Arial,sans-serif}.bar{max-width:400px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bar a,.bar button{border:0;background:' . cr_pri($d['creche']) . ';color:#fff;border-radius:99px;padding:9px 16px;font:600 13px inherit;cursor:pointer;text-decoration:none;font-family:inherit}.bar .g{background:#fff;color:#3f6fa3;border:1px solid #3f6fa3}.bar .w{background:#1a9d56}
 .ok{max-width:400px;margin:0 auto 10px;background:#e3f5ee;color:#14866d;border-radius:10px;padding:8px 12px;text-align:center;font-weight:600}
-@page{size:A6;margin:6mm}@media print{body{background:#fff;padding:0}.bar,.ok{display:none}}</style></head><body>' . $actions . rc_card($d) . '</body></html>';
+@page{size:A6;margin:6mm}@media print{body{background:#fff;padding:0}.bar,.ok{display:none}}</style></head><body>' . $actions . rc_card($d) . '<script src="' . e(asset_url('assets/ui.js')) . '"></script></body></html>';
 }
 
 /** Fin de message (situation + lien) ajoutée au message « paiement reçu » mis en file. */

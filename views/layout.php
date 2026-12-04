@@ -12,7 +12,7 @@ if (is_super()) { $nav['clients'] = ['📇', t('ms_clients')]; $nav['creches'] =
 <?= chrome_head() ?></head>
 <body>
 <header class="top">
-  <button class="burger" onclick="document.body.classList.toggle('nav-open')" aria-label="menu">☰</button>
+  <button class="burger" data-nav-toggle aria-label="menu">☰</button>
   <strong class="brand"><img src="<?= e(cr_logo_url(creche()) ?: (($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-mark.png')) ?>" alt="<?= e(creche()['name'] ?? 'Mahd') ?>" style="object-fit:contain;<?= cr_logo_url(creche()) ? 'background:#fff;border-radius:8px;padding:2px;max-width:90px' : '' ?>"> <span><?= e(creche()['name'] ?? t('app')) ?></span></strong>
   <span class="grow"></span>
   <span class="muted"><?= e(user()['name']) ?></span>

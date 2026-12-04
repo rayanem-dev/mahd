@@ -40,3 +40,5 @@
 - 2026-12-10 · thème doux par défaut (lavande) + palette au choix de la directrice · une seule couleur d'accent génère clair et sombre, avec contraste garanti ; la crèche reste toujours en thème doux
 - 2026-12-10 · position carte = coordonnées ou lien https, sans clé d'API · aperçu OpenStreetMap, ouverture dans Google Maps ; à défaut, recherche sur l'adresse
 - 2026-12-11 · graphiques en SVG maison, sans bibliothèque · hébergement mutualisé, thème dynamique, aucune dépendance externe ; l'objectif d'encaissement = mensualités actuelles (pas d'historique des tarifs)
+- 2026-12-12 · connexion : délai croissant (jamais de blocage de compte) à la place de « aucun frein » · freine les robots sans permettre de verrouiller un parent ou une directrice depuis l'extérieur (attente maximale 60 s pour un identifiant ciblé de partout)
+- 2026-12-12 · CSP stricte avec nonce, plus aucun gestionnaire d'événement en ligne · interrupteur `csp` dans config.php pour un retour arrière sans redéploiement

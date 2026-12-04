@@ -54,13 +54,13 @@ if ($a === 'form') {
       <label><?= e(t('email')) ?><input type="email" name="email" class="ltr" value="<?= e($p['email'] ?? '') ?>"></label>
       <?php if ($fromChild && !$id): ?><label><?= e(t('relation')) ?><select name="relation"><option><?= e(t('father')) ?></option><option><?= e(t('mother')) ?></option><option><?= e(t('other')) ?></option></select></label><?php endif; ?>
       <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><a class="btn" href="<?= e(url('parents')) ?>"><?= e(t('cancel')) ?></a>
-      <?php if ($id && is_director()): ?><button class="btn danger" name="act" value="delete" formnovalidate onclick="return confirm('<?= e(t('confirm_delete')) ?>')"><?= e(t('delete')) ?></button><?php endif; ?></div>
+      <?php if ($id && is_director()): ?><button class="btn danger" name="act" value="delete" formnovalidate data-confirm="<?= e(t('confirm_delete')) ?>"><?= e(t('delete')) ?></button><?php endif; ?></div>
     </form>
     <?php if ($id && is_director()): $ps = pt_state($id); $lk = ($_SESSION['pt_link'][0] ?? 0) === $id ? $_SESSION['pt_link'][1] : null; unset($_SESSION['pt_link']); ?>
     <div class="card"><h3>👪 <?= e(t('pt_access')) ?></h3>
       <p><span class="tag <?= $ps['state'] === 'active' ? 'ok' : ($ps['state'] === 'invited' ? 'mid' : 'bad') ?>"><?= e(t('pt_st_' . $ps['state'])) ?><?= !empty($ps['until']) ? ' ' . e(substr($ps['until'], 0, 16)) : '' ?><?= !empty($ps['last']) ? ' ' . e(substr($ps['last'], 0, 16)) : '' ?></span></p>
-      <?php if ($lk): ?><p><?= e(t('pt_link_ready')) ?></p><input readonly class="ltr" value="<?= e($lk) ?>" onclick="this.select()" style="width:100%">
-        <p class="row wrap"><button type="button" class="btn small" onclick="navigator.clipboard.writeText(<?= e(json_encode($lk)) ?>).then(function(){alert(<?= e(json_encode(t('rc_copied'))) ?>)})"><?= e(t('rc_copy')) ?></button>
+      <?php if ($lk): ?><p><?= e(t('pt_link_ready')) ?></p><input readonly class="ltr" value="<?= e($lk) ?>" data-select style="width:100%">
+        <p class="row wrap"><button type="button" class="btn small" data-copy="<?= e($lk) ?>" data-copied="<?= e(t('rc_copied')) ?>"><?= e(t('rc_copy')) ?></button>
         <?php if (phone_digits($p['phone'] ?? '') !== ''): ?><a class="btn small" target="_blank" rel="noopener" href="<?= e(wa_link($p['phone'], render_tpl(t('pt_msg'), ['name' => $p['full_name'], 'creche' => creche()['name'], 'url' => $lk]))) ?>"><?= e(t('pt_send_wa')) ?></a><?php endif; ?></p><?php endif; ?>
       <form method="post" class="row wrap"><?= csrf_field() ?>
         <button class="btn small primary" name="act" value="portal_invite"><?= e($ps['state'] === 'none' ? t('pt_invite') : t('pt_invite_new')) ?></button>

@@ -88,7 +88,7 @@ if ($a === 'doc') {
     <p><?= e(t('ms_price')) ?> — <?= (int)$d['months'] ?> <?= e(t('ms_months')) ?> · <?= e(t('ms_period')) ?> : <?= e($d['period_from']) ?> → <?= e($d['period_to']) ?></p>
     <p><?= e(t('amount')) ?> : <strong><?= e(money($d['amount'])) ?></strong> — <?= e(t($d['method'])) ?></p>
     <p><?= e(t('date')) ?> : <?= e($d['paid_at']) ?></p>
-    <button class="btn primary noprint" onclick="window.print()"><?= e(t('print')) ?></button></div>
+    <button class="btn primary noprint" data-print><?= e(t('print')) ?></button></div>
     <?php
     return;
 }
@@ -186,7 +186,7 @@ $cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_
 <?php foreach ($list as $b): ?>
 <tr><td class="ltr"><?= e($b['name']) ?></td><td class="muted"><?= e(round($b['size'] / 1024)) ?> Ko</td><td class="row">
   <a class="btn small" href="<?= e(url('clients', ['tab' => 'backups', 'a' => 'bk_dl', 'name' => $b['name']])) ?>">⬇ <?= e(t('bk_download')) ?></a>
-  <form method="post" class="row" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="bk_delete"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><button class="btn small danger">✕</button></form>
+  <form method="post" class="row" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="bk_delete"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><button class="btn small danger">✕</button></form>
   <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_restore"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><input name="confirm" placeholder="<?= e(t('bk_confirm_word')) ?>" size="11" autocomplete="off"><button class="btn small"><?= e(t('bk_restore')) ?></button></form>
 </td></tr>
 <?php endforeach; if (!$list) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>

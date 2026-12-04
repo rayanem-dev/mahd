@@ -257,7 +257,7 @@ if ($a === 'file') {
       <?php foreach ($docs as $d): ?>
         <div class="row between line"><span><span class="tag"><?= e(t('doc_' . $d['doc_type'])) ?></span>
           <a target="_blank" href="<?= e(url('doc', ['id' => $d['id']])) ?>"><?= e($d['original_name']) ?></a> <span class="muted"><?= e(round($d['size'] / 1024)) ?> Ko</span></span>
-          <form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="del_doc"><input type="hidden" name="doc_id" value="<?= (int)$d['id'] ?>"><button class="btn small danger">✕</button></form></div>
+          <form method="post" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="del_doc"><input type="hidden" name="doc_id" value="<?= (int)$d['id'] ?>"><button class="btn small danger">✕</button></form></div>
       <?php endforeach; if (!$docs) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
       <form method="post" enctype="multipart/form-data" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="upload_doc">
         <select name="doc_type"><option value="birth"><?= e(t('doc_birth')) ?></option><option value="vaccine"><?= e(t('doc_vaccine')) ?></option><option value="medical"><?= e(t('doc_medical')) ?></option><option value="id"><?= e(t('doc_id')) ?></option><option value="other"><?= e(t('doc_other')) ?></option></select>
@@ -274,7 +274,7 @@ if ($a === 'file') {
       </table></div></div>
     </div>
     <?php if (is_director()): ?>
-    <form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')" class="top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><button class="btn danger"><?= e(t('delete')) ?></button></form>
+    <form method="post" data-confirm="<?= e(t('confirm_delete')) ?>" class="top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><button class="btn danger"><?= e(t('delete')) ?></button></form>
     <?php endif;
     return;
 }
@@ -324,8 +324,8 @@ if ($a === 'xlsx' || $a === 'print') {
 <div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $st === $k ? 'on' : '' ?>" href="<?= e(url('children', ['st' => $k, 'yr' => $yr])) ?>"><?= e($label) ?> <span class="muted">(<?= (int)($counts[$k] ?? 0) ?>)</span></a><?php endforeach; ?></div>
 <form class="row wrap" method="get"><input type="hidden" name="p" value="children"><input type="hidden" name="st" value="<?= e($st) ?>">
   <input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search_hint')) ?>" class="grow" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off">
-  <select name="yr" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('school_year')) ?></option><?php foreach ($years as $y): ?><option <?= $y === $yr ? 'selected' : '' ?>><?= e($y) ?></option><?php endforeach; ?></select>
-  <select name="sec" onchange="this.form.submit()"><option value=""><?= e(t('all')) ?> — <?= e(t('section')) ?></option><?php foreach ($sections as $x): ?><option <?= $x === $sec ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?></select>
+  <select name="yr" data-autosubmit><option value=""><?= e(t('all')) ?> — <?= e(t('school_year')) ?></option><?php foreach ($years as $y): ?><option <?= $y === $yr ? 'selected' : '' ?>><?= e($y) ?></option><?php endforeach; ?></select>
+  <select name="sec" data-autosubmit><option value=""><?= e(t('all')) ?> — <?= e(t('section')) ?></option><?php foreach ($sections as $x): ?><option <?= $x === $sec ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?></select>
   <button class="btn"><?= e(t('search')) ?></button></form>
 <div class="cards">
 <?php foreach ($list as $c): $mp = main_parent((int)$c['id']); ?>

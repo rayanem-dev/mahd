@@ -12,10 +12,17 @@ date_default_timezone_set($GLOBALS['cfg']['timezone']);
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_start();
 
+/** Politique de contenu (CSP) : scripts uniquement de ce site ou portant le nonce de la requête ; interrupteur : 'csp' => false dans config.php. */
+function csp_nonce(): string { static $n = null; return $n ??= rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='); }
+if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !== 'cli') {
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-" . csp_nonce() . "'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
+        . "connect-src 'self'; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+}
+
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.11.1';
+const APP_VERSION = '2026.12.12.1';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -264,6 +271,7 @@ require __DIR__ . '/rcenter.php';
 require __DIR__ . '/photos.php';
 require __DIR__ . '/brand.php';
 require __DIR__ . '/dashviz.php';
+require __DIR__ . '/throttle.php';
 require __DIR__ . '/multisite.php';
 require __DIR__ . '/demo.php';
 require __DIR__ . '/chrome.php';
