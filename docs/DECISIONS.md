@@ -55,3 +55,4 @@
 - 2026-12-15 · parent + téléphone obligatoires à l'inscription (choix du propriétaire) ; un enfant garde toujours au moins un parent · un salaire est rangé dans Dépenses selon sa date de paiement
 - 2026-12-15 · « Salaires » est une entrée spéciale de la liste de catégories (pas une catégorie modifiable) qui ouvre la liste des restes dus · les retards ne remontent pas avant le premier salaire saisi dans la crèche, pour ne pas inventer une dette sur l'historique d'avant Mahd
 - 2026-12-16 · pas de suppression d'une personne ayant reçu des salaires ni d'un enfant ayant des paiements : la comptabilité ne perd jamais son historique (passer en Parti / Sorti)
+- 2026-12-16 · un changement de mot de passe ferme les autres sessions (empreinte du mot de passe, sans migration) · envoi groupé des accès aux parents inscrits : e-mail automatique + liens WhatsApp à cliquer (pas de SMS payant)

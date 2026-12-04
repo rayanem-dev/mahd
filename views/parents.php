@@ -33,6 +33,14 @@ if (is_post()) {
         } else { pt_set_active($id, post('act') === 'portal_on'); flash(t('saved')); }
         redirect(url('parents', ['a' => 'form', 'id' => $id]));
     }
+    if (post('act') === 'portal_bulk' && is_director()) {
+        $rowsB = pt_bulk_invite(post('lang'), isset($_POST['again']));
+        $_SESSION['pt_bulk'] = ['at' => time(), 'rows' => $rowsB];
+        act_log('parent.portal_invite_all', 'parent', null, '', (string)count($rowsB));
+        flash(count($rowsB) ? str_replace('{n}', (string)count($rowsB), rx('{n} accès préparés : e-mails envoyés, liens WhatsApp ci-dessous.', 'تم تجهيز {n} دخولا: أُرسلت الرسائل الإلكترونية وروابط واتساب أدناه.', '{n} accesses prepared: e-mails sent, WhatsApp links below.')) : rx('Tous les parents inscrits ont déjà un accès.', 'كل أولياء المسجلين لديهم دخول.', 'All enrolled parents already have access.'));
+        redirect(url('parents'));
+    }
+    if (post('act') === 'portal_bulk_clear') { unset($_SESSION['pt_bulk']); redirect(url('parents')); }
     if (post('act') === 'delete' && is_director()) {
         if ((int)val('SELECT COUNT(*) FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE cp.parent_id=? AND c.creche_id=? AND (SELECT COUNT(*) FROM child_parent x WHERE x.child_id=c.id)=1', [$id, cid()]) > 0) {
             flash(rx('Suppression refusée : ce parent est le seul responsable d\'un enfant. Ajoutez un autre parent à cet enfant d\'abord.', 'تعذر الحذف: هذا الولي هو المسؤول الوحيد عن طفل. أضف وليا آخر أولا.', 'Deletion refused: this parent is the only guardian of a child. Add another parent to that child first.'), 'err');
@@ -89,6 +97,23 @@ foreach ($list as $p) { if ($p['pa_active'] && $p['pa_pw']) $nPortal++; if (phon
 <div class="stats"><div class="stat g"><b><?= $nPortal ?></b><?= e(rx('Espace parents actif', 'فضاء الأولياء مفعّل', 'Parent space active')) ?></div>
   <div class="stat<?= $nNoPhone ? ' r' : '' ?>"><b><?= $nNoPhone ?></b><?= e(rx('Sans téléphone', 'بدون هاتف', 'No phone')) ?></div>
   <div class="stat<?= $nNoKid ? ' r' : '' ?>"><b><?= $nNoKid ?></b><?= e(rx('Sans enfant lié', 'بدون طفل مرتبط', 'No child linked')) ?></div></div>
+<?php if (is_director()): $nTodo = (int)val("SELECT COUNT(DISTINCT p.id) FROM parents p JOIN child_parent cp ON cp.parent_id=p.id JOIN children c ON c.id=cp.child_id AND c.creche_id=p.creche_id LEFT JOIN portal_accounts pa ON pa.parent_id=p.id AND pa.creche_id=p.creche_id WHERE p.creche_id=? AND c.status='active' AND pa.id IS NULL", [cid()]);
+  $bulk = $_SESSION['pt_bulk'] ?? null; if ($bulk && time() - (int)$bulk['at'] > 3600) { unset($_SESSION['pt_bulk']); $bulk = null; } ?>
+<div class="card"><h3>📨 <?= e(rx('Envoyer les accès aux parents inscrits', 'إرسال الدخول لأولياء المسجلين', 'Send access to enrolled parents')) ?></h3>
+  <p class="muted small"><?= e(rx('Pour chaque parent d\'un enfant inscrit qui n\'a pas encore d\'accès : e-mail envoyé automatiquement (s\'il a une adresse) et lien WhatsApp prêt à envoyer. Jamais de SMS payant.', 'لكل ولي طفل مسجل بلا دخول: بريد إلكتروني يُرسل تلقائيا (إن وُجد عنوان) ورابط واتساب جاهز. بدون رسائل مدفوعة.', 'For each parent of an enrolled child without access: e-mail sent automatically (if they have an address) and a ready WhatsApp link. No paid SMS.')) ?></p>
+  <form method="post" class="row wrap"><?= csrf_field() ?><input type="hidden" name="act" value="portal_bulk">
+    <label><?= e(rx('Langue', 'اللغة', 'Language')) ?> <select name="lang"><option value="fr" <?= lang() === 'fr' ? 'selected' : '' ?>>Français</option><option value="ar" <?= lang() === 'ar' ? 'selected' : '' ?>>العربية</option><option value="en" <?= lang() === 'en' ? 'selected' : '' ?>>English</option></select></label>
+    <label class="check"><input type="checkbox" name="again"> <?= e(rx('Relancer aussi ceux déjà invités', 'إعادة إرسال لمن دُعي سابقا', 'Also resend to those already invited')) ?></label>
+    <button class="btn primary" data-confirm="<?= e(rx('Envoyer les accès à tous les parents sans accès ?', 'إرسال الدخول لكل الأولياء بلا دخول؟', 'Send access to every parent without access?')) ?>">📨 <?= e(rx('Envoyer les accès', 'إرسال الدخول', 'Send access')) ?> (<?= $nTodo ?>)</button></form>
+  <?php if ($bulk): ?><h4><?= e(rx('Résultat', 'النتيجة', 'Result')) ?></h4><div class="tablewrap"><table><tbody>
+    <?php foreach ($bulk['rows'] as $r): ?><tr><td><b><?= e($r['name']) ?></b><br><span class="muted small"><?= e($r['kids']) ?></span></td>
+      <td><?= e(['sent' => '✉️ ✓ ' . rx('e-mail envoyé', 'أُرسل البريد', 'e-mail sent'), 'fail' => '✉️ ✗ ' . rx('échec e-mail', 'فشل البريد', 'e-mail failed'), 'none' => '— ' . rx('pas d\'e-mail', 'بلا بريد', 'no e-mail'), 'nocontact' => '⚠ ' . rx('ni téléphone ni e-mail', 'بلا هاتف ولا بريد', 'no phone or e-mail')][$r['mail']] ?? '') ?></td>
+      <td><?php if ($r['wa']): ?><a class="btn sm" style="background:#25a35a;border-color:#25a35a;color:#fff" target="_blank" rel="noopener" href="<?= e($r['wa']) ?>">💬 WhatsApp</a><?php endif; ?>
+        <?php if ($r['link']): ?><button type="button" class="btn sm" data-copy="<?= e($r['link']) ?>" data-copied="<?= e(t('rc_copied')) ?>"><?= e(t('rc_copy')) ?></button><?php endif; ?></td></tr><?php endforeach; ?>
+    </tbody></table></div>
+    <form method="post"><?= csrf_field() ?><button class="btn sm" name="act" value="portal_bulk_clear"><?= e(rx('Fermer', 'إغلاق', 'Close')) ?></button></form>
+    <p class="muted small"><?= e(rx('Les liens sont à usage personnel et visibles ici 1 heure.', 'الروابط شخصية وتظهر هنا لمدة ساعة.', 'Links are personal and shown here for 1 hour.')) ?></p><?php endif; ?></div>
+<?php endif; ?>
 <form class="row" method="get"><input type="hidden" name="p" value="parents"><input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search')) ?>" class="grow" data-live=".pcard" data-none="<?= e(t('live_none')) ?>" autocomplete="off"><button class="btn"><?= e(t('search')) ?></button></form>
 <div class="pgrid">
 <?php foreach ($list as $p): $ks = $kidsBy[(int)$p['id']] ?? []; $ph = phone_digits($p['phone'] ?? '') !== '';

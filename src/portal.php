@@ -142,3 +142,42 @@ function pt_wa(string $phone, string $cc): string
     if (str_starts_with($d, '00')) return substr($d, 2);
     return str_starts_with($d, '0') ? $cc . substr($d, 1) : $d;
 }
+
+/* ---------- Envoi groupé des accès « espace parents » (directrice) ---------- */
+function pt_mail_strings(string $lang): array
+{
+    return ['fr' => ['dir' => 'ltr', 'subject' => 'Votre accès à l\'espace parents — %s', 'hello' => 'Bonjour %s,', 'intro' => 'Suivez vos enfants à %s : présences, paiements, photos et messages.', 'btn' => 'Créer mon mot de passe', 'note' => 'Ce lien est personnel et valable %d jours. Ensuite, connectez-vous avec votre téléphone ou votre e-mail.'],
+            'ar' => ['dir' => 'rtl', 'subject' => 'دخولكم إلى فضاء الأولياء — %s', 'hello' => 'مرحبا %s،', 'intro' => 'تابعوا أطفالكم في %s: الحضور والمدفوعات والصور والرسائل.', 'btn' => 'إنشاء كلمة المرور', 'note' => 'هذا الرابط شخصي وصالح %d أيام. بعدها ادخلوا برقم هاتفكم أو بريدكم.'],
+            'en' => ['dir' => 'ltr', 'subject' => 'Your parent space access — %s', 'hello' => 'Hello %s,', 'intro' => 'Follow your children at %s: attendance, payments, photos and messages.', 'btn' => 'Create my password', 'note' => 'This link is personal and valid for %d days. Afterwards sign in with your phone or e-mail.']][$lang] ?? null ?: pt_mail_strings('fr');
+}
+function pt_mail_html(array $c, string $name, string $link, string $lang): string
+{
+    $s = pt_mail_strings($lang); $E = fn($x) => htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); $pri = cr_pri($c); $logo = cr_logo_url($c, true);
+    return '<div dir="' . $s['dir'] . '" style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e7f2;border-radius:16px;overflow:hidden">'
+        . '<div style="background:' . $E($pri) . ';padding:22px;text-align:center;color:#fff">' . ($logo ? '<img src="' . $E($logo) . '" alt="" style="max-height:64px;max-width:200px;background:#fff;border-radius:12px;padding:6px;margin-bottom:8px"><br>' : '') . '<span style="font-size:20px;font-weight:700">' . $E($c['name']) . '</span></div>'
+        . '<div style="padding:22px;color:#1f2340"><p style="font-size:16px;margin:0 0 8px">' . $E(sprintf($s['hello'], $name)) . '</p><p style="margin:0 0 14px">' . $E(sprintf($s['intro'], $c['name'])) . '</p>'
+        . '<p style="text-align:center;margin:20px 0"><a href="' . $E($link) . '" style="background:' . $E($pri) . ';color:#fff;text-decoration:none;padding:12px 26px;border-radius:99px;font-weight:600;display:inline-block">' . $E($s['btn']) . '</a></p>'
+        . '<p style="font-size:12px;color:#6b7280;margin:0">' . $E(sprintf($s['note'], PT_INVITE_DAYS)) . '</p></div>'
+        . '<div style="padding:10px;text-align:center;font-size:11px;color:#9aa0b4;border-top:1px solid #eef0f6">' . $E(rx('Propulsé par Mahd', 'مدعوم من مهد', 'Powered by Mahd')) . '</div></div>';
+}
+/** Prépare les accès de tous les parents d'enfants inscrits (actifs) qui n'en ont pas encore : e-mail envoyé tout de suite, lien WhatsApp prêt. Retourne les lignes à afficher. */
+function pt_bulk_invite(string $lang, bool $again): array
+{
+    $lang = in_array($lang, ['fr', 'ar', 'en'], true) ? $lang : 'fr'; $c = creche(); $out = []; $n = 0;
+    $kids = []; foreach (rows("SELECT cp.parent_id, c.first_name, c.last_name FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE c.creche_id=? AND c.status='active' ORDER BY c.first_name", [cid()]) as $k) $kids[(int)$k['parent_id']][] = child_name($k);
+    foreach (rows("SELECT DISTINCT p.id, p.full_name, p.phone, p.email FROM parents p JOIN child_parent cp ON cp.parent_id=p.id JOIN children c ON c.id=cp.child_id AND c.creche_id=p.creche_id WHERE p.creche_id=? AND c.status='active' ORDER BY p.full_name", [cid()]) as $p) {
+        $st = pt_state((int)$p['id'])['state'];
+        if ($st === 'active' || $st === 'off' || ($st === 'invited' && !$again)) continue;
+        $row = ['id' => (int)$p['id'], 'name' => $p['full_name'], 'kids' => implode(', ', $kids[(int)$p['id']] ?? []), 'phone' => (string)$p['phone'], 'email' => (string)$p['email'], 'link' => '', 'wa' => '', 'mail' => ''];
+        $hasMail = filter_var((string)$p['email'], FILTER_VALIDATE_EMAIL); $hasPhone = pt_phone_key($p['phone']) !== '';
+        if (!$hasMail && !$hasPhone) { $row['mail'] = 'nocontact'; $out[] = $row; continue; }
+        if ($n++ >= 150) break;   // lot raisonnable : on recommence ensuite pour les suivants
+        $raw = pt_invite((int)$p['id']); if ($raw === null) continue;
+        $row['link'] = pt_link($raw);
+        if ($hasPhone) $row['wa'] = wa_link($p['phone'], with_lang($lang, fn() => render_tpl(t('pt_msg'), ['name' => $p['full_name'], 'creche' => $c['name'], 'url' => $row['link']])));
+        if ($hasMail) { $err = mail_send((string)$p['email'], sprintf(pt_mail_strings($lang)['subject'], $c['name']), pt_mail_html($c, $p['full_name'], $row['link'], $lang), $row['link'], [], mail_opts_for((int)$c['id'])); $row['mail'] = $err === null ? 'sent' : 'fail'; }
+        else $row['mail'] = 'none';
+        $out[] = $row;
+    }
+    return $out;
+}

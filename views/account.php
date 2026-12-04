@@ -6,7 +6,7 @@ if (is_post() && post('act') === 'password') {
     elseif (!password_verify($cur, $u['password_hash'])) { lg_fail('account', (string)$u['id']); flash(rx('Mot de passe actuel incorrect.', 'كلمة المرور الحالية غير صحيحة.', 'Current password is incorrect.'), 'err'); }
     elseif (strlen($n1) < 8) flash(t('password') . ' (8+)', 'err');
     elseif ($n1 !== $n2) flash(rx('Les deux mots de passe sont différents.', 'كلمتا المرور غير متطابقتين.', 'The two passwords differ.'), 'err');
-    else { q('UPDATE users SET password_hash=? WHERE id=?', [password_hash($n1, PASSWORD_DEFAULT), $u['id']]); lg_ok('account', (string)$u['id']); flash(t('saved')); }
+    else { q('UPDATE users SET password_hash=? WHERE id=?', [password_hash($n1, PASSWORD_DEFAULT), $u['id']]); pw_session_keep((int)$u['id']); lg_ok('account', (string)$u['id']); flash(rx('Enregistré. Vos autres sessions ouvertes ont été fermées.', 'تم الحفظ. أُغلقت جلساتك الأخرى المفتوحة.', 'Saved. Your other open sessions were closed.')); }
     redirect(url('account'));
 }
 $fn = $u['function_id'] ? (string)val('SELECT name FROM staff_functions WHERE id=? AND creche_id=?', [$u['function_id'], cid()]) : '';

@@ -38,7 +38,7 @@ if (is_post()) {
                 q('UPDATE staff SET full_name=?, phone=?, job=?, section=?, salary=?, hire_date=?, is_educator=? WHERE id=? AND creche_id=?', [$name, $f['phone'], $fnName ?: null, $f['section'], $f['salary'], $f['hire'], $f['edu'], $u['staff_id'], cid()]);
             elseif (post('staff_link') !== '' && ($sid = (int)post('staff_link')) && val('SELECT id FROM staff WHERE id=? AND creche_id=?', [$sid, cid()]) && !val('SELECT id FROM users WHERE staff_id=? AND creche_id=?', [$sid, cid()]))
                 q('UPDATE users SET staff_id=? WHERE id=? AND creche_id=?', [$sid, $id, cid()]);
-            if ($pw !== '') { q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $id, cid()]); $remember(row('SELECT * FROM users WHERE id=?', [$id]), $pw); }
+            if ($pw !== '') { q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $id, cid()]); $remember(row('SELECT * FROM users WHERE id=?', [$id]), $pw); pw_session_keep((int)$id); }
             flash(t('saved')); redirect(url('users'));
         }
         // création : toujours un accès, et une fiche personnel (sauf directrice sans fiche, ou fiche existante choisie)
@@ -65,7 +65,7 @@ if (is_post()) {
         if (!$u) { redirect(url('users')); }
         $c0 = $_SESSION['pm_creds'][(int)$u['id']] ?? null;
         if (post('via') === 'new' || !$c0 || time() - (int)$c0['at'] > 3600) {
-            $pw = pm_gen_password(); q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id'], cid()]); $remember($u, $pw); $c0 = $_SESSION['pm_creds'][(int)$u['id']];
+            $pw = pm_gen_password(); q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id'], cid()]); $remember($u, $pw); pw_session_keep((int)$u['id']); $c0 = $_SESSION['pm_creds'][(int)$u['id']];
             flash(rx('Nouveau mot de passe créé : envoyez-le ci-dessous.', 'تم إنشاء كلمة مرور جديدة: أرسلها أدناه.', 'New password created: send it below.'));
         }
         if (post('via') === 'mail') {

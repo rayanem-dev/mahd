@@ -5,7 +5,7 @@ $tables = ['children','parents','photos','photo_children','photo_consents','chil
 $root = dirname(__DIR__);
 $files = array_merge(glob("$root/views/*.php"), glob("$root/src/*.php"), glob("$root/public/*.php"));
 // Liste blanche justifiée : unicité GLOBALE (e-mail, code QR), compte démo (isolé par son e-mail), insertion démo (enfant et parent créés dans la même crèche).
-$ok = ['SELECT id FROM users WHERE email=?', 'SELECT id FROM users WHERE email=? AND id<>?', "SELECT 1 FROM users WHERE email='demo' AND id=?", 'SELECT id FROM children WHERE code=?', 'SELECT id FROM staff WHERE code=?',
+$ok = ['SELECT password_hash FROM users WHERE id=?', 'SELECT id FROM users WHERE email=?', 'SELECT id FROM users WHERE email=? AND id<>?', "SELECT 1 FROM users WHERE email='demo' AND id=?", 'SELECT id FROM children WHERE code=?', 'SELECT id FROM staff WHERE code=?',
        "DELETE FROM users WHERE email='demo'", 'UPDATE users SET password_hash=? WHERE id=?',   // id issu d'un jeton de réinitialisation valide
         'INSERT INTO child_parent (child_id,parent_id,relation,can_pickup) VALUES (?,?,?,1)'];
 $bad = []; $n = 0;
