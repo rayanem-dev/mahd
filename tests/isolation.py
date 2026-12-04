@@ -969,4 +969,13 @@ chk('salaires : la page de paiement propose le reste dû (vide si soldé) et la 
 rl = Ad.get('reports', r='expenses_list', **{'from': mo + '-01', 'to': today})
 chk('rapport Dépenses : les salaires payés y figurent (catégorie Salaires, nom, période)', ('ZZ Salarie2' in rl) and re.search('Salaires|Salaries', rl) is not None and 'Fatal error' not in rl)
 chk('rapport Dépenses : B ne voit pas les salaires de A', 'ZZ Salarie2' not in Bc.get('reports', r='expenses_list', **{'from': mo + '-01', 'to': today}))
+# double-clic : plusieurs envois simultanés du même paiement → un seul enregistré
+sql(f"INSERT INTO staff (creche_id,full_name,salary,status,code) VALUES ({a['cid']},'ZZ Salarie3',4000,'active','ZZSAL3')"); st3 = sql("SELECT id FROM staff WHERE full_name='ZZ Salarie3'")
+import threading
+Ad.get('staff', a='pay', id=st3); tk3 = re.search(r'name="_csrf" value="([^"]+)"', Ad.last).group(1)
+def dbl():
+    try: urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': 'staff', 'a': 'pay', 'id': st3}), urllib.parse.urlencode({'_csrf': tk3, 'act': 'pay_salary', 'period': mo, 'amount': '4000', 'paid_at': today, 'method': 'cash'}).encode())).read()
+    except Exception: pass
+th = [threading.Thread(target=dbl) for _ in range(5)]; [t_.start() for t_ in th]; [t_.join() for t_ in th]
+chk('salaires : 5 envois simultanés (double-clic) → un seul paiement enregistré', sql(f"SELECT COUNT(*) FROM staff_payments WHERE staff_id={st3} AND period='{mo}'") == '1')
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

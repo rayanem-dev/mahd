@@ -19,15 +19,18 @@ if (is_post()) {
     if (post('act') === 'pay_salary') {
         $sx = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [$id, cid()]);
         $amount = (float)post('amount');
-        if ($sx && $amount > 0 && !isset($_POST['extra']) && preg_match('/^\d{4}-\d{2}$/', post('period')) && ex_salary_over(cid(), $id, post('period'), $amount)) {
+        $per = post('period'); $okIn = $sx && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', $per);
+        if ($okIn) ex_lock(cid(), $id);   // anti double paiement : contrôle + insertion sous verrou
+        if ($okIn && !isset($_POST['extra']) && ex_salary_over(cid(), $id, $per, $amount)) {
             flash(rx('Refusé : ce paiement dépasse le salaire de la période (déjà payé ou montant trop élevé). Pour une prime ou une avance, cochez « Paiement supplémentaire ».', 'مرفوض: الدفعة تتجاوز راتب الفترة (مدفوع مسبقا أو مبلغ كبير). للمنحة أو السلفة فعّل «دفعة إضافية».', 'Refused: this payment exceeds the salary for the period (already paid or amount too high). For a bonus or advance, tick “Extra payment”.'), 'err');
-        } elseif ($sx && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
+        } elseif ($okIn) {
             q('INSERT INTO staff_payments (creche_id,staff_id,period,amount,paid_at,method,note) VALUES (?,?,?,?,?,?,?)',
-                [cid(), $id, post('period'), $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null]);
+                [cid(), $id, $per, $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null]);
             flash(t('saved'));
         } else {
             flash(t('amount') . ' ?', 'err');
         }
+        if ($okIn) ex_unlock(cid(), $id);
         redirect(url('staff', ['a' => 'pay', 'id' => $id] + (isset($_GET['from']) ? ['from' => 'expenses'] : [])));
     }
     if (post('act') === 'delete_pay') {
