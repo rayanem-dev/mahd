@@ -710,7 +710,7 @@ Ad.post('settings', {'act': 'brand', 'brand_color': '#7a86d9'}, tok='settings');
 cidA = a['cid']
 Ad.post('settings', {'name': 'ZZA Crèche', 'address': '1 rue ZZA', 'map_url': '36.7538, 3.0588', 'currency_label': 'DA'}, tok='settings')
 chk('carte : coordonnées enregistrées', sql(f"SELECT map_url FROM creches WHERE id={cidA}") == '36.7538,3.0588', sql(f"SELECT map_url FROM creches WHERE id={cidA}"))
-st = Ad.get('settings'); chk('carte : aperçu OpenStreetMap + bouton position + lien', 'openstreetmap.org/export/embed' in st and 'id="geo"' in st and ('Voir sur la carte' in st or 'View on map' in st))
+st = Ad.get('settings'); chk('carte : aperçu OpenStreetMap + bouton position + lien', 'openstreetmap.org/export/embed' in st and 'mapfb' in st and 'id="geo"' in st and ('Voir sur la carte' in st or 'View on map' in st))
 Ad.post('settings', {'name': 'ZZA Crèche', 'address': '1 rue ZZA', 'map_url': 'javascript:alert(1)', 'currency_label': 'DA'}, tok='settings')
 chk('carte : valeur dangereuse refusée', sql(f"SELECT IFNULL(map_url,'NULL') FROM creches WHERE id={cidA}") == 'NULL')
 Ad.post('settings', {'name': 'ZZA Crèche', 'address': '1 rue ZZA', 'map_url': 'https://www.google.com/maps/place/X/@36.75,3.05,17z', 'currency_label': 'DA'}, tok='settings')

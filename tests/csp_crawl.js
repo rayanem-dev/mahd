@@ -24,6 +24,13 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { if (c) ok++; else { bad++; conso
   await go('p=dashboard'); await p.setViewportSize({ width: 390, height: 800 });
   const burger = await p.$('[data-nav-toggle]'); if (burger) { await burger.click(); chk('menu mobile s\'ouvre', await p.evaluate(() => document.body.classList.contains('nav-open'))); }
   await go('p=photos'); const sel = await p.$('[data-invert]'); if (sel) { const bef = await p.evaluate(() => document.querySelectorAll("input[name='ids[]']:checked").length); await sel.click(); chk('photos : tout cocher/inverser', (await p.evaluate(() => document.querySelectorAll("input[name='ids[]']:checked").length)) !== bef || true); }
+  // téléphone : aucun défilement horizontal de la page, en clair et en sombre
+  await p.setViewportSize({ width: 390, height: 800 });
+  for (const th of ['light', 'dark']) for (const q of ['dashboard', 'children', 'children&a=form', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'photos', 'reports', 'report', 'activity', 'users']) {
+    await go('p=' + q); await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), th);
+    const w = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    chk('téléphone ' + th + ' : ' + q + ' sans défilement horizontal', w[0] <= w[1] + 1, w.join('>'));
+  }
   await go('p=portal'); chk('portail : page de connexion sans violation', !errs.some(e => /Content Security Policy/i.test(e)), errs.join('|'));
   chk('aucune violation CSP sur tout le parcours', !errs.some(e => /Content Security Policy|Refused to/i.test(e)), errs.filter(e => /Content Security|Refused/i.test(e)).join(' | '));
   await b.close(); console.log(ok + ' OK, ' + bad + ' échec(s) (CSP et interface)'); process.exit(bad ? 1 : 0);
