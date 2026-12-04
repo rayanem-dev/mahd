@@ -12,6 +12,7 @@ if (is_post() && post('act') === 'brand') {
 if (is_post()) {
     q('UPDATE creches SET name=?, phone=?, address=?, currency=?, open_time=?, close_time=? WHERE id=?',
         [post('name', creche()['name']), post('phone') ?: null, post('address') ?: null, post('currency_label', 'DA'), post('open_time', '06:30') . ':00', post('close_time', '18:30') . ':00', cid()]);
+    try { q('UPDATE creches SET map_url=? WHERE id=?', [cr_map_clean(post('map_url')), cid()]); } catch (Throwable $e) {}
     set_setting('currency_label', post('currency_label', 'DA'));
     set_setting('contact_email', filter_var(trim(post('contact_email')), FILTER_VALIDATE_EMAIL) ? trim(post('contact_email')) : '');
     set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
@@ -50,6 +51,14 @@ $c = creche();
   <label><?= e(t('creche_name')) ?><input name="name" value="<?= e($c['name']) ?>" required></label>
   <label><?= e(t('phone')) ?><input name="phone" class="ltr" value="<?= e($c['phone']) ?>"></label>
   <label class="span2"><?= e(t('address')) ?><input name="address" value="<?= e($c['address']) ?>"></label>
+  <?php $mp = cr_map_link($c); $mc = cr_map_coords($c); ?>
+  <label class="span2">📍 <?= e(rx('Position sur la carte', 'الموقع على الخريطة', 'Map position')) ?>
+    <input name="map_url" id="mapurl" class="ltr" value="<?= e($c['map_url'] ?? '') ?>" placeholder="36.7538, 3.0588  /  https://maps.app.goo.gl/…">
+    <small class="muted"><?= e(rx('Collez un lien Google Maps (Partager) ou des coordonnées. Sans cela, la carte cherche votre adresse.', 'الصق رابط خرائط Google (مشاركة) أو إحداثيات. وإلا ستبحث الخريطة عن عنوانك.', 'Paste a Google Maps link (Share) or coordinates. Otherwise the map searches your address.')) ?></small></label>
+  <div class="span2"><button type="button" class="btn" id="geo">📍 <?= e(rx('Utiliser ma position actuelle', 'استخدام موقعي الحالي', 'Use my current location')) ?></button>
+    <?php if ($mp): ?> <a class="btn" href="<?= e($mp) ?>" target="_blank" rel="noopener">🗺️ <?= e(rx('Voir sur la carte', 'عرض على الخريطة', 'View on map')) ?></a><?php endif; ?></div>
+  <?php if ($mc): $d = 0.004; ?><div class="span2"><iframe title="map" loading="lazy" style="width:100%;height:220px;border:0;border-radius:14px" src="https://www.openstreetmap.org/export/embed.html?bbox=<?= e(($mc[1]-$d) . ',' . ($mc[0]-$d) . ',' . ($mc[1]+$d) . ',' . ($mc[0]+$d)) ?>&amp;layer=mapnik&amp;marker=<?= e($mc[0] . ',' . $mc[1]) ?>"></iframe></div><?php endif; ?>
+  <script>document.getElementById('geo').onclick=function(){var b=this;if(!navigator.geolocation){alert('Géolocalisation indisponible');return;}b.disabled=true;navigator.geolocation.getCurrentPosition(function(p){document.getElementById('mapurl').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.disabled=false;},function(){b.disabled=false;alert('<?= e(rx('Position refusée : autorisez la localisation dans le navigateur, ou collez un lien.', 'تم رفض الموقع: اسمح بالتحديد في المتصفح أو الصق رابطا.', 'Location denied: allow it in the browser, or paste a link.')) ?>');},{enableHighAccuracy:true,timeout:15000});};</script>
   <label class="span2"><?= e(t('contact_email')) ?><input type="email" name="contact_email" class="ltr" value="<?= e(setting('contact_email', '')) ?>" placeholder="contact@ma-creche.dz"><small class="muted"><?= e(t('contact_email_hint')) ?></small></label>
   <label><?= e(t('currency')) ?><input name="currency_label" value="<?= e(setting('currency_label', 'DA')) ?>"></label>
   <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>

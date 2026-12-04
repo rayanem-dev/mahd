@@ -115,3 +115,26 @@ function cr_logo_remove(int $cid): void
     if ($old !== '') @unlink(dirname(__DIR__) . '/storage/logos/' . $cid . '/' . $old . '.png');
     q('UPDATE creches SET logo=NULL WHERE id=?', [$cid]);
 }
+
+/** Position carte saisie par la direction : coordonnées « lat, lng » ou lien https (Google Maps, OSM…). Retourne la valeur nettoyée ou null. */
+function cr_map_clean(string $v): ?string {
+    $v = trim($v);
+    if ($v === '') return null;
+    if (preg_match('/^(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)$/', $v, $m) && abs((float)$m[1]) <= 90 && abs((float)$m[2]) <= 180) return $m[1] . ',' . $m[2];
+    if (preg_match('~^https://[^\s<>"\']{4,480}$~i', $v)) return $v;
+    return null;
+}
+/** Coordonnées [lat, lng] si connues (valeur directe ou « @lat,lng » / « !3dlat!4dlng » d'un lien Google Maps). */
+function cr_map_coords(?array $c): ?array {
+    $v = (string)($c['map_url'] ?? '');
+    if (preg_match('/^(-?[\d.]+),(-?[\d.]+)$/', $v, $m)) return [(float)$m[1], (float)$m[2]];
+    if (preg_match('/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/', $v, $m) || preg_match('/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/', $v, $m)) return [(float)$m[1], (float)$m[2]];
+    return null;
+}
+/** Lien « ouvrir la carte / itinéraire » : position précise si saisie, sinon recherche sur l'adresse ; null si rien. */
+function cr_map_link(?array $c): ?string {
+    $v = (string)($c['map_url'] ?? '');
+    if ($v !== '') return preg_match('/^https:/i', $v) ? $v : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($v);
+    $a = trim((string)($c['address'] ?? ''));
+    return $a !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($a) : null;
+}
