@@ -27,7 +27,7 @@ tr.tot td{font-weight:700;background:#dce6f2!important;border-top:2px solid var(
 .bar2{max-width:' . ($land ? '1100' : '800') . 'px;margin:14px auto 0;display:flex;gap:8px;justify-content:center}.btn{border:0;background:var(--pri);color:#fff;border-radius:99px;padding:9px 20px;font:inherit;cursor:pointer;text-decoration:none}.btn.g{background:#fff;color:var(--pri);border:1px solid var(--pri)}
 @page{size:A4 ' . ($land ? 'landscape' : 'portrait') . ';margin:14mm 12mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:10px;color:#667789}}
 @media print{body{background:#fff}.sheet{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}.bar2{display:none}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="bar2"><button class="btn" onclick="window.print()">🖨 ' . e(t('doc_print_pdf')) . '</button><a class="btn g" href="javascript:history.back()">' . e(t('back')) . '</a></div>
+</style></head><body><div class="bar2"><button class="btn" data-print>🖨 ' . e(t('doc_print_pdf')) . '</button><a class="btn g" href="javascript:history.back()">' . e(t('back')) . '</a></div>
 <div class="sheet"><div class="head"><img src="' . e(cr_logo_url(creche()) ?: ($base . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png')) . '" alt="' . e($cr) . '"><div class="t"><h1>' . e($title) . '</h1><div class="s">' . e($subtitle) . '</div></div><div class="c">' . e($cr) . '</div></div>';
 }
 function doc_kpis(array $items): void
@@ -57,6 +57,6 @@ function doc_table(array $headers, array $rows, array $align = [], ?array $total
 }
 function doc_close(string $footLeft = ''): never
 {
-    echo '<div class="foot"><span>' . e($footLeft ?: cr_powered() . ' — ' . (creche()['name'] ?? '')) . '</span><span>' . e(date('d/m/Y H:i')) . '</span></div></div></body></html>';
+    echo '<div class="foot"><span>' . e($footLeft ?: cr_powered() . ' — ' . (creche()['name'] ?? '')) . '</span><span>' . e(date('d/m/Y H:i')) . '</span></div></div><script src="' . e(asset_url('assets/ui.js')) . '"></script></body></html>';
     exit;
 }

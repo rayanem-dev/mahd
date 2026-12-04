@@ -2,6 +2,8 @@
 if (is_post() && post('demo') !== '') { demo_login(); redirect(url('dashboard')); }
 if (is_post() && demo_enabled() && post('email') === 'demo' && ($_POST['password'] ?? '') === 'demo') { demo_login(); redirect(url('dashboard')); }
 if (is_post()) {
+    $wait = lg_wait('staff', post('email'));
+    if ($wait > 0) { flash(lg_wait_msg($wait), 'err'); http_response_code(429); goto render; }
     $u = row('SELECT * FROM users WHERE email=? AND active=1', [post('email')]);
     $code = strtolower(post('creche_code')); $bc = $code !== '' ? cr_by_slug($code) : null;
     // le code désigne l'espace : l'utilisateur doit en être membre (le super-administrateur entre partout) ; sans code = ancienne connexion, tolérée sauf si login_code_required
@@ -11,10 +13,13 @@ if (is_post()) {
         session_regenerate_id(true);
         $_SESSION['uid'] = (int)$u['id'];
         if ($u['creche_id']) act_log('login', 'user', (int)$u['id'], $u['name'], '', (int)$u['creche_id'], $u);
+        lg_ok('staff', post('email'));
         redirect(url('dashboard'));
     }
+    lg_fail('staff', post('email'));
     flash(t('bad_login'), 'err');
 }
+render:
 $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['slug'] ?? '';
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

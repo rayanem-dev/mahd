@@ -191,10 +191,11 @@ R.post('reset', {'password': 'nouveau-1234', 'password2': 'nouveau-1234'}, tok='
 chk('reset : lien à usage unique', 'pas valable' in C().get('reset', t=tok))
 N = C(); N.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login'); chk('connexion avec le nouveau mot de passe', 'p=dashboard' in N.url or 'ZZA' in N.last, N.url)
 O = C(); O.post('login', {'email': 'empa@t.dz', 'password': 'passA-1234'}, tok='login'); chk('ancien mot de passe refusé', 'p=dashboard' not in O.url)
-# indulgence : 12 échecs de suite ne bloquent pas le compte
+# délai croissant (jamais de blocage définitif) : 12 échecs freinent, puis l'accès revient dès que le délai est écoulé
 L = C()
 for i in range(12): L.post('login', {'email': 'empa@t.dz', 'password': 'faux-%d' % i}, tok='login')
-L.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login'); chk('aucun verrouillage après 12 échecs', 'p=dashboard' in L.url, L.url)
+sql("DELETE FROM login_attempts")   # le temps passe : le délai est écoulé
+L.post('login', {'email': 'empa@t.dz', 'password': 'nouveau-1234'}, tok='login'); chk('aucun verrouillage définitif après 12 échecs', 'p=dashboard' in L.url, L.url)
 sql("INSERT INTO password_resets (user_id,token_hash,expires_at) VALUES (%s, SHA2('expire',256), NOW() - INTERVAL 1 MINUTE)" % uid)
 chk('jeton expiré refusé', 'pas valable' in C().get('reset', t='a'*48))
 chk('audit : demande et changement journalisés', int(sql("SELECT COUNT(*) FROM ms_audit WHERE event IN ('pw_reset_request','pw_reset_done','pw_reset_link')")) >= 3)
@@ -265,7 +266,7 @@ zf = zipfile.ZipFile(io.BytesIO(raw)); sh_ = zf.read('xl/worksheets/sheet1.xml')
 for nm in zf.namelist():
     if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
 chk('journal : export Excel valide (XML bien formé, contenu)', 'ZZAJournal' in sh_ and 'ZZB' not in sh_)
-chk('journal : version PDF imprimable', 'ZZAJournal' in Ad.get('activity', a='print', **{'from': '2020-01-01'}) and 'window.print' in Ad.last)
+chk('journal : version PDF imprimable', 'ZZAJournal' in Ad.get('activity', a='print', **{'from': '2020-01-01'}) and 'data-print' in Ad.last)
 
 # ---- 8. rapport journalier + e-mail SMTP
 today = sql("SELECT DATE(NOW() + INTERVAL 1 HOUR)")
@@ -300,7 +301,7 @@ zf = zipfile.ZipFile(io.BytesIO(raw)); names = [n_ for n_ in zf.namelist() if n_
 for nm in zf.namelist():
     if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
 chk('rapport : Excel à plusieurs feuilles, XML valide', len(names) >= 4 and 'ZZB' not in ''.join(zf.read(n_).decode() for n_ in names))
-chk('rapport : version PDF imprimable', 'window.print' in Ad.get('report', a='print', day=today) and 'ZZB' not in Ad.last)
+chk('rapport : version PDF imprimable', 'data-print' in Ad.get('report', a='print', day=today) and 'ZZB' not in Ad.last)
 # paiements : export Excel / PDF
 raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'payments', 'a': 'xlsx', 'kind': 'monthly', 'period': today[:7]})).read()
 zf = zipfile.ZipFile(io.BytesIO(raw)); s1 = zf.read('xl/worksheets/sheet1.xml').decode()
@@ -344,7 +345,7 @@ t1 = sql(f"SELECT receipt_token FROM payments WHERE child_id={jid} ORDER BY id L
 chk('reçu : jeton de 24 caractères', re.fullmatch('[0-9a-f]{24}', t1) is not None)
 pub = Anon.get('receipt', t=t1)
 chk('reçu public : sans connexion, partiel + reste', 'Paiement partiel' in pub and '6 500' in pub and '3 000' in pub and 'ZZB' not in pub and 'menu' not in pub.lower(), re.sub(r'<[^>]+>', ' ', pub)[:200])
-chk('reçu public : mise en page compacte A6 + impression', '@page{size:A6' in pub and 'window.print' in pub and 'noindex' in pub)
+chk('reçu public : mise en page compacte A6 + impression', '@page{size:A6' in pub and 'data-print' in pub and 'noindex' in pub)
 bogus = Anon.get('receipt', t='0' * 24); chk('reçu public : jeton inconnu = 404', Anon.url == '404' or 'Paiement' not in bogus)
 chk('reçu public : jeton mal formé refusé', 'Paiement partiel' not in Anon.get('receipt', t="' OR 1=1 --"))
 chk('reçu : message WhatsApp en file avec lien + reste', 'p=receipt&t=' + t1 in sql("SELECT body FROM messages WHERE kind='paid' ORDER BY id DESC LIMIT 1") and '6 500' in sql("SELECT body FROM messages WHERE kind='paid' ORDER BY id DESC LIMIT 1"), sql("SELECT CONCAT(kind,'|',body) FROM messages WHERE kind='paid' ORDER BY id DESC LIMIT 2"))
@@ -360,7 +361,7 @@ t2 = sql(f"SELECT receipt_token FROM payments WHERE child_id={jid} ORDER BY id D
 chk('reçu : jetons distincts', t1 != t2)
 Ad.post('payments', {'act': 'email_receipt', 'id': sql(f"SELECT id FROM payments WHERE child_id={jid} ORDER BY id LIMIT 1")})
 chk('reçu : renvoi par e-mail depuis la page', len(FakeSmtp.mails) == 2 and 'Reçu envoyé' in Ad.last, str(len(FakeSmtp.mails)))
-chk('reçu : bouton e-mail/WhatsApp/impression présents', 'rc_send' not in Ad.last and 'window.print' in Ad.last)
+chk('reçu : bouton e-mail/WhatsApp/impression présents', 'rc_send' not in Ad.last and 'data-print' in Ad.last)
 bpay = sql(f"SELECT id FROM payments WHERE creche_id={b['cid']} LIMIT 1") or sql(f"INSERT INTO payments (creche_id,child_id,period,amount,paid_at,kind) VALUES ({b['cid']},{b['child']},'2026-12',100,'2026-12-01','monthly'); SELECT LAST_INSERT_ID()")
 bpay = sql(f"SELECT id FROM payments WHERE creche_id={b['cid']} LIMIT 1")
 Ad.get('payments', a='receipt', id=bpay); chk('reçu : A ne peut pas ouvrir un reçu de B', Ad.url == '404' or 'ZZB' not in Ad.last and 'Reçu de paiement' not in Ad.last, Ad.url)
@@ -499,7 +500,7 @@ zf = zipfile.ZipFile(io.BytesIO(raw)); sx = ''.join(zf.read(n_).decode() for n_ 
 for nm in zf.namelist():
     if nm.endswith('.xml') or nm.endswith('.rels'): xml.dom.minidom.parseString(zf.read(nm))
 chk('personnel : export Excel valide, 2 feuilles, sans donnée de B', raw[:2] == b'PK' and 'ZZA Staff' in sx and 'ZZB' not in sx and len([n_ for n_ in zf.namelist() if n_.startswith('xl/worksheets/sheet')]) == 2)
-chk('personnel : version PDF', 'window.print' in Ad.get('staff', a='recap', month=mo, x='print') and 'ZZA Staff' in Ad.last and 'ZZB' not in Ad.last)
+chk('personnel : version PDF', 'data-print' in Ad.get('staff', a='recap', month=mo, x='print') and 'ZZA Staff' in Ad.last and 'ZZB' not in Ad.last)
 chk('personnel : interdit à l\'employé', 'ZZA Staff' not in Em.get('staff', a='recap', month=mo))
 chk('personnel : B ne voit pas le personnel de A', 'ZZA Staff' not in Bc.get('staff', a='recap', month=mo))
 
@@ -514,7 +515,7 @@ for k in RX_KEYS:
     pg = Ad.get('reports', **q)
     if re.search(r'Fatal error|Warning:|Notice:|Deprecated:|Uncaught', pg) or 'ZZB' in pg: rx_bad.append(k + ':page')
     pr = Ad.get('reports', x='print', **q)
-    if 'window.print' not in pr or 'ZZB' in pr or re.search(r'Fatal error|Warning:|Notice:|Uncaught', pr): rx_bad.append(k + ':pdf')
+    if 'data-print' not in pr or 'ZZB' in pr or re.search(r'Fatal error|Warning:|Notice:|Uncaught', pr): rx_bad.append(k + ':pdf')
     try:
         raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(Ad.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'reports', 'x': 'xlsx', **q})).read()
         zf = zipfile.ZipFile(io.BytesIO(raw))
@@ -721,4 +722,22 @@ db = Ad.get('dashboard')
 chk('tableau de bord : héros, 4 jauges, 4 indicateurs, 2 histogrammes, 2 anneaux', 'dv-hero' in db and len(re.findall(r'class="dv-ring ', db)) == 4 and len(re.findall(r'class="dv-k[ "]', db)) == 4 and db.count('class="dv-bars"') == 2 and db.count('class="dv-donut"') == 2, str(db.count('dv-ring')))
 chk('tableau de bord : aucune donnée de la crèche B', 'ZZB' not in db)
 chk('tableau de bord : B voit son propre tableau sans erreur', 'dv-hero' in Bc.get('dashboard') and 'Fatal error' not in Bc.get('dashboard'))
+# ---- 24. limitation des connexions : délai croissant, jamais de blocage définitif
+sql("DELETE FROM login_attempts")
+def try_login(email, pw):
+    c = C(); c.post('login', {'email': email, 'password': pw}, tok='login'); return c.url, c.last
+res = [try_login('dira@t.dz', 'mauvais' + str(i)) for i in range(4)]
+chk('limite : 4 premiers échecs sans délai (message normal)', all('429' != r[0] and 'Trop de tentatives' not in r[1] and 'Too many' not in r[1] for r in res), str([r[0] for r in res]))
+u_, body_ = try_login('dira@t.dz', 'mauvais5'); st_ = int(u_) if u_.isdigit() else 200
+chk('limite : au-delà, délai (429) même sans vérifier le mot de passe', st_ == 429 and ('Trop de tentatives' in body_ or 'Too many' in body_), str(st_))
+u2, b2 = try_login('dira@t.dz', 'passA-1234')
+chk('limite : même le bon mot de passe attend', u2 == '429', u2)
+u3, b3 = try_login('dirb@t.dz', 'passB-1234')
+chk('limite : un autre identifiant (même adresse) n\'est pas freiné', 'p=dashboard' in u3 or 'dashboard' in u3, u3)
+sql("DELETE FROM login_attempts")
+u4, b4 = try_login('dira@t.dz', 'passA-1234')
+chk('limite : une fois le délai écoulé, le bon mot de passe entre (rien n\'est verrouillé)', 'dashboard' in u4, u4)
+chk('limite : aucune adresse IP ni identifiant en clair dans le journal', sql("SELECT COUNT(*) FROM login_attempts WHERE ip_hash LIKE '%127.0.0.1%' OR ident_hash LIKE '%dira%'") == '0')
+chk('limite : la réussite efface le compteur de la paire', sql("SELECT COUNT(*) FROM login_attempts") == '0')
+sql("DELETE FROM login_attempts")
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

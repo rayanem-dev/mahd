@@ -59,13 +59,13 @@ $cfgSel = $rcfg['users'];
 ?>
 <div class="row between wrap"><h1>📊 <?= e(t('rp_page_title')) ?></h1>
   <div class="row wrap">
-    <form method="get" class="row"><input type="hidden" name="p" value="report"><input type="hidden" name="kind" value="<?= e($kind) ?>"><input type="date" name="day" value="<?= e($day) ?>" onchange="this.form.submit()"></form>
+    <form method="get" class="row"><input type="hidden" name="p" value="report"><input type="hidden" name="kind" value="<?= e($kind) ?>"><input type="date" name="day" value="<?= e($day) ?>" data-autosubmit></form>
     <a class="btn small <?= $kind === 'daily' ? 'primary' : '' ?>" href="<?= e(url('report', ['day' => $day, 'kind' => 'daily'])) ?>"><?= e(t('rp_title_daily')) ?></a>
     <a class="btn small <?= $kind === 'weekly' ? 'primary' : '' ?>" href="<?= e(url('report', ['day' => $day, 'kind' => 'weekly'])) ?>"><?= e(t('rp_week_report')) ?></a></div></div>
 <div class="row wrap">
   <a class="btn" href="<?= e($q(['a' => 'xlsx'])) ?>">📊 <?= e(t('rp_excel')) ?></a>
   <a class="btn" target="_blank" href="<?= e($q(['a' => 'print'])) ?>">📄 <?= e(t('rp_pdf')) ?></a>
-  <form method="post" class="row" id="rp-send" onsubmit="return confirm('<?= e(t('rp_send_confirm')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="send"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>"><button class="btn primary">✉ <?= e(t('rp_send_now')) ?></button></form>
+  <form method="post" class="row" id="rp-send" data-confirm="<?= e(t('rp_send_confirm')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="send"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="kind" value="<?= e($kind) ?>"><button class="btn primary">✉ <?= e(t('rp_send_now')) ?></button></form>
   <span class="muted small"><?= e(t('rp_to')) ?> : <?= $to ? e(implode(', ', $to)) : '<b>' . e(t('rp_no_recipient')) . '</b> — ' . e(t('rp_no_recipient_hint')) ?></span></div>
 <div class="card" style="background:#fff;color:#1D2B3A;margin-top:12px"><?= $preview ?></div>
 
@@ -104,7 +104,7 @@ $cfgSel = $rcfg['users'];
 <div class="card"><table><tr><th><?= e(t('date')) ?></th><th><?= e(t('rp_page_title')) ?></th><th><?= e(t('rp_to')) ?></th><th><?= e(t('rp_result')) ?></th></tr>
 <?php foreach ($hist as $h): ?><tr><td class="ltr"><?= e(substr($h['sent_at'], 0, 16)) ?></td><td><?= e($h['kind'] === 'weekly' ? t('rp_week_report') : t('rp_title_daily')) ?> <span class="muted ltr"><?= e($h['day']) ?></span></td><td class="small"><?= e($h['recipients']) ?></td><td><?= $h['ok'] ? '<span class="tag ok">✔</span>' : '<span class="tag bad">✗</span> <span class="muted small">' . e($h['note']) . '</span>' ?></td></tr>
 <?php endforeach; if (!$hist) echo '<tr><td colspan="4" class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
-<script>
+<script nonce="<?= csp_nonce() ?>">
 // « Envoyer maintenant » enregistre d'abord le formulaire de réglages (adresses saisies mais pas encore enregistrées), puis envoie.
 (function () {
   var s = document.getElementById('rp-send'), c = document.querySelector('form.rpf');

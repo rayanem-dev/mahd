@@ -109,7 +109,7 @@ function who_widget(int $childId): void
 }
 ?>
 <div class="row between wrap"><h1><?= e(t('attendance')) ?></h1>
-<form method="get" class="row"><input type="hidden" name="p" value="attendance"><input type="hidden" name="tab" value="<?= e($tab) ?>"><input type="date" name="day" value="<?= e($day) ?>" onchange="this.form.submit()"></form></div>
+<form method="get" class="row"><input type="hidden" name="p" value="attendance"><input type="hidden" name="tab" value="<?= e($tab) ?>"><input type="date" name="day" value="<?= e($day) ?>" data-autosubmit></form></div>
 <div class="tabs">
   <a class="<?= $tab === 'kids' ? 'on' : '' ?>" href="<?= e(url('attendance', ['day' => $day])) ?>"><?= e(t('kids_tab')) ?> <span class="muted">(<?= $cnt['present'] ?>/<?= count($kids) ?>)</span></a>
   <a class="<?= $tab === 'team' ? 'on' : '' ?>" href="<?= e(url('attendance', ['tab' => 'team', 'day' => $day])) ?>"><?= e(t('team')) ?> <span class="muted">(<?= $staffPresent ?>/<?= count($staff) ?>)</span></a>
@@ -177,7 +177,7 @@ function who_widget(int $childId): void
       <?php elseif (!$k['check_out']): ?>
         <?php who_widget((int)$k['id']); ?><button class="btn small" name="act" value="out"><?= e(t('mark_out')) ?></button>
       <?php endif; ?>
-      <?php if ($k['att_status'] !== null || $k['check_in']): ?><button class="btn small danger" name="act" value="reset" title="<?= e(t('reset')) ?>" onclick="return confirm('<?= e(t('reset')) ?> ?')">↺</button><?php endif; ?>
+      <?php if ($k['att_status'] !== null || $k['check_in']): ?><button class="btn small danger" name="act" value="reset" title="<?= e(t('reset')) ?>" data-confirm="<?= e(t('reset')) ?> ?">↺</button><?php endif; ?>
     </form>
     <?php if ($noIn && !in_array($k['att_status'], ['sick', 'excused'], true) && $mp && $mp['phone'] && $isToday && template('absence')['on']):
       $body = render_tpl(template('absence')['body'], ['child' => child_name($k), 'creche' => creche()['name'], 'time' => date('H:i')]); ?>

@@ -34,7 +34,7 @@ $edit = $id ? row('SELECT * FROM users WHERE id=? AND creche_id=?', [$id, cid()]
 <div class="card"><table>
 <?php foreach ($list as $u): ?><tr><td><?= e($u['name']) ?></td><td class="ltr"><?= e($u['email']) ?></td><td><?= e($u['role'] === 'director' ? t('director') : t('staff_role')) ?></td>
 <td class="row"><a class="btn small" href="<?= e(url('users', ['id' => $u['id']])) ?>"><?= e(t('edit')) ?></a>
-<?php if ($u['id'] != user()['id']): ?><form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>"><button class="btn small danger">✕</button></form><?php endif; ?></td></tr>
+<?php if ($u['id'] != user()['id']): ?><form method="post" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>"><button class="btn small danger">✕</button></form><?php endif; ?></td></tr>
 <?php endforeach; ?></table></div>
 <h3><?= e($edit ? t('edit') : t('add')) ?></h3>
 <form method="post" class="card grid2"><?= csrf_field() ?><input type="hidden" name="act" value="save">

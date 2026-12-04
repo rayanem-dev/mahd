@@ -62,10 +62,10 @@ if ($a === 'receipt') {
     if (!val('SELECT id FROM payments WHERE id=? AND creche_id=?', [$rid, cid()])) { http_response_code(404); exit('404'); }
     $d = rc_data(cid(), $rid);
     $tk = rc_token($rid); $link = $tk !== '' ? rc_url($tk, lang()) : '';
-    $act = '<div class="bar">' . (!empty($_GET['new']) ? '' : '') . '<button onclick="window.print()">🖨 ' . e(t('doc_print_pdf')) . '</button>';
+    $act = '<div class="bar">' . (!empty($_GET['new']) ? '' : '') . '<button data-print>🖨 ' . e(t('doc_print_pdf')) . '</button>';
     if ($d['parent'] && phone_digits($d['parent']['phone'] ?? '') !== '') $act .= '<a class="w" target="_blank" rel="noopener" href="' . e(wa_link($d['parent']['phone'], rc_message($d, $link))) . '">' . e(t('rc_send_wa')) . '</a>';
     if ($d['parent'] && ($d['parent']['email'] ?? '') !== '' && $link !== '') $act .= '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="act" value="email_receipt"><input type="hidden" name="id" value="' . $rid . '"><button>' . e(t('rc_send_mail')) . '</button></form>';
-    if ($link !== '') $act .= '<button type="button" class="g" onclick="navigator.clipboard.writeText(' . e(json_encode($link)) . ').then(function(){alert(' . e(json_encode(t('rc_copied'))) . ')})">' . e(t('rc_copy')) . '</button>';
+    if ($link !== '') $act .= '<button type="button" class="g" data-copy="' . e($link) . '" data-copied="' . e(t('rc_copied')) . '">' . e(t('rc_copy')) . '</button>';
     $act .= '<a class="g" href="' . e(url('payments', ['kind' => $d['kind'], 'period' => $d['pay']['period']])) . '">' . e(t('back')) . '</a></div>';
     if (!empty($_GET['new'])) $act = '<div class="ok">✓ ' . e(t('rc_new_ok')) . '</div>' . $act;
     foreach (flash() as [$ft, $fm]) $act = '<div class="ok"' . ($ft === 'err' ? ' style="background:#fde8e8;color:#d64545"' : '') . '>' . e($fm) . '</div>' . $act;
@@ -139,7 +139,7 @@ if ($a === 'print') {
 <div class="row between wrap"><h1><?= e(t('payments')) ?></h1>
 <?php if ($yearKind): ?>
   <form method="get" class="row"><input type="hidden" name="p" value="payments"><input type="hidden" name="kind" value="registration">
-    <select name="period" onchange="this.form.submit()"><?php foreach (school_years() as $y2): ?><option <?= $y2 === $period ? 'selected' : '' ?>><?= e($y2) ?></option><?php endforeach; ?></select></form>
+    <select name="period" data-autosubmit><?php foreach (school_years() as $y2): ?><option <?= $y2 === $period ? 'selected' : '' ?>><?= e($y2) ?></option><?php endforeach; ?></select></form>
 <?php else: ?>
   <div class="row"><a class="btn small" href="<?= e(url('payments', ['kind' => $kind, 'period' => $prev])) ?>">‹</a><strong><?= e($period) ?></strong><a class="btn small" href="<?= e(url('payments', ['kind' => $kind, 'period' => $next])) ?>">›</a></div>
 <?php endif; ?></div>
@@ -195,5 +195,5 @@ if ($a === 'print') {
 <?php foreach ($history as $h): ?>
 <tr data-kid><td><?= e($h['paid_at']) ?></td><td><?= e($h['first_name'] . ' ' . $h['last_name']) ?></td><td><?= e(money($h['amount'])) ?></td><td class="muted"><?= e(t($h['method'])) ?></td>
 <td class="row"><a class="btn small" target="_blank" href="<?= e(url('payments', ['a' => 'receipt', 'id' => $h['id']])) ?>">🧾</a>
-<?php if (is_director()): ?><form method="post" onsubmit="return confirm('<?= e(t('confirm_delete')) ?>')"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$h['id'] ?>"><button class="btn small danger">✕</button></form><?php endif; ?></td></tr>
+<?php if (is_director()): ?><form method="post" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$h['id'] ?>"><button class="btn small danger">✕</button></form><?php endif; ?></td></tr>
 <?php endforeach; if (!$history) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
