@@ -57,3 +57,4 @@
 - 2026-12-16 · pas de suppression d'une personne ayant reçu des salaires ni d'un enfant ayant des paiements : la comptabilité ne perd jamais son historique (passer en Parti / Sorti)
 - 2026-12-16 · un changement de mot de passe ferme les autres sessions (empreinte du mot de passe, sans migration) · envoi groupé des accès aux parents inscrits : e-mail automatique + liens WhatsApp à cliquer (pas de SMS payant)
 - 2026-12-16 · « envoyer les accès aux inscrits » = parents ET personnel (tous les comptes) · l'envoi groupé au personnel ne touche que les comptes jamais connectés, sauf case explicite
+- 2026-12-16 · dernier tour avant la mise à jour des kits commerciaux : aucune nouvelle fonction, seulement des correctifs

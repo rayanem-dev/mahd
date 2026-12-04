@@ -29,7 +29,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.16.3';
+const APP_VERSION = '2026.12.16.4';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -96,7 +96,7 @@ function post(string $k, $d = ''): string { return trim((string)($_POST[$k] ?? $
 function money($n, bool $plain = false): string
 {
     $s = number_format((float)$n, 0, ',', ' ') . ' ' . setting('currency_label', 'DA');
-    return $plain ? $s : "\u{2066}" . $s . "\u{2069}";
+    return $plain ? $s : "\u{2066}" . htmlspecialchars($s, ENT_QUOTES, 'UTF-8') . "\u{2069}";   // le libellé de monnaie est saisi par la direction : jamais injecté tel quel dans la page
 }
 function age_label($birth): string
 {

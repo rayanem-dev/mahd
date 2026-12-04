@@ -184,6 +184,7 @@ function rxb_cash_period(int $c, array $p): array
 }
 function rxb_financial(int $c, array $p): array
 {
+    ex_generate($c);   // les dépenses récurrentes échues sont créées avant de compter
     $y = $p['year']; $rows = []; $T = [0.0, 0.0, 0.0, 0.0, 0.0];
     for ($m = 1; $m <= 12; $m++) {
         $per = sprintf('%s-%02d', $y, $m); $a = $per . '-01'; $b = date('Y-m-t', strtotime($a));
@@ -200,6 +201,7 @@ function rxb_financial(int $c, array $p): array
 }
 function rxb_expenses_list(int $c, array $p): array
 {
+    ex_generate($c);
     $rows = []; $tot = 0.0; $totSal = 0.0;
     foreach (rows('SELECT sp.paid_at, sp.amount, sp.period, sp.method, s.full_name FROM staff_payments sp JOIN staff s ON s.id=sp.staff_id AND s.creche_id=sp.creche_id WHERE sp.creche_id=? AND sp.paid_at BETWEEN ? AND ?', [$c, $p['from'], $p['to']]) as $x) {   // la paie du personnel fait partie des dépenses
         $rows[] = [$x['paid_at'], rx('Salaires', 'الرواتب', 'Salaries'), (string)$x['full_name'], (string)$x['period'], (float)$x['amount']]; $tot += (float)$x['amount']; $totSal += (float)$x['amount'];
