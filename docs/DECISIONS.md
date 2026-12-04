@@ -44,3 +44,4 @@
 - 2026-12-12 · CSP stricte avec nonce, plus aucun gestionnaire d'événement en ligne · interrupteur `csp` dans config.php pour un retour arrière sans redéploiement
 - 2026-12-12 · contrôle d'affichage automatisé (pas de défilement horizontal en 390 px, clair/sombre) dans la CI · les captures seules ne protègent pas des régressions de mise en page
 - 2026-12-12 · traductions : audit automatique des `rx()` + export CSV pour relecteur, plutôt qu'une migration massive vers les fichiers de langue (risque élevé, gain faible)
+- 2026-12-13 · historique des mensualités daté au mois (pas au jour) · cohérent avec la facturation mensuelle ; un changement de tarif ne réécrit jamais le passé

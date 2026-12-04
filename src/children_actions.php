@@ -14,8 +14,9 @@ function children_handle_post(int $id): void
             post('transport_info') ?: null, post('activities') ?: null,
         ];
         if ($f[0] === '' || $f[1] === '') { flash(t('first_name') . ' ?', 'err'); redirect(url('children', ['a' => 'form', 'id' => $id])); }
-        if ($id && get_child($id)) {
+        if ($id && ($oldChild = get_child($id))) {
             q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=?,school_year=?,registration_fee=?,transport_fee=?,medical_notes=?,leave_reason=?,transport_info=?,activities=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
+            fee_record_change($id, (float)$oldChild['monthly_fee'], (float)$f[7]);
         } else {
             $reg = (int)post('reg_no') ?: next_reg_no();
             if (val('SELECT id FROM children WHERE creche_id=? AND reg_no=?', [cid(), $reg])) $reg = next_reg_no();

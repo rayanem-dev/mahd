@@ -11,7 +11,7 @@ $period = date('Y-m');
 $active = (int)val('SELECT COUNT(*) FROM children WHERE creche_id=? AND status="active"', [cid()]);
 $present = (int)val('SELECT COUNT(*) FROM attendance WHERE creche_id=? AND day=? AND check_in IS NOT NULL', [cid(), $today]);
 $stillHere = (int)val('SELECT COUNT(*) FROM attendance WHERE creche_id=? AND day=? AND check_in IS NOT NULL AND check_out IS NULL', [cid(), $today]);
-$due = (float)val('SELECT COALESCE(SUM(monthly_fee),0) FROM children WHERE creche_id=? AND status="active" AND enroll_date<=LAST_DAY(?)', [cid(), $today]);
+$due = fee_due_for_period($period, cid());
 $collected = (float)val('SELECT COALESCE(SUM(amount),0) FROM payments WHERE creche_id=? AND period=?', [cid(), $period]);
 $unpaidKids = rows('SELECT c.id, c.first_name, c.last_name, c.monthly_fee, COALESCE((SELECT SUM(amount) FROM payments p WHERE p.child_id=c.id AND p.period=?),0) paid
                     FROM children c WHERE c.creche_id=? AND c.status="active" AND c.monthly_fee>0 AND c.enroll_date<=LAST_DAY(?) HAVING paid < c.monthly_fee ORDER BY c.reg_no', [$period, cid(), $today]);
@@ -46,7 +46,7 @@ $attBars = []; foreach ($days14 as $d => $n) $attBars[] = [date('j', strtotime($
 $openDays = array_filter($days14, fn($n) => $n > 0); $attAvg = $openDays ? round(array_sum($openDays) / count($openDays), 1) : 0;
 $months6 = []; for ($i = 5; $i >= 0; $i--) $months6[date('Y-m', strtotime(date('Y-m-01') . " -$i months"))] = 0.0;
 foreach (rows('SELECT period, SUM(amount) s FROM payments WHERE creche_id=? AND period>=? GROUP BY period', [cid(), array_key_first($months6)]) as $r) if (isset($months6[$r['period']])) $months6[$r['period']] = (float)$r['s'];
-$cashBars = []; foreach ($months6 as $m => $v) $cashBars[] = [substr($m, 5, 2) . '/' . substr($m, 2, 2), $v, $m === $period];
+$cashBars = []; $cashTargets = []; foreach ($months6 as $m => $v) { $cashBars[] = [substr($m, 5, 2) . '/' . substr($m, 2, 2), $v, $m === $period]; $cashTargets[] = $m === $period ? $due : fee_due_for_period($m, cid()); }
 $ageRows = rows('SELECT CASE WHEN birth_date IS NULL THEN 4 WHEN TIMESTAMPDIFF(MONTH,birth_date,CURDATE())<12 THEN 0 WHEN TIMESTAMPDIFF(MONTH,birth_date,CURDATE())<24 THEN 1 WHEN TIMESTAMPDIFF(MONTH,birth_date,CURDATE())<36 THEN 2 ELSE 3 END b, COUNT(*) n FROM children WHERE creche_id=? AND status="active" GROUP BY b', [cid()]);
 $ageN = array_fill(0, 5, 0); foreach ($ageRows as $r) $ageN[(int)$r['b']] = (int)$r['n'];
 $ageParts = [[rx('Moins d\'1 an', 'أقل من سنة', 'Under 1'), $ageN[0]], ['1–2 ' . rx('ans', 'سنة', 'yrs'), $ageN[1]], ['2–3 ' . rx('ans', 'سنوات', 'yrs'), $ageN[2]], ['3+ ' . rx('ans', 'سنوات', 'yrs'), $ageN[3]]];
@@ -87,8 +87,8 @@ $unpaidSum = 0.0; foreach ($unpaidKids as $u) $unpaidSum += $u['monthly_fee'] - 
     <?= dv_bars($attBars) ?>
     <p class="muted small"><?= e(rx('Moyenne les jours d\'ouverture', 'المتوسط في أيام العمل', 'Average on open days')) ?> : <b><?= e($attAvg) ?></b></p></div>
   <div class="card"><h3>💶 <?= e(rx('Encaissements — 6 mois', 'التحصيلات — 6 أشهر', 'Collections — 6 months')) ?></h3>
-    <?= dv_bars($cashBars, $due, ' ' . setting('currency_label', 'DA')) ?>
-    <p class="muted small"><span class="dv-dash"></span> <?= e(rx('Objectif mensuel (mensualités actuelles)', 'الهدف الشهري (الاشتراكات الحالية)', 'Monthly target (current fees)')) ?> : <b><?= e(money($due)) ?></b></p></div>
+    <?= dv_bars($cashBars, $cashTargets, ' ' . setting('currency_label', 'DA')) ?>
+    <p class="muted small"><span class="dv-dash"></span> <?= e(rx('Objectif de chaque mois (tarifs en vigueur ce mois-là)', 'هدف كل شهر (الأسعار السارية في ذلك الشهر)', 'Each month\'s target (fees in force that month)')) ?> · <?= e(rx('ce mois', 'هذا الشهر', 'this month')) ?> : <b><?= e(money($due)) ?></b></p></div>
   <div class="card"><h3>🎈 <?= e(rx('Répartition par âge', 'التوزيع حسب العمر', 'Age breakdown')) ?></h3><?= dv_donut($ageParts, (string)$active) ?></div>
   <div class="card"><h3>👧👦 <?= e(rx('Filles / garçons', 'إناث / ذكور', 'Girls / boys')) ?></h3><?= dv_donut($genParts, (string)$active) ?></div>
 </div>

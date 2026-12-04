@@ -13,10 +13,11 @@ function dv_ring(float $pct, string $big, string $label, string $sub = '', strin
 }
 
 /** Histogramme. $data = [[label, value, highlight?], ...] ; $target = ligne pointillée (ou null). */
-function dv_bars(array $data, ?float $target = null, string $unit = ''): string
+function dv_bars(array $data, float|array|null $target = null, string $unit = ''): string
 {
     $n = max(1, count($data));
-    $max = max(1.0, $target ?? 0, ...array_map(fn($d) => (float)$d[1], $data ?: [[0, 0]]));
+    $tg = is_array($target) ? array_map('floatval', $target) : ($target !== null ? [(float)$target] : []);
+    $max = max(1.0, ...$tg, ...array_map(fn($d) => (float)$d[1], $data ?: [[0, 0]]));
     $W = 320; $H = 150; $base = 126; $top = 16; $gap = 6; $bw = ($W - $gap * ($n + 1)) / $n;
     $s = '<svg class="dv-bars" viewBox="0 0 ' . $W . ' ' . $H . '" preserveAspectRatio="none" role="img">';
     foreach ([0.5, 1] as $g) { $y = $base - ($base - $top) * $g; $s .= '<line class="g" x1="0" x2="' . $W . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"/>'; }
@@ -26,7 +27,10 @@ function dv_bars(array $data, ?float $target = null, string $unit = ''): string
             . '<rect class="b' . (!empty($d[2]) ? ' hi' : '') . '" x="' . round($x, 1) . '" y="' . round($y, 1) . '" width="' . round($bw, 1) . '" height="' . round(max($h, 1.5), 1) . '" rx="' . round(min(6, $bw / 2), 1) . '" style="animation-delay:' . ($i * 40) . 'ms"/>'
             . '<text class="l" x="' . round($x + $bw / 2, 1) . '" y="' . ($H - 6) . '" text-anchor="middle">' . e($d[0]) . '</text></g>';
     }
-    if ($target !== null && $target > 0) { $y = $base - ($base - $top) * ($target / $max); $s .= '<line class="tg" x1="0" x2="' . $W . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"/>'; }
+    if (is_array($target)) {   // un trait par barre : l'objectif de CE mois
+        foreach ($data as $i => $d) { $t = (float)($tg[$i] ?? 0); if ($t <= 0) continue; $x = $gap / 2 + $i * ($bw + $gap); $y = $base - ($base - $top) * ($t / $max);
+            $s .= '<line class="tg" x1="' . round($x, 1) . '" x2="' . round($x + $bw + $gap, 1) . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"><title>' . e(number_format($t, 0, ',', ' ') . $unit) . '</title></line>'; }
+    } elseif ($target !== null && $target > 0) { $y = $base - ($base - $top) * ($target / $max); $s .= '<line class="tg" x1="0" x2="' . $W . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"/>'; }
     return $s . '</svg>';
 }
 
