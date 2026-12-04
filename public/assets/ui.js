@@ -1,5 +1,5 @@
 /* Comportements d'interface déclarés par attributs data-* (la politique de contenu interdit les gestionnaires onclick="" en ligne).
-   data-autosubmit · data-confirm="texte" · data-print · data-select · data-nav-toggle · data-copy="texte" data-copied="message"
+   data-autosubmit · data-confirm="texte" · data-print · data-select · data-nav-toggle · data-copy="texte" data-copied="message" · data-goto + data-goto-value (liste déroulante qui ouvre une page) · data-req-unless
    data-invert="sélecteur" · data-color-to="id" · data-geo-to="id" data-geo-denied="message" */
 (function () {
   'use strict';
@@ -17,7 +17,8 @@
   });
   /* data-req-unless=".sel" : choisir un parent existant rend la saisie d'un nouveau facultative */
   d.addEventListener('change', function (e) {
-    var t = e.target; if (!t.getAttribute) return; var sel = t.getAttribute('data-req-unless'); if (!sel || !t.form) return;
+    var t = e.target; if (!t.getAttribute) return;
+    if (t.hasAttribute('data-goto') && t.value === t.getAttribute('data-goto-value')) { window.location.href = t.getAttribute('data-goto'); return; } var sel = t.getAttribute('data-req-unless'); if (!sel || !t.form) return;
     [].forEach.call(t.form.querySelectorAll(sel), function (i) { i.required = !t.value; });
   });
   d.addEventListener('submit', function (e) {
