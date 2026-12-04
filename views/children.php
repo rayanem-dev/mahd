@@ -33,11 +33,11 @@ if ($a === 'form') {
       <label><?= e(t('activities')) ?><input name="activities" value="<?= e($c['activities']) ?>"></label>
       <?php if (!$id): $allP = rows('SELECT id, full_name, phone FROM parents WHERE creche_id=? ORDER BY full_name', [cid()]); ?>
       <h3 class="span2" style="margin:8px 0 0">👪 <?= e(t('cp_block')) ?></h3>
-      <p class="span2 muted" style="margin:0"><?= e(t('cp_hint')) ?></p>
-      <?php if ($allP): ?><label class="span2"><?= e(t('cp_existing')) ?><select name="parent_id"><option value="">—</option><?php foreach ($allP as $ap): ?><option value="<?= (int)$ap['id'] ?>"><?= e($ap['full_name'] . ($ap['phone'] ? ' · ' . $ap['phone'] : '')) ?></option><?php endforeach; ?></select></label><?php endif; ?>
-      <label><?= e(t('cp_name')) ?><input name="p_name" autocomplete="off"></label>
+      <p class="span2 muted" style="margin:0"><?= e(rx('Obligatoire : il reçoit par défaut le droit de récupérer l\'enfant (pointage de sortie). Une autre personne peut être saisie librement à la sortie.', 'إجباري: يحق له استلام الطفل افتراضيا (تسجيل الخروج). يمكن كتابة شخص آخر عند الخروج.', 'Required: this parent may pick the child up by default (check-out). Anyone else can be typed freely at check-out.')) ?></p>
+      <?php if ($allP): ?><label class="span2"><?= e(t('cp_existing')) ?><select name="parent_id" data-req-unless=".preq"><option value="">—</option><?php foreach ($allP as $ap): ?><option value="<?= (int)$ap['id'] ?>"><?= e($ap['full_name'] . ($ap['phone'] ? ' · ' . $ap['phone'] : '')) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+      <label><?= e(t('cp_name')) ?> *<input name="p_name" class="preq" autocomplete="off" required></label>
       <label><?= e(t('relation')) ?><select name="p_relation"><option value="<?= e(t('father')) ?>"><?= e(t('father')) ?></option><option value="<?= e(t('mother')) ?>"><?= e(t('mother')) ?></option><option value="<?= e(t('other')) ?>"><?= e(t('other')) ?></option></select></label>
-      <label><?= e(t('phone')) ?><input name="p_phone" class="ltr" inputmode="tel" autocomplete="off"></label>
+      <label><?= e(t('phone')) ?> *<input name="p_phone" class="ltr preq" inputmode="tel" autocomplete="off" required></label>
       <label><?= e(t('email')) ?><input type="email" name="p_email" class="ltr" autocomplete="off"></label>
       <?php endif; ?>
       <label class="span2"><?= e(t('allergies')) ?><input name="allergies" value="<?= e($c['allergies']) ?>"></label>

@@ -15,6 +15,11 @@
     }
     if (t.getAttribute && t.getAttribute('data-color-to')) { var c = d.getElementById(t.getAttribute('data-color-to')); if (c) c.value = t.value; }
   });
+  /* data-req-unless=".sel" : choisir un parent existant rend la saisie d'un nouveau facultative */
+  d.addEventListener('change', function (e) {
+    var t = e.target; if (!t.getAttribute) return; var sel = t.getAttribute('data-req-unless'); if (!sel || !t.form) return;
+    [].forEach.call(t.form.querySelectorAll(sel), function (i) { i.required = !t.value; });
+  });
   d.addEventListener('submit', function (e) {
     var f = e.target, m = f.getAttribute && f.getAttribute('data-confirm');
     if (m && !window.confirm(m)) e.preventDefault();

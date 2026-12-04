@@ -101,9 +101,9 @@ $staff = rows('SELECT s.*, sa.check_in, sa.check_out FROM staff s LEFT JOIN staf
 $staffPresent = count(array_filter($staff, fn($s) => $s['check_in'] && !$s['check_out']));
 
 /** Sélecteur « qui dépose / récupère » : personnes autorisées + saisie libre. */
-function who_widget(int $childId): void
+function who_widget(int $childId, bool $first = false): void
 {
-    echo '<select name="by" class="by"><option value="">' . e(t('select_who')) . '</option>';
+    echo '<select name="by" class="by">' . ($first ? '' : '<option value="">' . e(t('select_who')) . '</option>');   // à la sortie : le parent principal est présélectionné
     foreach (pickups($childId) as $pk) echo '<option value="' . e($pk['name']) . '">' . e($pk['name']) . ($pk['rel'] ? ' (' . e($pk['rel']) . ')' : '') . '</option>';
     echo '</select><input name="by_other" class="by" placeholder="' . e(t('name_other')) . '">';
 }
@@ -175,7 +175,7 @@ function who_widget(int $childId): void
         <?php who_widget((int)$k['id']); ?><button class="btn small primary" name="act" value="in"><?= e(t('mark_in')) ?></button>
         <button class="btn small" name="act" value="sick">🤒</button><button class="btn small" name="act" value="excused" title="<?= e(t('excused')) ?>">✓</button>
       <?php elseif (!$k['check_out']): ?>
-        <?php who_widget((int)$k['id']); ?><button class="btn small" name="act" value="out"><?= e(t('mark_out')) ?></button>
+        <?php who_widget((int)$k['id'], true); ?><button class="btn small" name="act" value="out"><?= e(t('mark_out')) ?></button>
       <?php endif; ?>
       <?php if ($k['att_status'] !== null || $k['check_in']): ?><button class="btn small danger" name="act" value="reset" title="<?= e(t('reset')) ?>" data-confirm="<?= e(t('reset')) ?> ?">↺</button><?php endif; ?>
     </form>

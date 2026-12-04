@@ -52,3 +52,4 @@
 
 - 2026-12-15 · la paie reste saisie dans Personnel et est seulement affichée dans Dépenses (pas de double saisie) · pièces jointes de dépenses autorisées (choix du propriétaire), accessibles uniquement aux droits finance · supprimer une catégorie garde les lignes (sans catégorie)
 - 2026-12-15 · le paiement des salaires garde une seule page (Personnel) ; Dépenses y renvoie, pas de second formulaire
+- 2026-12-15 · parent + téléphone obligatoires à l'inscription (choix du propriétaire) ; un enfant garde toujours au moins un parent · un salaire est rangé dans Dépenses selon sa date de paiement
