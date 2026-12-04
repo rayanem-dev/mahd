@@ -34,3 +34,5 @@
 - 2026-12-06 · photos seulement (pas de vidéo), toute l'équipe peut envoyer, consentement saisi par la direction seule · volume et responsabilité maîtrisés
 - 2026-12-07 · code de crèche saisi à la connexion + lien personnalisé, e-mail toujours unique globalement · pas de liste publique de crèches (confidentialité entre clients) ; connexion sans code tolérée le temps de la transition
 - 2026-12-07 · « Propulsé par Mahd » en signature discrète sur PDF, reçus, e-mails et pages publiques · la crèche garde son identité, l'éditeur reste visible
+- 2026-12-08 · portail parents reste en lecture seule mais devient un vrai tableau de bord (accueil, menu, santé, photos) · valeur perçue par les parents sans surface d'écriture
+- 2026-12-08 · partage des photos : pas de lien public ; zip/partage pour les parents de l'enfant, WhatsApp préparé par la crèche · le contrôle d'accès et le consentement restent la règle
