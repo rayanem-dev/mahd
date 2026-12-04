@@ -34,6 +34,10 @@ if (is_post()) {
         redirect(url('parents', ['a' => 'form', 'id' => $id]));
     }
     if (post('act') === 'delete' && is_director()) {
+        if ((int)val('SELECT COUNT(*) FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE cp.parent_id=? AND c.creche_id=? AND (SELECT COUNT(*) FROM child_parent x WHERE x.child_id=c.id)=1', [$id, cid()]) > 0) {
+            flash(rx('Suppression refusée : ce parent est le seul responsable d\'un enfant. Ajoutez un autre parent à cet enfant d\'abord.', 'تعذر الحذف: هذا الولي هو المسؤول الوحيد عن طفل. أضف وليا آخر أولا.', 'Deletion refused: this parent is the only guardian of a child. Add another parent to that child first.'), 'err');
+            redirect(url('parents', ['a' => 'form', 'id' => $id]));
+        }
         q('DELETE FROM parents WHERE id=? AND creche_id=?', [$id, cid()]);
         flash(t('deleted'));
         redirect(url('parents'));

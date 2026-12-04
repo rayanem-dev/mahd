@@ -120,6 +120,9 @@ $e0 = $edit ?: ['id' => 0, 'category_id' => null, 'spent_on' => min($to, max($fr
   <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><?php if ($edit): ?><a class="btn" href="<?= e(url('expenses', ['m' => $month])) ?>"><?= e(t('cancel')) ?></a><?php endif; ?></div>
 </form>
 
+<?php $oth = rows('SELECT sp.paid_at, sp.amount, s.full_name FROM staff_payments sp JOIN staff s ON s.id=sp.staff_id AND s.creche_id=sp.creche_id WHERE sp.creche_id=? AND sp.period=? AND sp.paid_at NOT BETWEEN ? AND ?', [$cid, $month, $from, $to]); ?>
+<p class="muted small">ℹ️ <?= e(rx('Un salaire apparaît au mois de sa date de paiement (pas de la période payée).', 'يظهر الراتب في شهر تاريخ الدفع (وليس شهر الفترة المدفوعة).', 'A salary appears in the month of its payment date (not the period paid).')) ?>
+<?php foreach ($oth as $o): ?><br>↪ <?= e($o['full_name']) ?> — <?= money($o['amount']) ?> <?= e(rx('payé le', 'دُفع في', 'paid on')) ?> <a href="<?= e(url('expenses', ['m' => substr($o['paid_at'], 0, 7)])) ?>"><?= e($o['paid_at']) ?></a><?php endforeach; ?></p>
 <div class="card"><h3><?= e(rx('Dépenses du mois', 'مصاريف الشهر', 'Month expenses')) ?> — <?= e($label) ?></h3>
 <div class="tablewrap"><table><thead><tr><th><?= e(t('date')) ?></th><th><?= e(rx('Catégorie', 'الفئة', 'Category')) ?></th><th><?= e(rx('Détail', 'التفاصيل', 'Detail')) ?></th><th><?= e(t('amount')) ?></th><th></th></tr></thead><tbody>
 <?php foreach ($paid as $p): ?><tr><td><?= e($p['paid_at']) ?></td><td><span class="chip">👩‍🏫 <?= e(rx('Salaires', 'الرواتب', 'Salaries')) ?></span></td><td><?= e($p['full_name']) ?> <span class="muted"><?= e($p['period']) ?></span></td><td><?= money($p['amount']) ?></td><td><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => (int)$p['staff_id'], 'from' => 'expenses'])) ?>">↗</a></td></tr><?php endforeach; ?>

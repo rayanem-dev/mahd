@@ -18,6 +18,12 @@ function children_handle_post(int $id): void
             q('UPDATE children SET first_name=?,last_name=?,birth_date=?,gender=?,section=?,enroll_date=?,leave_date=?,monthly_fee=?,allergies=?,notes=?,status=?,school_year=?,registration_fee=?,transport_fee=?,medical_notes=?,leave_reason=?,transport_info=?,activities=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
             fee_record_change($id, (float)$oldChild['monthly_fee'], (float)$f[7]);
         } else {
+            /* Un enfant ne s'inscrit pas sans responsable joignable : parent existant, ou nom + téléphone */
+            $lp0 = (int)post('parent_id'); $okP = $lp0 && val('SELECT id FROM parents WHERE id=? AND creche_id=?', [$lp0, cid()]);
+            if (!$okP && (trim(post('p_name')) === '' || strlen(preg_replace('/\D/', '', post('p_phone'))) < 8)) {
+                flash(rx('Parent obligatoire : nom et téléphone (8 chiffres minimum), ou choisir un parent déjà enregistré.', 'الولي إجباري: الاسم والهاتف (8 أرقام على الأقل) أو اختر وليا مسجلا.', 'Parent required: name and phone (8 digits minimum), or pick an existing parent.'), 'err');
+                redirect(url('children', ['a' => 'form']));
+            }
             $reg = (int)post('reg_no') ?: next_reg_no();
             if (val('SELECT id FROM children WHERE creche_id=? AND reg_no=?', [cid(), $reg])) $reg = next_reg_no();
             q('INSERT INTO children (first_name,last_name,birth_date,gender,section,enroll_date,leave_date,monthly_fee,allergies,notes,status,school_year,registration_fee,transport_fee,medical_notes,leave_reason,transport_info,activities,creche_id,reg_no,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$f, cid(), $reg, new_code()]);
@@ -112,6 +118,10 @@ function children_handle_post(int $id): void
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'unlink' && get_child($id)) {
+        if ((int)val('SELECT COUNT(*) FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE cp.child_id=? AND c.creche_id=?', [$id, cid()]) <= 1) {
+            flash(rx('Un enfant doit garder au moins un parent : ajoutez-en un autre avant de retirer celui-ci.', 'يجب أن يبقى للطفل ولي واحد على الأقل: أضف وليا آخر قبل حذف هذا.', 'A child must keep at least one parent: add another before removing this one.'), 'err');
+            redirect(url('children', ['a' => 'file', 'id' => $id]));
+        }
         q('DELETE cp FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE cp.child_id=? AND cp.parent_id=? AND c.creche_id=?', [$id, (int)post('parent_id'), cid()]);
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
