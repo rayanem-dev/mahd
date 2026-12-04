@@ -8,6 +8,11 @@
   d.addEventListener('change', function (e) {
     var t = e.target;
     if (t.hasAttribute && t.hasAttribute('data-autosubmit') && t.form) t.form.submit();
+    if (t.hasAttribute && t.hasAttribute('data-fn-perms')) {   // fonction choisie : pré-coche ses droits (modifiables ensuite)
+      var o = t.options[t.selectedIndex], l = (o.getAttribute('data-perms') || '').split(',');
+      d.querySelectorAll('input[name="perms[]"]').forEach(function (c) { c.checked = l.indexOf(c.value) >= 0; });
+      var ed = d.getElementById('is_educator'); if (ed) ed.checked = o.getAttribute('data-educator') === '1';
+    }
     if (t.getAttribute && t.getAttribute('data-color-to')) { var c = d.getElementById(t.getAttribute('data-color-to')); if (c) c.value = t.value; }
   });
   d.addEventListener('submit', function (e) {

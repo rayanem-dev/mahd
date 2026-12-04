@@ -171,3 +171,6 @@ main{min-width:0}
 .mapbox .mapfb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font-weight:600}
 .mapbox .mapfb small{color:var(--muted);font-weight:400}
 .mapbox iframe{position:relative;width:100%;height:100%;border:0;display:block}
+/* Personnes et droits */
+.creds{border-color:var(--acc);background:var(--soft)}.creds-box{display:grid;gap:4px;font-size:1.05rem;background:var(--card);border:1px dashed var(--acc);border-radius:12px;padding:10px 14px}
+.perms{border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px}.perms legend{padding:0 6px;color:var(--muted)}.perms p{grid-column:1/-1;margin:0}

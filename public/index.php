@@ -5,13 +5,13 @@ ms_support_tick();   // coupe un accès support expiré avant toute lecture de l
 check_csrf();
 
 $page = $_GET['p'] ?? 'dashboard';
-$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo', 'logo'];
+$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'account', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo', 'logo'];
 if (!in_array($page, $pages, true)) { http_response_code(404); exit('404'); }
 
 
 $public = ['logo', 'photo', 'receipt', 'portal', 'portal_setup', 'login', 'logout', 'confidentialite', 'conditions', 'evaluation', 'forgot', 'reset'];
 if (!in_array($page, $public, true)) require_login();
-if (in_array($page, PAGES_DIRECTOR, true)) require_director();   // même liste que le menu
+if (!in_array($page, PAGES_SUPER, true) && !can_page($page)) { http_response_code(403); exit(t('forbidden')); }   // même règle que le menu
 if (!in_array($page, array_merge($public, ['creches']), true) && !cid()) redirect(url('creches'));
 
 /* Verrou de licence (clients non super, hors accès support) : suspendu = page de licence ; grâce = lecture seule (aucune écriture). */

@@ -17,7 +17,7 @@ $nav = array_filter($nav, fn($k) => can_page($k), ARRAY_FILTER_USE_KEY);   // ch
   <button class="burger" data-nav-toggle aria-label="menu">☰</button>
   <strong class="brand"><img src="<?= e(cr_logo_url(creche()) ?: (($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-mark.png')) ?>" alt="<?= e(creche()['name'] ?? 'Mahd') ?>" style="object-fit:contain;<?= cr_logo_url(creche()) ? 'background:#fff;border-radius:8px;padding:2px;max-width:90px' : '' ?>"> <span><?= e(creche()['name'] ?? t('app')) ?></span></strong>
   <span class="grow"></span>
-  <span class="muted"><?= e(user()['name']) ?></span>
+  <a class="muted" href="<?= e(url('account')) ?>" title="<?= e(rx('Mon compte', 'حسابي', 'My account')) ?>"><?= e(user()['name']) ?></a>
   <span id="install"></span>
   <a class="btn small" href="<?= e(url('logout')) ?>"><?= e(t('logout')) ?></a>
 </header>

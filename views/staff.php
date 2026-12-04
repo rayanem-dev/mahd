@@ -1,11 +1,12 @@
 <?php
-require_director();
+require_perm('finance');
 $a = $_GET['a'] ?? 'list';
 $id = (int)($_GET['id'] ?? 0);
 
 if (is_post()) {
     if (post('act') === 'save') {
         $f = [post('full_name'), post('phone') ?: null, post('job') ?: null, post('section') ?: null, (float)post('salary', '0'), post('hire_date') ?: null, post('status') === 'left' ? 'left' : 'active', isset($_POST['is_educator']) ? 1 : 0];
+        if (!$id) { redirect(url('users')); }   // la création d'une personne se fait dans Utilisateurs (accès + fiche ensemble)
         if ($f[0] === '') { flash(t('full_name') . ' ?', 'err'); redirect(url('staff', ['a' => 'form', 'id' => $id])); }
         if ($id && val('SELECT id FROM staff WHERE id=? AND creche_id=?', [$id, cid()])) {
             q('UPDATE staff SET full_name=?,phone=?,job=?,section=?,salary=?,hire_date=?,status=?,is_educator=? WHERE id=? AND creche_id=?', [...$f, $id, cid()]);
@@ -128,10 +129,10 @@ if ($a === 'recap') {
 }
 $thisMonth = date('Y-m');
 $paidMap = array_column(rows('SELECT staff_id, SUM(amount) amt FROM staff_payments WHERE creche_id=? AND period=? GROUP BY staff_id', [cid(), $thisMonth]), 'amt', 'staff_id');
-$list = rows('SELECT * FROM staff WHERE creche_id=? ORDER BY status, full_name', [cid()]);
+$list = rows('SELECT s.*, u.email login FROM staff s LEFT JOIN users u ON u.staff_id=s.id AND u.creche_id=s.creche_id WHERE s.creche_id=? ORDER BY s.status, s.full_name', [cid()]);
 $total = array_sum(array_map(fn($r) => $r['status'] === 'active' ? $r['salary'] : 0, $list));
 ?>
-<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><div class="row"><a class="btn" href="<?= e(url('staff', ['a' => 'recap'])) ?>"><?= e(t('sr_btn')) ?></a><a class="btn primary" href="<?= e(url('staff', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div></div>
+<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><div class="row"><a class="btn" href="<?= e(url('staff', ['a' => 'recap'])) ?>"><?= e(t('sr_btn')) ?></a><a class="btn primary" href="<?= e(url('users')) ?>#nouveau">+ <?= e(t('add')) ?></a></div></div>
 <p class="muted"><?= e(t('total_salaries')) ?> : <strong><?= e(money($total)) ?></strong></p>
 <p><input type="search" placeholder="<?= e(t('search')) ?>" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p>
 <div class="cards">
@@ -140,6 +141,7 @@ $total = array_sum(array_map(fn($r) => $r['status'] === 'active' ? $r['salary'] 
     <h3><?= e($s['full_name']) ?></h3>
     <div><span class="tag"><?= e($s['job'] ?: '—') ?></span> <?= $s['section'] ? '<span class="tag">' . e($s['section']) . '</span>' : '' ?></div>
     <div class="muted ltr"><?= e($s['phone']) ?></div>
+    <div class="muted small"><?= $s['login'] ? '🔑 <span class="ltr">' . e($s['login']) . '</span>' : e(rx('Pas d\'accès', 'بدون حساب', 'No login')) . ' · <a href="' . e(url('users', ['staff' => $s['id']])) . '#nouveau">' . e(rx('Créer l\'accès', 'إنشاء الحساب', 'Create login')) . '</a>' ?></div>
     <div><?= e(t('salary')) ?> : <strong><?= e(money($s['salary'])) ?></strong></div>
     <?php $sp = (float)($paidMap[$s['id']] ?? 0); ?>
     <div><span class="tag <?= $sp >= $s['salary'] && $s['salary'] > 0 ? 'ok' : 'bad' ?>"><?= e($sp >= $s['salary'] && $s['salary'] > 0 ? t('salary_paid') : t('salary_unpaid')) ?> · <?= e($thisMonth) ?></span></div>

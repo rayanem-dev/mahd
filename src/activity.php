@@ -106,10 +106,11 @@ function act_describe(string $page): ?array
             return ['action' => ['send' => 'message.send', 'send_queued' => 'message.send', 'dismiss' => 'message.dismiss', 'notice' => 'message.notice'][$act], 'entity' => 'parent', 'id' => $pid ?: null,
                     'label' => $act === 'notice' ? post('section') : $pn, 'detail' => $act === 'send' ? mb_substr(post('body'), 0, 80) : '', 'before' => null, 'table' => '', 'fields' => []];
         case 'users':
-            if (!in_array($act, ['save', 'delete'], true)) return null;
-            $b = $id ? row("SELECT id,name,email,role FROM users WHERE id=? AND creche_id=?", [$id, cid()]) : null;
-            return ['action' => $act === 'delete' ? 'user.delete' : ($b ? 'user.update' : 'user.create'), 'entity' => 'user', 'id' => $id ?: null, 'label' => $b['name'] ?? post('name'),
-                    'detail' => ($act === 'save' && ($_POST['password'] ?? '') !== '' ? ($b ? 'password ; ' : '') : ''), 'before' => $b, 'table' => 'users', 'fields' => ['name', 'email', 'role']];
+            if (!in_array($act, ['save', 'delete', 'creds'], true)) return null;
+            if (!$id) $id = (int)post('id');
+            $b = $id ? row("SELECT id,name,email,role,perms,contact_email FROM users WHERE id=? AND creche_id=?", [$id, cid()]) : null;
+            return ['action' => $act === 'delete' ? 'user.delete' : (($b || $act === 'creds') ? 'user.update' : 'user.create'), 'entity' => 'user', 'id' => $id ?: null, 'label' => $b['name'] ?? post('name'),
+                    'detail' => $act === 'creds' ? 'password (' . post('via') . ') ; ' : ($act === 'save' && ($_POST['password'] ?? '') !== '' ? ($b ? 'password ; ' : '') : ''), 'before' => $b, 'table' => 'users', 'fields' => ['name', 'email', 'role', 'perms', 'contact_email']];
         case 'settings':
             $b = creche() ?: [];
             $b['_settings'] = json_encode(array_column(rows('SELECT k,v FROM settings WHERE creche_id=? ORDER BY k', [cid()]), 'v', 'k'), JSON_UNESCAPED_UNICODE);
