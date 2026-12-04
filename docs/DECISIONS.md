@@ -36,3 +36,4 @@
 - 2026-12-07 · « Propulsé par Mahd » en signature discrète sur PDF, reçus, e-mails et pages publiques · la crèche garde son identité, l'éditeur reste visible
 - 2026-12-08 · portail parents reste en lecture seule mais devient un vrai tableau de bord (accueil, menu, santé, photos) · valeur perçue par les parents sans surface d'écriture
 - 2026-12-08 · partage des photos : pas de lien public ; zip/partage pour les parents de l'enfant, WhatsApp préparé par la crèche · le contrôle d'accès et le consentement restent la règle
+- 2026-12-09 · le parent peut ajouter la photo de profil de son enfant (seule écriture du portail) · l'équipe, elle, doit avoir l'autorisation photo ; la photo de profil n'entre dans aucun album ni publication

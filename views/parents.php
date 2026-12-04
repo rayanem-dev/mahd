@@ -72,18 +72,34 @@ if ($a === 'form') {
 }
 
 $s = trim((string)($_GET['s'] ?? ''));
-$sql = 'SELECT p.*, GROUP_CONCAT(CONCAT(c.first_name," ",c.last_name) SEPARATOR "، ") kids FROM parents p
-        LEFT JOIN child_parent cp ON cp.parent_id=p.id LEFT JOIN children c ON c.id=cp.child_id WHERE p.creche_id=?';
+$sql = 'SELECT p.*, pa.active pa_active, (pa.password_hash IS NOT NULL) pa_pw, pa.invite_expires pa_exp FROM parents p LEFT JOIN portal_accounts pa ON pa.parent_id=p.id AND pa.creche_id=p.creche_id WHERE p.creche_id=?';
 $params = [cid()];
-if ($s !== '') { $sql .= ' AND (p.full_name LIKE ? OR p.phone LIKE ?)'; array_push($params, "%$s%", "%$s%"); }
-$list = rows($sql . ' GROUP BY p.id ORDER BY p.full_name', $params);
+if ($s !== '') { $sql .= ' AND (p.full_name LIKE ? OR p.phone LIKE ? OR p.email LIKE ?)'; array_push($params, "%$s%", "%$s%", "%$s%"); }
+$list = rows($sql . ' ORDER BY p.full_name', $params);
+$kidsBy = [];
+foreach (rows("SELECT cp.parent_id, c.id, c.first_name, c.last_name, c.avatar, c.status FROM child_parent cp JOIN children c ON c.id=cp.child_id WHERE c.creche_id=? ORDER BY c.first_name", [cid()]) as $k) $kidsBy[(int)$k['parent_id']][] = $k;
+$nPortal = $nNoPhone = $nNoKid = 0;
+foreach ($list as $p) { if ($p['pa_active'] && $p['pa_pw']) $nPortal++; if (phone_digits($p['phone'] ?? '') === '') $nNoPhone++; if (empty($kidsBy[(int)$p['id']])) $nNoKid++; }
 ?>
-<div class="row between"><h1><?= e(t('parents')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><a class="btn primary" href="<?= e(url('parents', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div>
-<form class="row" method="get"><input type="hidden" name="p" value="parents"><input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search')) ?>" data-live=".card table tr" data-none="<?= e(t('live_none')) ?>" autocomplete="off"><button class="btn"><?= e(t('search')) ?></button></form>
-<div class="card"><table>
-<tr><th><?= e(t('full_name')) ?></th><th><?= e(t('phone')) ?></th><th><?= e(t('children')) ?></th><th></th></tr>
-<?php foreach ($list as $p): ?>
-<tr><td><?= e($p['full_name']) ?></td><td class="ltr"><?= e($p['phone']) ?></td><td><?= e($p['kids']) ?></td>
-<td class="row"><a class="btn small" href="<?= e(url('parents', ['a' => 'form', 'id' => $p['id']])) ?>"><?= e(t('edit')) ?></a>
-<a class="btn small" href="<?= e(url('messages', ['parent' => $p['id']])) ?>">💬</a></td></tr>
-<?php endforeach; ?></table></div>
+<div class="row between wrap"><h1>👪 <?= e(t('parents')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><a class="btn primary" href="<?= e(url('parents', ['a' => 'form'])) ?>">+ <?= e(t('add')) ?></a></div>
+<div class="stats"><div class="stat g"><b><?= $nPortal ?></b><?= e(rx('Espace parents actif', 'فضاء الأولياء مفعّل', 'Parent space active')) ?></div>
+  <div class="stat<?= $nNoPhone ? ' r' : '' ?>"><b><?= $nNoPhone ?></b><?= e(rx('Sans téléphone', 'بدون هاتف', 'No phone')) ?></div>
+  <div class="stat<?= $nNoKid ? ' r' : '' ?>"><b><?= $nNoKid ?></b><?= e(rx('Sans enfant lié', 'بدون طفل مرتبط', 'No child linked')) ?></div></div>
+<form class="row" method="get"><input type="hidden" name="p" value="parents"><input name="s" value="<?= e($s) ?>" placeholder="<?= e(t('search')) ?>" class="grow" data-live=".pcard" data-none="<?= e(t('live_none')) ?>" autocomplete="off"><button class="btn"><?= e(t('search')) ?></button></form>
+<div class="pgrid">
+<?php foreach ($list as $p): $ks = $kidsBy[(int)$p['id']] ?? []; $ph = phone_digits($p['phone'] ?? '') !== '';
+  $ps = !$p['pa_active'] && $p['pa_active'] !== null ? 'off' : ($p['pa_pw'] ? 'active' : ($p['pa_exp'] ? ($p['pa_exp'] > date('Y-m-d H:i:s') ? 'invited' : 'expired') : 'none')); ?>
+  <div class="card pcard">
+    <div class="row between" style="align-items:flex-start"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="av av-i" style="width:42px;height:42px;font-size:1.1rem"><?= e(mb_substr((string)$p['full_name'], 0, 1)) ?></span>
+      <div style="min-width:0"><strong><?= e($p['full_name']) ?></strong><div class="muted small"><?= e($p['job'] ?: '') ?></div></div></div>
+      <span class="tag <?= $ps === 'active' ? 'ok' : ($ps === 'invited' ? 'mid' : ($ps === 'none' ? '' : 'bad')) ?>" title="<?= e(t('pt_access')) ?>">👪 <?= e(['active' => rx('Actif', 'مفعّل', 'Active'), 'invited' => rx('Invité', 'مدعو', 'Invited'), 'expired' => rx('Invitation expirée', 'انتهت الدعوة', 'Invite expired'), 'off' => rx('Désactivé', 'معطّل', 'Disabled'), 'none' => rx('Pas de compte', 'بدون حساب', 'No account')][$ps]) ?></span></div>
+    <div class="row wrap top-gap" style="gap:6px">
+      <?php if ($ph): ?><a class="btn small" href="tel:<?= e(preg_replace('/[^\d+]/', '', $p['phone'])) ?>">📞 <span class="ltr"><?= e($p['phone']) ?></span></a>
+        <a class="btn small" style="background:#25a35a;border-color:#25a35a;color:#fff" target="_blank" rel="noopener" href="<?= e(wa_link($p['phone'], '')) ?>">💬 WhatsApp</a>
+      <?php else: ?><span class="tag mid">⚠ <?= e(t('cp_warn_phone')) ?></span><?php endif; ?>
+      <?php if (!empty($p['email'])): ?><a class="btn small" href="mailto:<?= e($p['email']) ?>">✉️</a><?php endif; ?></div>
+    <div class="top-gap"><?php foreach ($ks as $k): ?><a class="chiplink" href="<?= e(url('children', ['a' => 'file', 'id' => $k['id']])) ?>"><?= ph_avatar_html($k, 22) ?> <?= e(child_name($k)) ?></a> <?php endforeach; if (!$ks) echo '<span class="tag bad">⚠ ' . e(rx('Aucun enfant lié', 'لا يوجد طفل مرتبط', 'No child linked')) . '</span>'; ?></div>
+    <div class="row top-gap"><a class="btn small primary" href="<?= e(url('parents', ['a' => 'form', 'id' => $p['id']])) ?>"><?= e(t('edit')) ?></a><a class="btn small" href="<?= e(url('messages', ['parent' => $p['id']])) ?>">💬 <?= e(t('messages')) ?></a></div>
+  </div>
+<?php endforeach; if (!$list) echo '<p class="muted">' . e(t('none')) . '</p>'; ?>
+</div>

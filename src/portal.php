@@ -120,7 +120,7 @@ function pt_data(int $cid, int $pid): array
         if ($k['birth_date']) { $n = date('Y') . substr((string)$k['birth_date'], 4); if ($n < $today) $n = (date('Y') + 1) . substr((string)$k['birth_date'], 4); $bd = (int)((strtotime($n) - strtotime($today)) / 86400); }
         $ph = (int)($k['photo_level'] ?? 0) >= 1 ? ph_album($cid, (int)$k['id'], 120) : [];
         $stats = ['present' => $monthPres, 'open' => $openDays, 'rate' => $openDays ? min(1, $monthPres / $openDays) : null];
-        $out[] = ['stats' => $stats, 'vaccines' => $vac, 'birthday_in' => $bd, 'avatar' => $ph ? (int)$ph[0]['id'] : 0, 'photos_today' => count(array_filter($ph, fn($x) => $x['taken_on'] === $today)),
+        $out[] = ['stats' => $stats, 'vaccines' => $vac, 'birthday_in' => $bd, 'photos_today' => count(array_filter($ph, fn($x) => $x['taken_on'] === $today)),
                   'child' => $k, 'photos' => $ph, 'att' => $att, 'today' => $att && $att[0]['day'] === $today ? $att[0] : null, 'months' => $months];
     }
     $pays = rows("SELECT p.id, p.amount, p.paid_at, p.period, p.kind, c.first_name FROM payments p JOIN children c ON c.id=p.child_id AND c.creche_id=p.creche_id JOIN child_parent cp ON cp.child_id=c.id
