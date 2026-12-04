@@ -136,7 +136,7 @@ reports.php;Rapports;التقارير;Reports
 reports.php;"Choisissez un rapport : affichage à l'écran, puis export Excel ou PDF.";"اختر تقريرا: عرض على الشاشة ثم تصدير Excel أو PDF.";"Pick a report: view it on screen, then export to Excel or PDF."
 settings.php;"Logo refusé (PNG, JPEG ou WebP, 3 Mo max).";"الشعار مرفوض (PNG أو JPEG أو WebP، 3 م.ب كحد أقصى).";"Logo rejected (PNG, JPEG or WebP, 3 MB max)."
 settings.php;"Identité de la crèche";"هوية الحضانة";"Crèche identity"
-settings.php;"Votre logo et votre couleur apparaissent sur la page de connexion, l'en-tête, les reçus, les rapports PDF et les e-mails. « Propulsé par Mahd » reste en petit.";"يظهر شعارك ولونك في صفحة الدخول والرأس والوصولات وتقارير PDF والرسائل. يبقى «مدعوم من مهد» صغيرا.";"Your logo and colour appear on the login page, header, receipts, PDF reports and e-mails. “Powered by Mahd” stays small."
+settings.php;"Votre logo et votre couleur apparaissent sur la page de connexion, l'en-tête, les reçus, les rapports PDF et les e-mails. « Propulsé par Mahd » reste en petit.";"يظهر شعارك ولونك في صفحة الدخول والرأس والوصولات وتقارير PDF والرسائل. يبقى «مطور من مهد» صغيرا.";"Your logo and colour appear on the login page, header, receipts, PDF reports and e-mails. “Powered by Mahd” stays small."
 settings.php;"Logo (PNG, JPEG, WebP)";الشعار;"Logo (PNG, JPEG, WebP)"
 settings.php;"Retirer le logo";"إزالة الشعار";"Remove logo"
 settings.php;"Thème de la crèche";"سمة الحضانة";"Crèche theme"
@@ -183,7 +183,7 @@ users.php;"Relier à une fiche personnel existante";"ربط ببطاقة موظ�
 users.php;Fonctions;الوظائف;Functions
 users.php;"Nouvelle fonction";"وظيفة جديدة";"New function"
 users.php;"Droits cochés par défaut";"الحقوق الافتراضية";"Default rights"
-brand.php;"Propulsé par Mahd";"مدعوم من مهد";"Powered by Mahd"
+brand.php;"Propulsé par Mahd";"مطور من مهد";"Powered by Mahd"
 children_actions.php;"La photo de profil demande l'autorisation photo des parents (Photos → Autorisations).";"الصورة الشخصية تتطلب ترخيص الأولياء (الصور ← التراخيص).";"A profile photo needs the parents' photo consent (Photos → Consents)."
 perms.php;"Gérer les présences (enfants et personnel)";"إدارة الحضور (الأطفال والموظفون)";"Manage attendance (children and staff)"
 perms.php;"Gérer les enfants";"إدارة الأطفال";"Manage children"
@@ -199,7 +199,7 @@ perms.php;Assistante;مساعدة;Assistant
 perms.php;Cuisinière;طباخة;Cook
 perms.php;"Agent d'entretien";"عامل نظافة";Cleaner
 perms.php;Chauffeur;سائق;Driver
-perms.php;"Propulsé par Mahd";"مدعوم من مهد";"Powered by Mahd"
+perms.php;"Propulsé par Mahd";"مطور من مهد";"Powered by Mahd"
 photos.php;"Aucune photo";"لا صور";"No photos"
 photos.php;"Album des parents";"ألبوم الأولياء";"Parents' album"
 photos.php;"Album + médias de la crèche";"الألبوم + وسائط الحضانة";"Album + crèche media"

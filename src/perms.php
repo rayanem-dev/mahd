@@ -118,7 +118,7 @@ function pm_mail_html(array $c, string $name, string $login, string $pw, string 
         . '<table style="width:100%;border-collapse:collapse;background:#f7f8fd;border-radius:12px">' . ($fn !== '' ? $row($s['role'], $fn) : '') . $row($s['code'], (string)($c['slug'] ?? '')) . $row($s['login'], $login) . $row($s['pw'], $pw) . '</table>'
         . '<p style="text-align:center;margin:20px 0"><a href="' . $E(cr_login_url($c)) . '" style="background:' . $E($pri) . ';color:#fff;text-decoration:none;padding:12px 26px;border-radius:99px;font-weight:600;display:inline-block">' . $E($s['open']) . '</a></p>'
         . '<p style="font-size:12px;color:#6b7280;margin:0">' . $E($s['note']) . '</p></div>'
-        . '<div style="padding:10px;text-align:center;font-size:11px;color:#9aa0b4;border-top:1px solid #eef0f6">' . $E(rx('Propulsé par Mahd', 'مدعوم من مهد', 'Powered by Mahd')) . '</div></div>';
+        . '<div style="padding:10px;text-align:center;font-size:11px;color:#9aa0b4;border-top:1px solid #eef0f6">' . $E(rx('Propulsé par Mahd', 'مطور من مهد', 'Powered by Mahd')) . '</div></div>';
 }
 /** Envoie les accès par e-mail ; null = envoyé, sinon message d'erreur. */
 function pm_send_mail(array $c, string $to, string $name, string $login, string $pw, string $lang, string $fn = ''): ?string

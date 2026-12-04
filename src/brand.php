@@ -3,7 +3,7 @@ declare(strict_types=1);
 /* Identité d'une crèche : code de connexion (slug), logo, couleur. « Propulsé par Mahd » reste visible en petit partout où la crèche s'affiche.
    Le logo est public (il sert sur la page de connexion) ; il est ré-encodé en PNG (≤ 360×160) et rangé hors du web (storage/logos/<crèche>/). */
 
-function cr_powered(): string { return rx('Propulsé par Mahd', 'مدعوم من مهد', 'Powered by Mahd'); }
+function cr_powered(): string { return rx('Propulsé par Mahd', 'مطور من مهد', 'Powered by Mahd'); }
 function cr_slugify(string $name): string
 {
     $s = function_exists('iconv') ? (string)@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) : '';

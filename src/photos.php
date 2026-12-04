@@ -8,7 +8,7 @@ declare(strict_types=1);
    - fichiers hors du web (storage/photos/<crèche>/), servis uniquement après contrôle d'accès (views/photo.php) ; images ré-encodées en JPEG
      (ce qui retire aussi les métadonnées, GPS compris) avec une miniature. Toutes les requêtes portent creche_id. */
 
-const PH_TEXT_VERSION = 'v1-2026-12';
+const PH_TEXT_VERSION = 'v1.1-2026-12';
 const PH_MAX_FILE = 12 * 1024 * 1024;
 const PH_MAX_BATCH = 15;
 
@@ -27,7 +27,7 @@ function ph_consent_text(?string $lang = null): array
     $lang = $lang ?? lang();
     $T = [
     'fr' => ['Autorisation de prise et d\'utilisation de photographies de mon enfant', [
-        'Je soussigné(e), parent ou représentant légal de l\'enfant désigné ci-dessous, déclare avoir été informé(e) que la crèche prend des photographies de mon enfant dans le cadre de ses activités éducatives et de la vie quotidienne.',
+        'Je soussigné(e), parent ou représentant légal de l\'enfant désigné ci-dessus, déclare avoir été informé(e) que la crèche prend des photographies de mon enfant dans le cadre de ses activités éducatives et de la vie quotidienne.',
         'Ces photographies sont des données à caractère personnel concernant un mineur ; elles sont traitées conformément à la législation algérienne sur la protection des personnes physiques à l\'égard du traitement des données à caractère personnel (loi n° 18-07).',
         'Les photographies sont conservées de façon sécurisée dans l\'application Mahd, accessibles uniquement au personnel de la crèche et aux parents de l\'enfant concerné, avec leur compte personnel. Elles ne sont ni vendues, ni cédées à des tiers, ni utilisées pour de la publicité ciblée.',
         'Mon choix est libre et n\'a aucune incidence sur l\'accueil de mon enfant. Je peux le modifier ou le retirer à tout moment, par simple demande à la direction : mon enfant est alors retiré de toutes les photos conservées et les photos où il est seul sont supprimées. Une publication déjà diffusée sur un support public pourra être retirée par la crèche sur demande, sans pouvoir être rappelée auprès de tiers qui l\'auraient déjà copiée.',
@@ -35,7 +35,7 @@ function ph_consent_text(?string $lang = null): array
         ['Je n\'autorise aucune photographie de mon enfant.', 'J\'autorise les photographies de mon enfant, visibles uniquement par la crèche et par moi-même (album privé des parents).', 'J\'autorise en plus la publication de photographies de mon enfant sur les supports de la crèche (réseaux sociaux, site, affichage, brochures).'],
         'Nom du parent / représentant légal', 'Date et signature', 'Enfant', 'Fait à ______________, le ____ / ____ / ________'],
     'ar' => ['ترخيص بالتقاط واستعمال صور طفلي', [
-        'أنا الموقّع(ة) أدناه، ولي أمر الطفل المذكور أدناه أو ممثله القانوني، أصرّح بأنني أُعلمت بأن الحضانة تلتقط صورًا لطفلي في إطار أنشطتها التربوية وحياته اليومية.',
+        'أنا الموقّع(ة) أدناه، ولي أمر الطفل المذكور أعلاه أو ممثله القانوني، أصرّح بأنني أُعلمت بأن الحضانة تلتقط صورًا لطفلي في إطار أنشطتها التربوية وحياته اليومية.',
         'هذه الصور معطيات ذات طابع شخصي تخصّ قاصرًا، وتُعالج وفق التشريع الجزائري المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي (القانون رقم 18-07).',
         'تُحفظ الصور بشكل آمن في تطبيق «مهد»، ولا يطّلع عليها إلا موظفو الحضانة وأولياء الطفل المعني بحسابهم الشخصي. لا تُباع ولا تُحال إلى الغير ولا تُستعمل في إعلانات موجّهة.',
         'اختياري حرّ ولا أثر له على استقبال طفلي. يمكنني تعديله أو سحبه في أي وقت بطلب بسيط إلى الإدارة: عندئذ يُحذف طفلي من كل الصور المحفوظة وتُمحى الصور التي يظهر فيها وحده. أما ما نُشر سابقًا على وسيط عمومي فيمكن للحضانة سحبه عند الطلب دون أن تستطيع استرجاعه ممن نسخه.',
@@ -43,7 +43,7 @@ function ph_consent_text(?string $lang = null): array
         ['لا أسمح بأي صورة لطفلي.', 'أسمح بالتقاط صور لطفلي لا يراها إلا فريق الحضانة وأنا (ألبوم خاص بالأولياء).', 'أسمح كذلك بنشر صور طفلي على وسائط الحضانة (مواقع التواصل، الموقع، اللوحات، المطويات).'],
         'اسم الولي / الممثل القانوني', 'التاريخ والإمضاء', 'الطفل', 'حرّر في ______________، بتاريخ ____ / ____ / ________'],
     'en' => ['Authorisation to take and use photographs of my child', [
-        'I, the undersigned, parent or legal guardian of the child named below, declare that I have been informed that the nursery takes photographs of my child as part of its educational activities and daily life.',
+        'I, the undersigned, parent or legal guardian of the child named above, declare that I have been informed that the nursery takes photographs of my child as part of its educational activities and daily life.',
         'These photographs are personal data concerning a minor and are processed in accordance with Algerian law on the protection of individuals with regard to personal data processing (Law No. 18-07).',
         'Photographs are stored securely in the Mahd application and are accessible only to nursery staff and to the parents of the child concerned, through their personal account. They are never sold, passed to third parties or used for targeted advertising.',
         'My choice is free and has no effect on my child\'s place. I may change or withdraw it at any time by asking the management: my child is then removed from all stored photographs and photographs showing only my child are deleted. Content already published on a public medium can be taken down by the nursery on request, but cannot be recalled from third parties who already copied it.',
