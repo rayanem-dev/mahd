@@ -80,3 +80,49 @@ function ex_month(int $cid, string $month): array
     $in = (float)val('SELECT COALESCE(SUM(amount),0) FROM payments WHERE creche_id=? AND paid_at BETWEEN ? AND ?', [$cid, $a, $b]);
     return ['other' => $oth, 'salaries' => $sal, 'out' => $oth + $sal, 'in' => $in, 'result' => $in - $oth - $sal];
 }
+
+/** Salaires du mois « AAAA-MM » : personnel actif avec salaire, déjà payé et reste dû (même source que la page Personnel). */
+function ex_salary_due(int $cid, string $month): array
+{
+    $paid = array_column(rows('SELECT staff_id, SUM(amount) amt FROM staff_payments WHERE creche_id=? AND period=? GROUP BY staff_id', [$cid, $month]), 'amt', 'staff_id');
+    $out = [];
+    foreach (rows("SELECT id, full_name, job, salary, hire_date FROM staff WHERE creche_id=? AND status='active' ORDER BY full_name", [$cid]) as $s) {
+        if ($s['hire_date'] && substr($s['hire_date'], 0, 7) > $month) continue;   // pas encore embauché ce mois-là
+        $p = (float)($paid[$s['id']] ?? 0); $sal = (float)$s['salary'];
+        $out[] = ['id' => (int)$s['id'], 'name' => $s['full_name'], 'job' => (string)$s['job'], 'salary' => $sal, 'paid' => $p, 'rest' => max(0.0, $sal - $p)];
+    }
+    return $out;
+}
+/** Retards : mois précédents (12 max) non soldés. On ne remonte pas avant l'embauche ni avant la création de la fiche (sans date d'embauche) ni avant le premier salaire jamais saisi dans la crèche (sinon tout l'historique d'avant l'usage de Mahd serait « en retard »). */
+function ex_salary_arrears(int $cid, string $month): array
+{
+    $first = val('SELECT MIN(period) FROM staff_payments WHERE creche_id=?', [$cid]);
+    if (!$first) return [];
+    $paid = []; foreach (rows('SELECT staff_id, period, SUM(amount) amt FROM staff_payments WHERE creche_id=? GROUP BY staff_id, period', [$cid]) as $r) $paid[$r['staff_id'] . '|' . $r['period']] = (float)$r['amt'];
+    $out = [];
+    foreach (rows("SELECT id, full_name, salary, hire_date, created_at FROM staff WHERE creche_id=? AND status='active' AND salary>0 ORDER BY full_name", [$cid]) as $s) {
+        $from = max((string)$first, substr((string)($s['hire_date'] ?: $s['created_at']), 0, 7), date('Y-m', strtotime($month . '-01 -12 month')));
+        for ($m = date('Y-m', strtotime($month . '-01 -1 month')); $m >= $from; $m = date('Y-m', strtotime($m . '-01 -1 month'))) {
+            $rest = (float)$s['salary'] - ($paid[$s['id'] . '|' . $m] ?? 0);
+            if ($rest > 0.005) $out[] = ['id' => (int)$s['id'], 'name' => $s['full_name'], 'period' => $m, 'rest' => $rest];
+        }
+    }
+    usort($out, fn($x, $y) => [$x['period'], $x['name']] <=> [$y['period'], $y['name']]);
+    return $out;
+}
+/** Garde-fou : sans $extra, on refuse de dépasser le salaire de la période (évite les doubles paiements). */
+function ex_salary_over(int $cid, int $staffId, string $period, float $amount): bool
+{
+    $sal = (float)val('SELECT salary FROM staff WHERE id=? AND creche_id=?', [$staffId, $cid]);
+    $paid = (float)val('SELECT COALESCE(SUM(amount),0) FROM staff_payments WHERE creche_id=? AND staff_id=? AND period=?', [$cid, $staffId, $period]);
+    return $sal > 0 && $paid + $amount > $sal + 0.005;
+}
+function ex_salary_pay(int $cid, int $staffId, string $period, float $amount, string $method, string $date, bool $extra = false): bool
+{
+    $s = row('SELECT id, full_name FROM staff WHERE id=? AND creche_id=?', [$staffId, $cid]);
+    if (!$s || $amount <= 0 || !preg_match('/^\d{4}-\d{2}$/', $period) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return false;
+    if (!$extra && ex_salary_over($cid, $staffId, $period, $amount)) return false;
+    q('INSERT INTO staff_payments (creche_id,staff_id,period,amount,paid_at,method) VALUES (?,?,?,?,?,?)', [$cid, $staffId, $period, round($amount, 2), $date, in_array($method, ['cash', 'transfer', 'cheque'], true) ? $method : 'cash']);
+    act_log('staff.pay', 'staff', $staffId, $s['full_name'] . ' ' . $period . ' ' . $amount);
+    return true;
+}

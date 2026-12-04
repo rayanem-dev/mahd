@@ -19,7 +19,9 @@ if (is_post()) {
     if (post('act') === 'pay_salary') {
         $sx = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [$id, cid()]);
         $amount = (float)post('amount');
-        if ($sx && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
+        if ($sx && $amount > 0 && !isset($_POST['extra']) && preg_match('/^\d{4}-\d{2}$/', post('period')) && ex_salary_over(cid(), $id, post('period'), $amount)) {
+            flash(rx('Refusé : ce paiement dépasse le salaire de la période (déjà payé ou montant trop élevé). Pour une prime ou une avance, cochez « Paiement supplémentaire ».', 'مرفوض: الدفعة تتجاوز راتب الفترة (مدفوع مسبقا أو مبلغ كبير). للمنحة أو السلفة فعّل «دفعة إضافية».', 'Refused: this payment exceeds the salary for the period (already paid or amount too high). For a bonus or advance, tick “Extra payment”.'), 'err');
+        } elseif ($sx && $amount > 0 && preg_match('/^\d{4}-\d{2}$/', post('period'))) {
             q('INSERT INTO staff_payments (creche_id,staff_id,period,amount,paid_at,method,note) VALUES (?,?,?,?,?,?,?)',
                 [cid(), $id, post('period'), $amount, post('paid_at') ?: date('Y-m-d'), in_array(post('method'), ['cash', 'transfer', 'cheque'], true) ? post('method') : 'cash', post('note') ?: null]);
             flash(t('saved'));
@@ -69,9 +71,11 @@ if ($a === 'pay') {
     <p class="muted"><?= e(t('salary')) ?> : <strong><?= e(money($s['salary'])) ?></strong></p>
     <form method="post" class="card row wrap"><?= csrf_field() ?><input type="hidden" name="act" value="pay_salary">
       <input type="month" name="period" value="<?= e(date('Y-m')) ?>" required>
-      <input type="number" name="amount" min="1" value="<?= (int)$s['salary'] ?>" required>
+      <?php $restNow = max(0, (float)$s['salary'] - (float)val('SELECT COALESCE(SUM(amount),0) FROM staff_payments WHERE staff_id=? AND creche_id=? AND period=?', [$id, cid(), date('Y-m')])); ?>
+      <input type="number" step="0.01" name="amount" min="0.01" value="<?= e($restNow > 0 ? $restNow : '') ?>" placeholder="<?= e(rx('déjà soldé', 'مسدد', 'settled')) ?>" required>
       <select name="method"><option value="cash"><?= e(t('cash')) ?></option><option value="transfer"><?= e(t('transfer')) ?></option><option value="cheque"><?= e(t('cheque')) ?></option></select>
       <input type="date" name="paid_at" value="<?= e(date('Y-m-d')) ?>">
+      <label class="check"><input type="checkbox" name="extra"> <?= e(rx('Paiement supplémentaire (prime, avance)', 'دفعة إضافية (منحة، سلفة)', 'Extra payment (bonus, advance)')) ?></label>
       <button class="btn primary"><?= e(t('pay_salary')) ?></button> <a class="btn" href="<?= e(url(isset($_GET['from']) ? 'expenses' : 'staff')) ?>"><?= e(t('cancel')) ?></a>
     </form>
     <p><a class="btn sm" href="<?= e(url('expenses')) ?>">💸 <?= e(rx('Voir dans Dépenses', 'عرض في المصاريف', 'See in Expenses')) ?></a></p>

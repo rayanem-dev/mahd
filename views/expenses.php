@@ -41,6 +41,15 @@ if (is_post()) {
         if ($old) { ex_drop_file($cid, $old['attachment'], $old['attach_ext']); q('DELETE FROM expenses WHERE id=? AND creche_id=?', [$id, $cid]); act_log('expense.delete', 'expense', $id, ($old['supplier'] ?: $old['note'] ?: '') . ' ' . $old['amount']); flash(t('deleted')); }
         $back();
     }
+    if ($act === 'sal_pay') {   // paiement de salaires depuis la liste (même table que Personnel)
+        $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', post('paid_at')) ? post('paid_at') : date('Y-m-d'); $meth = $method(post('method')); $n = 0; $pay = (string)($_POST['pay'] ?? '');
+        if ($pay === 'all') { foreach (ex_salary_due($cid, $month) as $r) if ($r['rest'] > 0) $n += ex_salary_pay($cid, $r['id'], $month, $r['rest'], $meth, $d) ? 1 : 0; }
+        elseif (ctype_digit($pay)) { $amt = round((float)str_replace(',', '.', (string)($_POST['amt'][$pay] ?? '')), 2); $n += ex_salary_pay($cid, (int)$pay, $month, $amt, $meth, $d) ? 1 : 0; }
+        elseif (preg_match('/^(\d+)\|(\d{4}-\d{2})$/', (string)($_POST['arr'] ?? ''), $mm)) {   // retard : on règle le reste calculé côté serveur
+            foreach (ex_salary_arrears($cid, $month) as $r) if ($r['id'] === (int)$mm[1] && $r['period'] === $mm[2]) $n += ex_salary_pay($cid, $r['id'], $r['period'], $r['rest'], $meth, $d) ? 1 : 0;
+        }
+        flash($n ? t('saved') : t('amount') . ' ?', $n ? 'ok' : 'err'); $back(['a' => 'salaries']);
+    }
     if ($act === 'rec_toggle' && $id) { q('UPDATE expense_recurring SET active=1-active WHERE id=? AND creche_id=?', [$id, $cid]); $back(); }
     if ($act === 'rec_delete' && $id) { q('DELETE FROM expense_recurring WHERE id=? AND creche_id=?', [$id, $cid]); q('UPDATE expenses SET recurring_id=NULL WHERE recurring_id=? AND creche_id=?', [$id, $cid]); $back(); }
     if ($act === 'cat_add' && post('name') !== '') { q('INSERT IGNORE INTO expense_categories (creche_id,name,sort) VALUES (?,?,?)', [$cid, mb_substr(post('name'), 0, 80), 99]); flash(t('saved')); $back(); }
@@ -106,11 +115,29 @@ $e0 = $edit ?: ['id' => 0, 'category_id' => null, 'spent_on' => min($to, max($fr
 <details class="card"><summary><b>💵 <?= e(t('pay_salary')) ?></b> <span class="muted">— <?= e(rx('même page que Personnel', 'نفس صفحة الموظفين', 'same page as Staff')) ?></span></summary>
 <div class="row wrap"><?php foreach (rows("SELECT id, full_name FROM staff WHERE creche_id=? AND status='active' ORDER BY full_name", [$cid]) as $sx): ?><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => (int)$sx['id'], 'from' => 'expenses'])) ?>"><?= e($sx['full_name']) ?></a><?php endforeach; ?></div></details>
 
+<?php if ($a === 'salaries'):
+  $due = ex_salary_due($cid, $month); $arr = ex_salary_arrears($cid, $month); $restAll = array_sum(array_column($due, 'rest')); ?>
+<form method="post" class="card" id="exform"><?= csrf_field() ?><input type="hidden" name="act" value="sal_pay">
+  <h3>💵 <?= e(rx('Salaires du personnel', 'رواتب الموظفين', 'Staff salaries')) ?> — <?= e($label) ?></h3>
+  <div class="row wrap"><label><?= e(t('date')) ?> <input type="date" name="paid_at" value="<?= e(date('Y-m-d')) ?>"></label>
+    <label><?= e(t('method')) ?> <select name="method"><?php foreach (ex_methods() as $k => $v): ?><option value="<?= e($k) ?>"><?= e($v) ?></option><?php endforeach; ?></select></label>
+    <?php if ($restAll > 0): ?><button class="btn primary" name="pay" value="all" data-confirm="<?= e(rx('Payer tous les restes dus de ce mois ?', 'دفع كل المتبقي لهذا الشهر؟', 'Pay every remaining amount for this month?')) ?>">✔ <?= e(rx('Tout payer', 'دفع الكل', 'Pay all')) ?> (<?= money($restAll, true) ?>)</button><?php endif; ?></div>
+  <div class="tablewrap"><table><thead><tr><th><?= e(t('full_name')) ?></th><th><?= e(t('salary')) ?></th><th><?= e(rx('Déjà payé', 'المدفوع', 'Paid')) ?></th><th><?= e(rx('Reste dû', 'المتبقي', 'Remaining')) ?></th><th><?= e(t('amount')) ?></th><th></th></tr></thead><tbody>
+  <?php foreach ($due as $r): ?><tr><td><?= e($r['name']) ?><br><span class="muted small"><?= e($r['job']) ?></span></td>
+    <?php if ($r['salary'] <= 0): ?><td colspan="4" class="muted"><?= e(rx('Salaire non défini', 'الراتب غير محدد', 'Salary not set')) ?></td><td><a class="btn sm" href="<?= e(url('staff', ['a' => 'form', 'id' => $r['id']])) ?>">✏️</a></td>
+    <?php elseif ($r['rest'] <= 0): ?><td><?= money($r['salary']) ?></td><td><?= money($r['paid']) ?></td><td colspan="2"><span class="tag ok">✓ <?= e(rx('payé', 'مدفوع', 'paid')) ?></span></td><td><a class="btn sm" href="<?= e(url('staff', ['a' => 'pay', 'id' => $r['id'], 'from' => 'expenses'])) ?>">↗</a></td>
+    <?php else: ?><td><?= money($r['salary']) ?></td><td><?= money($r['paid']) ?></td><td><b><?= money($r['rest']) ?></b></td><td><input type="number" step="0.01" min="0.01" name="amt[<?= (int)$r['id'] ?>]" value="<?= e($r['rest']) ?>" style="width:7.5em"></td><td><button class="btn sm primary" name="pay" value="<?= (int)$r['id'] ?>"><?= e(rx('Payer', 'دفع', 'Pay')) ?></button></td><?php endif; ?></tr>
+  <?php endforeach; if (!$due): ?><tr><td colspan="6" class="muted">—</td></tr><?php endif; ?></tbody></table></div>
+  <?php if ($arr): ?><h3>⏳ <?= e(rx('Mois précédents non soldés', 'أشهر سابقة غير مسددة', 'Previous months not settled')) ?></h3>
+  <div class="tablewrap"><table><tbody><?php foreach ($arr as $r): ?><tr><td><?= e($r['name']) ?></td><td><?= e($r['period']) ?></td><td><b><?= money($r['rest']) ?></b></td><td><button class="btn sm" name="arr" value="<?= (int)$r['id'] ?>|<?= e($r['period']) ?>"><?= e(rx('Régler', 'تسوية', 'Settle')) ?></button></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+  <p class="muted small"><?= e(rx('Mêmes données que la page Personnel : un paiement saisi ici y apparaît aussi.', 'نفس بيانات صفحة الموظفين: أي دفعة هنا تظهر هناك.', 'Same data as the Staff page: a payment entered here shows there too.')) ?> <a href="<?= e(url('expenses', ['m' => $month])) ?>">← <?= e(rx('Autre dépense', 'مصروف آخر', 'Other expense')) ?></a></p>
+</form>
+<?php else: ?>
 <form method="post" enctype="multipart/form-data" class="card grid2" id="exform"><?= csrf_field() ?><input type="hidden" name="act" value="save"><input type="hidden" name="id" value="<?= (int)$e0['id'] ?>">
   <h3 class="span2"><?= e($edit ? t('edit') : rx('Ajouter une dépense', 'إضافة مصروف', 'Add an expense')) ?></h3>
   <label><?= e(t('date')) ?><input type="date" name="spent_on" value="<?= e($e0['spent_on']) ?>" required></label>
   <label><?= e(t('amount')) ?> (<?= e($sym) ?>)<input type="number" step="0.01" min="0.01" name="amount" value="<?= e($e0['amount']) ?>" required></label>
-  <label><?= e(rx('Catégorie', 'الفئة', 'Category')) ?><select name="category_id"><option value="">—</option><?php foreach ($cats as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (int)$e0['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
+  <label><?= e(rx('Catégorie', 'الفئة', 'Category')) ?><select name="category_id" data-goto-value="__sal" data-goto="<?= e(url('expenses', ['a' => 'salaries', 'm' => $month])) ?>"><option value="">—</option><option value="__sal">💵 <?= e(rx('Salaires du personnel', 'رواتب الموظفين', 'Staff salaries')) ?></option><?php foreach ($cats as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (int)$e0['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
   <label><?= e(rx('…ou nouvelle catégorie', '…أو فئة جديدة', '…or new category')) ?><input name="new_cat" maxlength="80"></label>
   <label><?= e(rx('Fournisseur / bénéficiaire', 'المورد / المستفيد', 'Supplier / payee')) ?><input name="supplier" maxlength="150" value="<?= e($e0['supplier']) ?>"></label>
   <label><?= e(t('method')) ?><select name="method"><?php foreach (ex_methods() as $k => $v): ?><option value="<?= e($k) ?>" <?= $e0['method'] === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
@@ -119,6 +146,7 @@ $e0 = $edit ?: ['id' => 0, 'category_id' => null, 'spent_on' => min($to, max($fr
   <?php if (!$edit): ?><label class="check span2"><input type="checkbox" name="repeat"> <?= e(rx('Répéter chaque mois (loyer, abonnement…)', 'تكرار كل شهر (إيجار، اشتراك…)', 'Repeat every month (rent, subscription…)')) ?></label><?php endif; ?>
   <div class="span2 row"><button class="btn primary"><?= e(t('save')) ?></button><?php if ($edit): ?><a class="btn" href="<?= e(url('expenses', ['m' => $month])) ?>"><?= e(t('cancel')) ?></a><?php endif; ?></div>
 </form>
+<?php endif; ?>
 
 <?php $oth = rows('SELECT sp.paid_at, sp.amount, s.full_name FROM staff_payments sp JOIN staff s ON s.id=sp.staff_id AND s.creche_id=sp.creche_id WHERE sp.creche_id=? AND sp.period=? AND sp.paid_at NOT BETWEEN ? AND ?', [$cid, $month, $from, $to]); ?>
 <p class="muted small">ℹ️ <?= e(rx('Un salaire apparaît au mois de sa date de paiement (pas de la période payée).', 'يظهر الراتب في شهر تاريخ الدفع (وليس شهر الفترة المدفوعة).', 'A salary appears in the month of its payment date (not the period paid).')) ?>

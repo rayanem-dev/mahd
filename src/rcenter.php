@@ -25,7 +25,7 @@ function rx_catalog(): array
         'unpaid_aging' => $c('money', ['Impayés avec ancienneté', 'المتأخرات حسب القدم', 'Unpaid fees by age'], ['Mensualités impayées par enfant, plus ancien mois, promesses : pour les relances', 'اشتراكات غير مدفوعة لكل طفل وأقدم شهر والوعود', 'Unpaid monthly fees per child, oldest month, promises: for reminders'], [], 'rxb_unpaid_aging'),
         'cash_period' => $c('money', ['Encaissements d\'une période', 'المقبوضات خلال فترة', 'Payments received'], ['Tous les paiements reçus, par jour, type et mode, avec totaux', 'كل المدفوعات حسب اليوم والنوع والطريقة مع المجاميع', 'All payments received, by day, type and method, with totals'], ['from', 'to'], 'rxb_cash_period'),
         'financial' => $c('money', ['Bilan mensuel et annuel', 'الحصيلة الشهرية والسنوية', 'Monthly and yearly balance'], ['Dû, encaissé, taux de recouvrement, salaires payés et solde, mois par mois', 'المستحق والمقبوض ونسبة التحصيل والأجور والرصيد شهريا', 'Due, collected, collection rate, salaries paid and balance, month by month'], ['year'], 'rxb_financial'),
-        'expenses_list' => $c('money', ['Dépenses d\'une période', 'المصاريف خلال فترة', 'Expenses over a period'], ['Toutes les dépenses (hors salaires) par date et catégorie, avec totaux', 'كل المصاريف (دون الأجور) حسب التاريخ والفئة', 'All expenses (excluding salaries) by date and category, with totals'], ['from', 'to'], 'rxb_expenses_list'),
+        'expenses_list' => $c('money', ['Dépenses d\'une période', 'المصاريف خلال فترة', 'Expenses over a period'], ['Toutes les dépenses, salaires du personnel compris, par date et catégorie, avec totaux', 'كل المصاريف بما فيها رواتب الموظفين حسب التاريخ والفئة', 'All expenses, staff salaries included, by date and category, with totals'], ['from', 'to'], 'rxb_expenses_list'),
         'payroll' => $c('staff', ['État des salaires', 'كشف الأجور', 'Payroll status'], ['Qui est payé, qui ne l\'est pas, pour un mois', 'من تقاضى أجره ومن لم يتقاضه خلال شهر', 'Who is paid and who is not, for a month'], ['month'], 'rxb_payroll'),
         'staff_ratio' => $c('staff', ['Ratio enfants par éducatrice', 'نسبة الأطفال لكل مربية', 'Children per educator'], ['Jour par jour : enfants présents, éducatrices présentes, ratio et dépassements', 'يوما بيوم: الأطفال والمربيات والنسبة', 'Day by day: children present, educators present, ratio'], ['month'], 'rxb_staff_ratio'),
         'allergies' => $c('health', ['Allergies et notes médicales', 'الحساسية والملاحظات الطبية', 'Allergies and medical notes'], ['Liste pour la cuisine et les éducatrices', 'قائمة للمطبخ والمربيات', 'List for the kitchen and educators'], ['section'], 'rxb_allergies'),
@@ -200,8 +200,12 @@ function rxb_financial(int $c, array $p): array
 }
 function rxb_expenses_list(int $c, array $p): array
 {
-    $rows = []; $tot = 0.0;
+    $rows = []; $tot = 0.0; $totSal = 0.0;
+    foreach (rows('SELECT sp.paid_at, sp.amount, sp.period, sp.method, s.full_name FROM staff_payments sp JOIN staff s ON s.id=sp.staff_id AND s.creche_id=sp.creche_id WHERE sp.creche_id=? AND sp.paid_at BETWEEN ? AND ?', [$c, $p['from'], $p['to']]) as $x) {   // la paie du personnel fait partie des dépenses
+        $rows[] = [$x['paid_at'], rx('Salaires', 'الرواتب', 'Salaries'), (string)$x['full_name'], (string)$x['period'], (float)$x['amount']]; $tot += (float)$x['amount']; $totSal += (float)$x['amount'];
+    }
     foreach (rows('SELECT e.*, k.name cat FROM expenses e LEFT JOIN expense_categories k ON k.id=e.category_id AND k.creche_id=e.creche_id WHERE e.creche_id=? AND e.spent_on BETWEEN ? AND ? ORDER BY e.spent_on, e.id', [$c, $p['from'], $p['to']]) as $x) { $rows[] = [$x['spent_on'], (string)$x['cat'], (string)$x['supplier'], (string)$x['note'], (float)$x['amount']]; $tot += (float)$x['amount']; }
+    usort($rows, fn($u, $v) => strcmp((string)$u[0], (string)$v[0]));
     return rx_ds(rx('Dépenses', 'المصاريف', 'Expenses'), $p['from'] . ' → ' . $p['to'] . ' · ' . count($rows), [rx_col(t('date'), 'd', 13), rx_col(rx('Catégorie', 'الفئة', 'Category'), 't', 22), rx_col(rx('Fournisseur', 'المورد', 'Supplier'), 't', 26), rx_col(rx('Note', 'ملاحظة', 'Note'), 't', 28), rx_col(t('amount'), 'm', 14)], $rows, [t('total'), '', '', '', $tot], [[t('total'), '__M' . $tot, '']]);
 }
 function rxb_payroll(int $c, array $p): array
