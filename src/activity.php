@@ -168,6 +168,6 @@ function act_watch(string $page): void
 
 function act_groups(): array
 {
-    return ['child' => ['child.', 'pickup.', 'vaccine.', 'document.'], 'attendance' => ['attendance.', 'staffatt.'], 'payment' => ['payment.', 'staff.pay'], 'message' => ['message.'],
+    return ['child' => ['child.', 'pickup.', 'vaccine.', 'document.'], 'attendance' => ['attendance.', 'staffatt.'], 'payment' => ['payment.', 'staff.pay', 'expense.'], 'message' => ['message.'],
             'staff' => ['staff.create', 'staff.update', 'staff.delete'], 'parent' => ['parent.'], 'admin' => ['user.', 'settings.', 'menu.', 'report.', 'login']];
 }

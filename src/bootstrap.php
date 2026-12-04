@@ -22,7 +22,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.14.2';
+const APP_VERSION = '2026.12.15.1';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -273,6 +273,7 @@ require __DIR__ . '/brand.php';
 require __DIR__ . '/dashviz.php';
 require __DIR__ . '/throttle.php';
 require __DIR__ . '/perms.php';
+require __DIR__ . '/expenses.php';
 require __DIR__ . '/fees.php';
 require __DIR__ . '/children_actions.php';
 require __DIR__ . '/multisite.php';
