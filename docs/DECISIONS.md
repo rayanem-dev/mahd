@@ -48,3 +48,4 @@
 - 2026-12-13 · un seul tableau des droits de page pour le menu et le contrôle d'accès · on ne montre à chacun que ce qu'il peut ouvrir ; ajouter un écran = le classer une seule fois
 - 2026-12-14 · création de personnel = accès + fiche ensemble, depuis Utilisateurs ; la directrice donne les droits case par case (dont « gérer les présences » = pointer) · les fonctions ne sont que des modèles de droits, modifiables ; le compte est toujours créé (utilisé ou non)
 - 2026-12-14 · identifiants envoyés par e-mail/WhatsApp avec un mot de passe généré (choix du propriétaire) · affiché une seule fois à la directrice, jamais relisible ; 🔑 en crée un nouveau
+- 2026-12-14 · le tableau de bord se compose selon les droits de la personne, pas selon sa fonction · une cuisinière sans droit « enfants » ne voit que son pointage, le menu (modifiable) et les allergies du jour

@@ -25,6 +25,24 @@ dashboard.php;"Bonne matinée";"صباح الخير";"Good morning"
 dashboard.php;"Bon après-midi";"مساء الخير";"Good afternoon"
 dashboard.php;"Bonne soirée";"مساء الخير";"Good evening"
 dashboard.php;"Aucun enfant pointé pour le moment.";"لا يوجد أطفال مسجلون حاليا.";"No child checked in yet."
+dashboard.php;Photos;الصور;Photos
+dashboard.php;"Mon pointage";حضوري;"My attendance"
+dashboard.php;Arrivée;وصول;In
+dashboard.php;Départ;انصراف;Out
+dashboard.php;"Pas encore pointé aujourd'hui";"لم يسجَّل حضورك اليوم";"Not checked in yet today"
+dashboard.php;"Le pointage est fait par la direction.";"التسجيل تقوم به الإدارة.";"Attendance is recorded by the management."
+dashboard.php;"Présence du mois";"حضور الشهر";"Month attendance"
+dashboard.php;jours;أيام;days
+dashboard.php;Retards;تأخر;Late
+dashboard.php;Heures;ساعات;Hours
+dashboard.php;Absences;غيابات;Absences
+dashboard.php;"Salaire du mois";"راتب الشهر";"This month's salary"
+dashboard.php;"versé ✓";"تم الدفع ✓";"paid ✓"
+dashboard.php;"pas encore versé";"لم يُدفع بعد";"not paid yet"
+dashboard.php;retard;تأخر;late
+dashboard.php;Horaires;الأوقات;Hours
+dashboard.php;"Voir sur la carte";"عرض على الخريطة";"View on map"
+dashboard.php;"Mon compte et mes droits";"حسابي وحقوقي";"My account and rights"
 dashboard.php;"Présence du jour";"حضور اليوم";"Today's attendance"
 dashboard.php;"Encaissement du mois";"تحصيل الشهر";"Month collection"
 dashboard.php;Occupation;الإشغال;Occupancy
