@@ -5,6 +5,17 @@ $S = function_exists('pt_session') ? pt_session() : null;
 if (user() && cid()) { $cidP = cid(); $ok = true; }
 elseif ($S) { $cidP = (int)$S['cid']; $ok = ph_parent_can($cidP, (int)$S['pid'], $id); }
 else $ok = false;
+/* Photo de profil d'un enfant : équipe de sa crèche ou parent lié */
+if (isset($_GET['avatar'])) {
+    $aid = (int)$_GET['avatar'];
+    if (user() && cid()) $ac = row('SELECT id, creche_id, avatar FROM children WHERE id=? AND creche_id=?', [$aid, cid()]);
+    elseif ($S) $ac = row('SELECT c.id, c.creche_id, c.avatar FROM children c JOIN child_parent cp ON cp.child_id=c.id WHERE c.id=? AND c.creche_id=? AND cp.parent_id=?', [$aid, (int)$S['cid'], (int)$S['pid']]);
+    else $ac = null;
+    $ap = ($ac && $ac['avatar']) ? dirname(__DIR__) . '/storage/avatars/' . (int)$ac['creche_id'] . '/' . $ac['avatar'] . '.jpg' : '';
+    if (!$ap || !is_file($ap)) { http_response_code(404); exit('404'); }
+    header('Content-Type: image/jpeg'); header('Content-Length: ' . filesize($ap)); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, max-age=86400');
+    readfile($ap); exit;
+}
 /* Téléchargement groupé (zip) : album d'un enfant (parent lié ou équipe) ou sélection de photos (équipe) */
 if (isset($_GET['zip'])) {
     $staff = (bool)(user() && cid()); $cidZ = $staff ? cid() : (int)($S['cid'] ?? 0); $childZ = (int)($_GET['child'] ?? 0);

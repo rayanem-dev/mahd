@@ -531,8 +531,8 @@ chk('rapports : interdit à l\'employé', all('ZZA' not in Em.get('reports', r=k
 import uuid
 subprocess.run(['php', '-r', '$im=imagecreatetruecolor(640,480); imagefill($im,0,0,imagecolorallocate($im,200,120,60)); imagejpeg($im,"/tmp/zz_photo.jpg",90); file_put_contents("/tmp/zz_bad.jpg","<?php echo 1;"); file_put_contents("/tmp/zz_note.txt","x");'], check=True)
 JPG = open('/tmp/zz_photo.jpg', 'rb').read()
-def mp(sess, page, fields, files=(), fname='photos[]', **qa):
-    sess.get('children', a='form'); tk = re.search(r'name="_csrf" value="([^"]+)"', sess.last).group(1); bd = '----' + uuid.uuid4().hex; parts = []
+def mp(sess, page, fields, files=(), fname='photos[]', tokpage=('children', {'a': 'form'}), **qa):
+    sess.get(tokpage[0], **tokpage[1]); tk = re.search(r'name="_csrf" value="([^"]+)"', sess.last).group(1); bd = '----' + uuid.uuid4().hex; parts = []
     for k_, v_ in {'_csrf': tk, **fields}.items():
         for vv in (v_ if isinstance(v_, list) else [v_]): parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k_}"\r\n\r\n{vv}\r\n'.encode())
     for fn, data in files: parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{fname}"; filename="{fn}"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b'\r\n')
@@ -658,4 +658,38 @@ chk('zip : anonyme et crèche B refusés', zfetch(C(), child=jid_l)[0] == 404 an
 chk('zip : l\'équipe de A télécharge un album et une sélection', zfetch(Ad, child=jid_l) == (200, b'PK') and zfetch(Ad, ids=pids[:1]) == (200, b'PK'))
 sql(f"UPDATE children SET photo_level=0 WHERE id={jid_l}")
 chk('zip : consentement retiré = plus d\'album pour le parent', zfetch(Pq, child=jid_l)[0] == 404)
+
+# ---- 20. photo de profil de l'enfant (équipe + parent), espace parents centré, page Parents
+sql(f"UPDATE children SET photo_level=0, avatar=NULL WHERE id IN ({jid_l},{chA},{chB})")
+adir = os.environ.get('APP_DIR', '.') + f"/storage/avatars/{a['cid']}"
+mp(Ad, 'children', {'act': 'avatar'}, [('p.jpg', JPG)], fname='avatar', a='file', id=jid_l)
+chk('profil : l\'équipe ne peut pas ajouter de photo sans autorisation photo des parents', sql(f"SELECT avatar IS NULL FROM children WHERE id={jid_l}") == '1')
+sql(f"UPDATE children SET photo_level=1 WHERE id={jid_l}")
+mp(Ad, 'children', {'act': 'avatar'}, [('bad.jpg', b'<?php evil();')], fname='avatar', a='file', id=jid_l); chk('profil : faux fichier refusé', sql(f"SELECT avatar IS NULL FROM children WHERE id={jid_l}") == '1')
+mp(Ad, 'children', {'act': 'avatar'}, [('p.jpg', JPG)], fname='avatar', a='file', id=jid_l)
+av = sql(f"SELECT avatar FROM children WHERE id={jid_l}")
+chk('profil : photo enregistrée (carrée, hors du web)', len(av) == 32 and os.path.isfile(f'{adir}/{av}.jpg') and subprocess.run(['php', '-r', 'exit(getimagesize("' + f'{adir}/{av}.jpg' + '")[0]===400 && getimagesize("' + f'{adir}/{av}.jpg' + '")[1]===400 ? 0 : 1);']).returncode == 0)
+def afetch(sess, i):
+    try: r = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(sess.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'photo', 'avatar': i})); return r.status, r.read(3)
+    except urllib.error.HTTPError as e_: return e_.code, b''
+chk('profil : visible de l\'équipe de A et du parent lié', afetch(Ad, jid_l) == (200, b'\xff\xd8\xff') and afetch(Pq, jid_l)[0] == 200)
+chk('profil : invisible pour B, un anonyme et un parent non lié', afetch(Bc, jid_l)[0] == 404 and afetch(C(), jid_l)[0] == 404 and afetch(Pq, chA)[0] == 404)
+chk('profil : affichée dans la fiche et la liste des enfants', 'p=photo&amp;avatar=' + jid_l in Ad.get('children', a='file', id=jid_l) and 'p=photo&amp;avatar=' + jid_l in Ad.get('children'))
+Ad.post('children', {'act': 'del_avatar'}, tok='children', tokargs={'a': 'form'}, a='file', id=jid_l)
+chk('profil : suppression (base + fichier)', sql(f"SELECT avatar IS NULL FROM children WHERE id={jid_l}") == '1' and not os.path.isfile(f'{adir}/{av}.jpg'))
+# parent : peut changer la photo de SON enfant, sans autorisation photo (c'est son enfant), pas celle des autres
+pgp = Pq.get('portal'); chk('espace parents : bouton photo de profil + page centrée', 'name="avatar"' in pgp and 'pt-wrap' in pgp and 'pt-cam' in pgp)
+mp(Pq, 'portal', {'act': 'avatar', 'child_id': jid_l}, [('p.jpg', JPG)], fname='avatar', tokpage=('portal', {}))
+av2 = sql(f"SELECT avatar FROM children WHERE id={jid_l}")
+chk('profil : le parent ajoute la photo de son enfant', len(av2) == 32 and afetch(Pq, jid_l)[0] == 200 and f'avatar={jid_l}' in Pq.get('portal'))
+mp(Pq, 'portal', {'act': 'avatar', 'child_id': chA}, [('p.jpg', JPG)], fname='avatar', tokpage=('portal', {}))
+chk('profil : le parent ne peut pas changer la photo d\'un autre enfant', sql(f"SELECT avatar IS NULL FROM children WHERE id={chA}") == '1')
+mp(Pq, 'portal', {'act': 'avatar', 'child_id': jid_l}, [('bad.jpg', b'GIF89a-not-an-image')], fname='avatar', tokpage=('portal', {}))
+chk('profil : faux fichier refusé côté parent (l\'ancienne photo reste)', sql(f"SELECT avatar FROM children WHERE id={jid_l}") == av2)
+chk('profil : l\'envoi par le parent est dans le journal', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action='child.avatar' AND role='parent'")) >= 1)
+mp(C(), 'portal', {'act': 'avatar', 'child_id': jid_l}, [('p.jpg', JPG)], fname='avatar', tokpage=('login', {}))
+chk('profil : sans connexion, aucune écriture', sql(f"SELECT avatar FROM children WHERE id={jid_l}") == av2)
+pp = Ad.get('parents')
+chk('page Parents : cartes, indicateurs, contacts, enfants liés', 'pgrid' in pp and 'pcard' in pp and 'tel:' in pp and 'wa.me/' in pp and 'ZZAJournal' in pp and 'ZZB' not in pp, re.sub(r'<[^>]+>', ' ', pp)[:200])
+chk('page Parents : B ne voit pas A', 'ZZA' not in Bc.get('parents'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

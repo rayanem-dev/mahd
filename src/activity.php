@@ -41,7 +41,7 @@ function act_describe(string $page): ?array
     switch ($page) {
         case 'children':
             $map = ['delete' => 'child.delete', 'enroll' => 'child.enroll', 'add_pickup' => 'pickup.add', 'del_pickup' => 'pickup.delete', 'add_vaccine' => 'vaccine.add',
-                    'vaccine_done' => 'vaccine.done', 'del_vaccine' => 'vaccine.delete', 'upload_doc' => 'document.upload', 'del_doc' => 'document.delete', 'link' => 'child.link_parent', 'unlink' => 'child.unlink_parent'];
+                    'vaccine_done' => 'vaccine.done', 'del_vaccine' => 'vaccine.delete', 'upload_doc' => 'document.upload', 'del_doc' => 'document.delete', 'avatar' => 'child.avatar', 'del_avatar' => 'child.avatar_delete', 'link' => 'child.link_parent', 'unlink' => 'child.unlink_parent'];
             if ($act !== 'save' && !isset($map[$act])) return null;
             $b = $child($id); $d['entity'] = 'child'; $d['id'] = $id ?: null; $d['before'] = $b; $d['table'] = 'children'; $d['fields'] = ACT_CHILD_FIELDS;
             $d['label'] = $b ? child_name($b) : trim(post('first_name') . ' ' . post('last_name'));

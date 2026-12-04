@@ -35,6 +35,7 @@ if (is_post()) {
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
     if ($act === 'delete' && is_director() && get_child($id)) {
+        ph_avatar_remove(cid(), $id);
         q('DELETE FROM children WHERE id=? AND creche_id=?', [$id, cid()]);
         ph_gc(cid());
         flash(t('deleted'));
@@ -87,6 +88,12 @@ if (is_post()) {
         }
         redirect(url('children', ['a' => 'file', 'id' => $id]));
     }
+    if ($act === 'avatar' && ($ch0 = get_child($id))) {
+        if ((int)($ch0['photo_level'] ?? 0) < 1) flash(rx('La photo de profil demande l\'autorisation photo des parents (Photos → Autorisations).', 'الصورة الشخصية تتطلب ترخيص الأولياء (الصور ← التراخيص).', 'A profile photo needs the parents\' photo consent (Photos → Consents).'), 'err');
+        else { $e = ph_avatar_store($_FILES['avatar'] ?? [], cid(), $id); flash($e ? ph_avatar_error($e) : t('saved'), $e ? 'err' : 'ok'); }
+        redirect(url('children', ['a' => 'file', 'id' => $id]));
+    }
+    if ($act === 'del_avatar' && get_child($id)) { ph_avatar_remove(cid(), $id); redirect(url('children', ['a' => 'file', 'id' => $id])); }
     if ($act === 'del_doc' && get_child($id)) {
         $d = row('SELECT * FROM child_documents WHERE id=? AND child_id=? AND creche_id=?', [(int)post('doc_id'), $id, cid()]);
         if ($d) {
@@ -166,7 +173,7 @@ if ($a === 'file') {
     $pay = rows('SELECT * FROM payments WHERE child_id=? ORDER BY paid_at DESC, id DESC LIMIT 15', [$id]);
     ?>
     <div class="row between">
-      <h1><span class="badge"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></span> <?= e(child_name($c)) ?></h1>
+      <h1 style="display:flex;align-items:center;gap:12px"><?= ph_avatar_html($c, 56) ?><span><span class="badge"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></span> <?= e(child_name($c)) ?></span></h1>
       <div class="row">
         <a class="btn" href="<?= e(url('children', ['a' => 'form', 'id' => $id])) ?>"><?= e(t('edit')) ?></a>
         <a class="btn" target="_blank" href="<?= e(url('card', ['id' => $id])) ?>"><?= e(t('print_card')) ?></a>
@@ -237,6 +244,11 @@ if ($a === 'file') {
     </div>
 
     <h3>📷 <?= e(rx('Photos', 'الصور', 'Photos')) ?></h3>
+    <div class="card row wrap" style="align-items:center"><?= ph_avatar_html($c, 64) ?>
+      <form method="post" enctype="multipart/form-data" class="row wrap grow" style="align-items:center"><?= csrf_field() ?><input type="hidden" name="act" value="avatar">
+        <label class="grow"><span class="muted small"><?= e(rx('Photo de profil de l\'enfant (le parent peut aussi l\'ajouter depuis son espace)', 'الصورة الشخصية للطفل (يمكن للولي إضافتها من فضائه أيضا)', 'Child profile photo (the parent can also add it from their space)')) ?></span><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required></label>
+        <button class="btn small primary"><?= e(t('save')) ?></button></form>
+      <?php if (!empty($c['avatar'])): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="del_avatar"><button class="btn small danger">✕</button></form><?php endif; ?></div>
     <div class="card row between wrap"><div><span class="tag <?= e(ph_level_tone((int)($c['photo_level'] ?? 0))) ?>"><?= e(ph_level_label((int)($c['photo_level'] ?? 0))) ?></span><?= (int)($c['photo_level'] ?? 0) === 0 ? ' <span class="muted small">' . e(rx('Aucune photo ne peut être prise tant que les parents n\'ont pas signé.', 'لا يمكن التقاط صور قبل توقيع الأولياء.', 'No photo may be taken until parents have signed.')) . '</span>' : '' ?></div>
       <div class="row"><a class="btn small" href="<?= e(url('photos', ['a' => 'consents', 'child' => $id])) ?>">📋 <?= e(rx('Autorisation', 'الترخيص', 'Consent')) ?></a><?php if ((int)($c['photo_level'] ?? 0) > 0): ?><a class="btn small" href="<?= e(url('photos', ['child' => $id])) ?>">📷 <?= e(rx('Album', 'الألبوم', 'Album')) ?></a><?php endif; ?></div></div>
 
@@ -319,7 +331,7 @@ if ($a === 'xlsx' || $a === 'print') {
 <?php foreach ($list as $c): $mp = main_parent((int)$c['id']); ?>
   <div class="card kid">
     <div class="row between"><span class="badge"><?= str_pad((string)$c['reg_no'], 3, '0', STR_PAD_LEFT) ?></span><span class="tag"><?= e($c['section'] ?: '—') ?></span></div>
-    <h3><?= e(child_name($c)) ?></h3>
+    <h3 style="display:flex;align-items:center;gap:8px"><?= ph_avatar_html($c, 34) ?><?= e(child_name($c)) ?></h3>
     <div class="muted"><?= e(age_label($c['birth_date'])) ?></div>
     <div class="muted"><?= e($mp['full_name'] ?? '') ?> <span class="ltr"><?= e($mp['phone'] ?? '') ?></span></div>
     <?php if (!$mp): ?><span class="tag bad">⚠ <?= e(t('cp_warn_none')) ?></span><?php elseif (phone_digits($mp['phone']) === ''): ?><span class="tag mid">⚠ <?= e(t('cp_warn_phone')) ?></span><?php endif; ?>

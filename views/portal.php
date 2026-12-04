@@ -8,6 +8,14 @@ if (is_post() && ($_POST['act'] ?? '') === 'login') {
     $err = $r;
 }
 $S = pt_session();
+if ($S && is_post() && ($_POST['act'] ?? '') === 'avatar') {   // seule écriture permise au parent : la photo de profil de SON enfant
+    $kid = row('SELECT c.id, c.first_name, c.last_name FROM children c JOIN child_parent cp ON cp.child_id=c.id WHERE c.id=? AND c.creche_id=? AND cp.parent_id=?', [(int)($_POST['child_id'] ?? 0), $S['cid'], $S['pid']]);
+    $err = $kid ? ph_avatar_store($_FILES['avatar'] ?? [], (int)$S['cid'], (int)$kid['id']) : 'file';
+    if (!$kid) { $_SESSION['pt_flash'] = ph_avatar_error('file'); }
+    elseif ($err) $_SESSION['pt_flash'] = ph_avatar_error($err);
+    else { act_log('child.avatar', 'child', (int)$kid['id'], child_name($kid), rx('par le parent', 'من الولي', 'by the parent'), (int)$S['cid'], ['id' => null, 'name' => (string)val('SELECT full_name FROM parents WHERE id=? AND creche_id=?', [$S['pid'], $S['cid']]), 'role' => 'parent']); }
+    redirect(url('portal'));
+}
 $GLOBALS['brand_creche'] = $brandC = $S ? row('SELECT * FROM creches WHERE id=?', [$S['cid']]) : brand_public();
 $D = $S ? pt_data($S['cid'], $S['pid']) : null;
 $M = fn($n) => "\u{2066}" . rp_money($n, $D['cur'] ?? 'DA') . "\u{2069}";
@@ -15,7 +23,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 ?><!doctype html>
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Mahd — <?= e(t('pt_title')) ?></title><?= chrome_head() ?></head>
-<body class="<?= $S ? '' : 'auth' ?>">
+<body class="<?= $S ? 'pt' : 'auth' ?>"><?php if ($S): ?><div class="pt-wrap"><?php endif; ?>
 <?php if (!$S): ?>
 <form method="post" class="card auth-card"><?= csrf_field() ?><input type="hidden" name="act" value="login">
   <?= brand_logo_img($brandC, '<img class="logo-login" src="' . e($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd">') ?>
@@ -31,11 +39,9 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   $hello = $hr < 12 ? rx('Bonjour', 'صباح الخير', 'Good morning') : ($hr < 18 ? rx('Bonjour', 'مرحبا', 'Hello') : rx('Bonsoir', 'مساء الخير', 'Good evening'));
   $wa = pt_wa((string)($cr['phone'] ?? ''), $D['cc']); ?>
 <div class="pt-hero">
-  <div class="pt-hero-in">
-    <?php if (cr_logo_url($cr)): ?><img src="<?= e(cr_logo_url($cr)) ?>" alt="" class="pt-logo"><?php endif; ?>
-    <div class="grow"><div class="pt-hi"><?= e($hello) ?> <?= e($first) ?> 👋</div><div class="pt-sub"><?= e($cr['name']) ?></div></div>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="logout"><button class="btn small"><?= e(t('logout')) ?></button></form>
-  </div>
+  <form method="post" class="pt-out"><?= csrf_field() ?><input type="hidden" name="act" value="logout"><button class="btn small"><?= e(t('logout')) ?></button></form>
+  <?php if (cr_logo_url($cr)): ?><img src="<?= e(cr_logo_url($cr)) ?>" alt="" class="pt-logo"><?php endif; ?>
+  <div class="pt-hi"><?= e($hello) ?> <?= e($first) ?> 👋</div><div class="pt-sub"><?= e($cr['name']) ?></div>
   <div class="pt-quick">
     <?php if (!empty($cr['phone'])): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $cr['phone'])) ?>">📞 <span><?= e(rx('Appeler', 'اتصال', 'Call')) ?></span></a><?php endif; ?>
     <?php if ($wa): ?><a href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener">💬 <span>WhatsApp</span></a><?php endif; ?>
@@ -44,6 +50,7 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   </div>
 </div>
 <main class="pt-main">
+<?php if (!empty($_SESSION['pt_flash'])): ?><p class="alert err"><?= e($_SESSION['pt_flash']) ?></p><?php unset($_SESSION['pt_flash']); endif; ?>
 <?php if (!$D['kids']): ?><p class="card muted"><?= e(t('pt_nokids')) ?></p><?php endif; ?>
 <?php foreach ($D['kids'] as $K): $k = $K['child']; $td = $K['today']; $stt = $K['stats'];
   if ($td && $td['check_in']) { $st = $td['check_out'] ? ['mid', '👋 ' . t('pt_left') . ' ' . $L(substr($td['check_out'], 0, 5))] : ['ok', '😊 ' . t('pt_here') . ' ' . $L(substr($td['check_in'], 0, 5))]; }
@@ -53,10 +60,12 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   $restTotal = array_sum(array_column($K['months'], 'rest')); $lateVac = array_filter($K['vaccines'], fn($v) => $v['due_on'] < date('Y-m-d')); ?>
 <section class="card pt-kid">
   <div class="pt-kid-head">
-    <?php if ($K['avatar']): ?><img class="pt-avatar" src="<?= e(url('photo', ['id' => $K['avatar'], 's' => 't'])) ?>" alt=""><?php else: ?><div class="pt-avatar pt-initial"><?= e(mb_substr($k['first_name'], 0, 1)) ?></div><?php endif; ?>
-    <div class="grow"><h2><?= e(child_name($k)) ?></h2><div class="muted"><?= e(age_label($k['birth_date'])) ?><?= $k['section'] ? ' · ' . e($k['section']) : '' ?></div></div>
-    <span class="tag <?= $st[0] ?> pt-state"><?= e($st[1]) ?></span>
+    <form method="post" enctype="multipart/form-data" class="pt-avwrap"><?= csrf_field() ?><input type="hidden" name="act" value="avatar"><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>">
+      <?= ph_avatar_html($k, 56) ?>
+      <label class="pt-cam" title="<?= e(rx('Changer la photo de profil', 'تغيير الصورة الشخصية', 'Change profile photo')) ?>">📷<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" onchange="this.form.submit()" hidden></label></form>
+    <div class="pt-id"><h2><?= e(child_name($k)) ?></h2><div class="muted"><?= e(age_label($k['birth_date'])) ?><?= $k['section'] ? ' · ' . e($k['section']) : '' ?></div></div>
   </div>
+  <div class="pt-statebar"><span class="tag <?= $st[0] ?> pt-state"><?= e($st[1]) ?></span></div>
   <?php if ($K['birthday_in'] !== null && $K['birthday_in'] <= 7): ?><p class="pt-banner bday">🎂 <?= e($K['birthday_in'] === 0 ? rx('Joyeux anniversaire', 'عيد ميلاد سعيد', 'Happy birthday') . ' ' . $k['first_name'] . ' ! 🎉' : rx('Anniversaire de ' . $k['first_name'] . ' dans ' . $K['birthday_in'] . ' jour(s)', 'عيد ميلاد ' . $k['first_name'] . ' بعد ' . $K['birthday_in'] . ' يوم', $k['first_name'] . '\'s birthday in ' . $K['birthday_in'] . ' day(s)')) ?></p><?php endif; ?>
   <?php if ($K['photos_today']): ?><p class="pt-banner photo">📷 <?= e(rx($K['photos_today'] . ' nouvelle(s) photo(s) aujourd\'hui', $K['photos_today'] . ' صورة جديدة اليوم', $K['photos_today'] . ' new photo(s) today')) ?></p><?php endif; ?>
   <?php if ($restTotal > 0): ?><p class="pt-banner pay">💰 <?= e(rx('Reste à payer', 'المتبقي للدفع', 'Left to pay')) ?> : <strong><?= e($M($restTotal)) ?></strong></p><?php endif; ?>
@@ -121,4 +130,4 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 </main>
 <script src="<?= e(asset_url('assets/gallery.js')) ?>"></script>
 <?php endif; ?>
-<?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p><?php endif; ?><?= chrome_foot(false) ?></body></html>
+<?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p></div><?php endif; ?><?= chrome_foot(false) ?></body></html>

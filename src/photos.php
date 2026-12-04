@@ -142,3 +142,51 @@ function ph_album(int $cid, int $childId, int $limit = 60): array
                       WHERE p.creche_id=? AND pc.child_id=? AND c.photo_level>=1 ORDER BY p.taken_on DESC, p.id DESC LIMIT ' . (int)$limit, [$cid, $childId]); }
     catch (Throwable $e) { return []; }
 }
+
+/* ---- Photo de profil de l'enfant (distincte de la galerie : n'apparaît dans aucun album) ---- */
+function ph_avatar_url(?array $c, bool $abs = false): ?string
+{
+    if (!$c || empty($c['avatar'])) return null;
+    return ($abs ? app_base_url() : ($GLOBALS['cfg']['base_url'] ?? '')) . '/index.php?p=photo&avatar=' . (int)$c['id'] . '&v=' . substr((string)$c['avatar'], 0, 8);
+}
+/** Enregistre la photo de profil (recadrée au carré, 400 px, JPEG). Renvoie null si OK, sinon file | type | big | gd. $cid explicite (équipe ou portail). */
+function ph_avatar_store(array $f, int $cid, int $childId): ?string
+{
+    if (!function_exists('imagecreatefromstring')) return 'gd';
+    if (empty($f['tmp_name']) || $f['error'] !== UPLOAD_ERR_OK || $f['size'] <= 0 || $f['size'] > PH_MAX_FILE || !is_uploaded_file($f['tmp_name'])) return 'file';
+    $child = row('SELECT id, avatar FROM children WHERE id=? AND creche_id=?', [$childId, $cid]); if (!$child) return 'file';
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) return 'type';
+    $info = @getimagesize($f['tmp_name']); if (!$info || $info[0] * $info[1] > 40000000) return 'big';
+    $im = @imagecreatefromstring((string)file_get_contents($f['tmp_name'])); if (!$im) return 'type';
+    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+        $o = (int)((@exif_read_data($f['tmp_name']))['Orientation'] ?? 1); $rot = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($rot) { $r = imagerotate($im, $rot, 0); if ($r) { imagedestroy($im); $im = $r; } }
+    }
+    $w = imagesx($im); $h = imagesy($im); $s = min($w, $h); $out = imagecreatetruecolor(400, 400);
+    imagecopyresampled($out, $im, 0, 0, intdiv($w - $s, 2), intdiv($h - $s, 2), 400, 400, $s, $s); imagedestroy($im);
+    $dir = dirname(__DIR__) . '/storage/avatars/' . $cid; if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    $name = bin2hex(random_bytes(16)); $ok = imagejpeg($out, $dir . '/' . $name . '.jpg', 85); imagedestroy($out);
+    if (!$ok) return 'file';
+    q('UPDATE children SET avatar=? WHERE id=? AND creche_id=?', [$name, $childId, $cid]);
+    if ($child['avatar']) @unlink($dir . '/' . $child['avatar'] . '.jpg');
+    return null;
+}
+function ph_avatar_remove(int $cid, int $childId): void
+{
+    $old = (string)val('SELECT avatar FROM children WHERE id=? AND creche_id=?', [$childId, $cid]);
+    if ($old !== '') @unlink(dirname(__DIR__) . '/storage/avatars/' . $cid . '/' . $old . '.jpg');
+    q('UPDATE children SET avatar=NULL WHERE id=? AND creche_id=?', [$childId, $cid]);
+}
+function ph_avatar_error(string $e): string
+{
+    return ['type' => rx('Format non accepté (JPEG, PNG ou WebP).', 'صيغة غير مقبولة (JPEG أو PNG أو WebP).', 'Format not accepted (JPEG, PNG or WebP).'), 'big' => rx('Image trop grande.', 'الصورة كبيرة جدا.', 'Image too large.')][$e]
+        ?? rx('Fichier invalide ou trop lourd (12 Mo max).', 'ملف غير صالح أو ثقيل (12 م.ب كحد أقصى).', 'Invalid or too large file (12 MB max).');
+}
+/** Pastille ronde : photo de profil ou initiale. $size en px. */
+function ph_avatar_html(array $c, int $size = 44): string
+{
+    $u = ph_avatar_url($c);
+    return $u ? '<img src="' . e($u) . '" alt="" class="av" style="width:' . $size . 'px;height:' . $size . 'px">'
+              : '<span class="av av-i" style="width:' . $size . 'px;height:' . $size . 'px;font-size:' . (int)($size * .45) . 'px">' . e(mb_substr((string)$c['first_name'], 0, 1)) . '</span>';
+}
