@@ -715,4 +715,10 @@ chk('carte : valeur dangereuse refusée', sql(f"SELECT IFNULL(map_url,'NULL') FR
 Ad.post('settings', {'name': 'ZZA Crèche', 'address': '1 rue ZZA', 'map_url': 'https://www.google.com/maps/place/X/@36.75,3.05,17z', 'currency_label': 'DA'}, tok='settings')
 chk('carte : lien Google Maps accepté, aperçu déduit du lien', 'openstreetmap.org/export/embed' in Ad.get('settings'))
 chk('carte : la crèche B n\'est pas touchée', sql("SELECT IFNULL(map_url,'NULL') FROM creches WHERE id=" + str(b['cid'])) == 'NULL')
+
+# ---- 23. tableau de bord : jauges et graphiques
+db = Ad.get('dashboard')
+chk('tableau de bord : héros, 4 jauges, 4 indicateurs, 2 histogrammes, 2 anneaux', 'dv-hero' in db and len(re.findall(r'class="dv-ring ', db)) == 4 and len(re.findall(r'class="dv-k[ "]', db)) == 4 and db.count('class="dv-bars"') == 2 and db.count('class="dv-donut"') == 2, str(db.count('dv-ring')))
+chk('tableau de bord : aucune donnée de la crèche B', 'ZZB' not in db)
+chk('tableau de bord : B voit son propre tableau sans erreur', 'dv-hero' in Bc.get('dashboard') and 'Fatal error' not in Bc.get('dashboard'))
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

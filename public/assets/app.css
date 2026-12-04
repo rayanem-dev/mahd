@@ -126,3 +126,39 @@ body.pt{background:var(--bg)}.pt-wrap{max-width:640px;margin:0 auto;padding:0 0 
 
 .swatches{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.sw{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:64px}.sw input{position:absolute;opacity:0;width:0;height:0}
 .sw span{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);display:block}.sw input:checked+span{box-shadow:0 0 0 3px var(--pri)}.sw small{font-size:.72rem;color:var(--muted)}
+
+/* ---- Tableau de bord : héros, jauges, graphiques (SVG) ---- */
+.dv-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px 22px;margin-bottom:14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--pri),var(--acc));box-shadow:0 10px 30px -14px var(--acc)}
+.dv-hero small{opacity:.85}.dv-hero h1{margin:4px 0;color:#fff;font-size:1.5rem}.dv-hero p{margin:0;opacity:.92}
+.dv-acts{display:flex;flex-wrap:wrap;gap:8px}.dv-acts .btn{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}.dv-acts .btn:hover{background:rgba(255,255,255,.3)}
+.dv-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:18px;margin-bottom:14px}
+.dv-ring{display:flex;align-items:center;gap:12px}
+.dv-ring svg{width:92px;height:92px;flex:none}.dv-ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.dv-ring .t,.dv-donut .t{stroke:var(--soft)}.dv-ring .v{stroke:var(--acc);animation:dvdash .9s ease-out}
+.dv-ring.ok .v{stroke:var(--ok)}.dv-ring.warn .v{stroke:var(--warn)}.dv-ring.bad .v{stroke:var(--bad)}
+.dv-ring text,.dv-donut text{font:700 24px system-ui,sans-serif;fill:var(--ink)}
+.dv-cap{display:flex;flex-direction:column;min-width:0}.dv-cap b{color:var(--ink)}.dv-cap span{color:var(--muted);font-size:.82rem}
+@keyframes dvdash{from{stroke-dasharray:0 100}}
+.dv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.dv-k{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 14px 60px;display:flex;flex-direction:column;box-shadow:0 6px 18px -14px var(--acc)}
+[dir=rtl] .dv-k{padding:14px 60px 14px 14px}
+.dv-k i{position:absolute;inset-inline-start:12px;top:12px;width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:1.2rem}
+.dv-k b{font-size:1.35rem;color:var(--ink)}.dv-k span{color:var(--muted);font-size:.85rem}.dv-k.bad b{color:var(--bad)}
+.dv-bars{width:100%;height:170px;display:block;direction:ltr}
+.dv-bars .g{stroke:var(--line);stroke-width:1}.dv-bars .tg{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.dv-bars .b{fill:var(--acc);opacity:.55;transform-box:fill-box;transform-origin:bottom;animation:dvgrow .6s ease-out both}.dv-bars .b.hi{opacity:1}
+.dv-bars .l{font:10px system-ui,sans-serif;fill:var(--muted)}
+@keyframes dvgrow{from{transform:scaleY(0)}}
+.dv-dash{display:inline-block;width:22px;border-top:2px dashed var(--warn);vertical-align:middle}
+.dv-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.dv-donut svg{width:130px;height:130px;flex:none}.dv-donut circle{fill:none;stroke-width:13}
+.dv-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:var(--ink)}
+.dv-donut li{display:flex;align-items:center;gap:8px}.dv-donut li b{margin-inline-start:auto;color:var(--muted)}
+.dv-donut li i{width:12px;height:12px;border-radius:99px;display:inline-block}
+.dv-donut .s0,.dv-donut li i.s0{stroke:var(--acc);background:var(--acc)}.dv-donut .s1,.dv-donut li i.s1{stroke:#e888b1;background:#e888b1}
+.dv-donut .s2,.dv-donut li i.s2{stroke:#4fb99f;background:#4fb99f}.dv-donut .s3,.dv-donut li i.s3{stroke:#eba14b;background:#eba14b}
+.dv-donut .s4,.dv-donut li i.s4{stroke:#5aa9e6;background:#5aa9e6}.dv-donut .s5,.dv-donut li i.s5{stroke:#a07be0;background:#a07be0}
+.dv-donut circle.s0,.dv-donut circle.s1,.dv-donut circle.s2,.dv-donut circle.s3,.dv-donut circle.s4,.dv-donut circle.s5{background:none;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.dv-ring .v,.dv-bars .b{animation:none}}
+@media (max-width:600px){.dv-hero{padding:16px}.dv-hero h1{font-size:1.25rem}.dv-ring svg{width:76px;height:76px}}
+@media (max-width:600px){.dv-rings{grid-template-columns:1fr 1fr;gap:12px}.dv-ring{flex-direction:column;text-align:center}.dv-kpis{grid-template-columns:1fr 1fr}.dv-k{padding:12px 12px 12px 12px}[dir=rtl] .dv-k{padding:12px}.dv-k i{position:static;margin-bottom:6px}}

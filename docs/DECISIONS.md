@@ -39,3 +39,4 @@
 - 2026-12-09 · le parent peut ajouter la photo de profil de son enfant (seule écriture du portail) · l'équipe, elle, doit avoir l'autorisation photo ; la photo de profil n'entre dans aucun album ni publication
 - 2026-12-10 · thème doux par défaut (lavande) + palette au choix de la directrice · une seule couleur d'accent génère clair et sombre, avec contraste garanti ; la crèche reste toujours en thème doux
 - 2026-12-10 · position carte = coordonnées ou lien https, sans clé d'API · aperçu OpenStreetMap, ouverture dans Google Maps ; à défaut, recherche sur l'adresse
+- 2026-12-11 · graphiques en SVG maison, sans bibliothèque · hébergement mutualisé, thème dynamique, aucune dépendance externe ; l'objectif d'encaissement = mensualités actuelles (pas d'historique des tarifs)
