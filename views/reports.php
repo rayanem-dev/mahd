@@ -11,11 +11,11 @@ if ($key !== '' && isset($cat[$key])) {
     <div class="row between wrap"><h1>📑 <?= e($ds['title']) ?></h1><a class="btn" href="<?= e(url('reports')) ?>"><?= e(t('back')) ?></a></div>
     <p class="muted"><?= e($ds['sub']) ?></p>
     <form class="card row wrap" method="get" action="<?= e(url('reports')) ?>"><input type="hidden" name="p" value="reports"><input type="hidden" name="r" value="<?= e($key) ?>">
-      <?php if (in_array('month', $want, true)): ?><label><?= e(t('period')) ?> <input type="month" name="month" value="<?= e($P['month']) ?>"></label><?php endif; ?>
-      <?php if (in_array('year', $want, true)): ?><label><?= e(rx('Année', 'السنة', 'Year')) ?> <input type="number" name="year" min="2000" max="2100" value="<?= e($P['year']) ?>" style="width:90px"></label><?php endif; ?>
-      <?php if (in_array('from', $want, true)): ?><label><?= e(rx('Du', 'من', 'From')) ?> <input type="date" name="from" value="<?= e($P['from']) ?>"></label><label><?= e(rx('Au', 'إلى', 'To')) ?> <input type="date" name="to" value="<?= e($P['to']) ?>"></label><?php endif; ?>
-      <?php if (in_array('days', $want, true)): ?><label><?= e(rx('Au moins (jours)', 'على الأقل (أيام)', 'At least (days)')) ?> <input type="number" name="days" min="1" max="60" value="<?= (int)$P['days'] ?>" style="width:80px"></label><?php endif; ?>
-      <?php if ($secs || in_array('section', $want, true)): ?><label><?= e(t('section')) ?> <select name="section"><option value=""><?= e(rx('Toutes', 'الكل', 'All')) ?></option><?php foreach ($secs as $sc): ?><option<?= $sc === $P['section'] ? ' selected' : '' ?>><?= e($sc) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+      <?php if (in_array('month', $want, true)): ?><label><?= e(t('period')) ?> <input data-autosubmit type="month" name="month" value="<?= e($P['month']) ?>"></label><?php endif; ?>
+      <?php if (in_array('year', $want, true)): ?><label><?= e(rx('Année', 'السنة', 'Year')) ?> <input data-autosubmit type="number" name="year" min="2000" max="2100" value="<?= e($P['year']) ?>" style="width:90px"></label><?php endif; ?>
+      <?php if (in_array('from', $want, true)): ?><label><?= e(rx('Du', 'من', 'From')) ?> <input data-autosubmit type="date" name="from" value="<?= e($P['from']) ?>"></label><label><?= e(rx('Au', 'إلى', 'To')) ?> <input data-autosubmit type="date" name="to" value="<?= e($P['to']) ?>"></label><?php endif; ?>
+      <?php if (in_array('days', $want, true)): ?><label><?= e(rx('Au moins (jours)', 'على الأقل (أيام)', 'At least (days)')) ?> <input data-autosubmit type="number" name="days" min="1" max="60" value="<?= (int)$P['days'] ?>" style="width:80px"></label><?php endif; ?>
+      <?php if ($secs || in_array('section', $want, true)): ?><label><?= e(t('section')) ?> <select data-autosubmit name="section"><option value=""><?= e(rx('Toutes', 'الكل', 'All')) ?></option><?php foreach ($secs as $sc): ?><option<?= $sc === $P['section'] ? ' selected' : '' ?>><?= e($sc) ?></option><?php endforeach; ?></select></label><?php endif; ?>
       <?php if ($want): ?><button class="btn"><?= e(rx('Afficher', 'عرض', 'Show')) ?></button><?php endif; ?>
     </form>
     <?php $q = $_GET; unset($q['x']); $q['p'] = 'reports'; ?>

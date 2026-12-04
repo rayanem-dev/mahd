@@ -647,7 +647,7 @@ chk('partage : pas de parent d\'une autre crèche dans le panneau', 'ZZB' not in
 chk('partage : sélection, zip et visionneuse dans la galerie', 'name="ids[]"' in pg and 'data-gallery' in pg and 'gallery.js' in pg and 'zip' in pg)
 Ad.get('photos', dismiss=1); chk('partage : le panneau se ferme', 'Prévenir les parents' not in Ad.get('photos'))
 pp = Pq.get('portal')
-chk('espace parents : accueil chaleureux, actions rapides (appel, WhatsApp, itinéraire)', 'pt-hero' in pp and 'Bonjour' in pp and 'tel:0555987654' in pp and 'wa.me/213555987654' in pp and 'google.com/maps' in pp, re.sub(r'<[^>]+>', ' ', pp)[:200])
+chk('espace parents : accueil chaleureux, actions rapides (appel, WhatsApp, itinéraire)', 'pt-hero' in pp and re.search('Bonjour|Bonsoir', pp) is not None and 'tel:0555987654' in pp and 'wa.me/213555987654' in pp and 'google.com/maps' in pp, re.sub(r'<[^>]+>', ' ', pp)[:200])
 chk('espace parents : menu du jour, vaccin en retard, horaires', 'ZZA couscous' in pp and 'ZZA ROR' in pp and 'Horaires' in pp)
 chk('espace parents : album avec visionneuse, téléchargement et zip', 'data-gallery' in pp and 'data-dl=' in pp and f'zip=1&amp;child={jid_l}' in pp)
 chk('espace parents : rien d\'une autre crèche ni d\'un autre enfant', 'ZZB' not in pp and 'ZZAEnfant' not in pp)
@@ -978,4 +978,5 @@ def dbl():
     except Exception: pass
 th = [threading.Thread(target=dbl) for _ in range(5)]; [t_.start() for t_ in th]; [t_.join() for t_ in th]
 chk('salaires : 5 envois simultanés (double-clic) → un seul paiement enregistré', sql(f"SELECT COUNT(*) FROM staff_payments WHERE staff_id={st3} AND period='{mo}'") == '1')
+rf = Ad.get('reports', r='expenses_list'); chk('rapports : les filtres (dates) se relancent seuls à la sélection', rf.count('data-autosubmit') >= 2 and 'data-autosubmit type="date" name="from"' in rf and 'data-autosubmit type="date" name="to"' in rf)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
