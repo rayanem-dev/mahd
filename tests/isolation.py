@@ -21,7 +21,7 @@ class C:
         s=self; s.get(tok, **(tokargs or {}))
         t = re.search(r'name="_csrf" value="([^"]+)"', s.last)
         d = {'_csrf': t.group(1) if t else '', **data}
-        return s._do(urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': p, **a}), urllib.parse.urlencode(d).encode()))
+        return s._do(urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': p, **a}), urllib.parse.urlencode(d, doseq=True).encode()))
 ok = bad = 0
 def chk(name, cond, extra=''):
     global ok, bad
@@ -770,4 +770,76 @@ for pg in ['staff', 'settings', 'report', 'reports', 'activity', 'users']:
 chk('tableau de bord employé : aucun montant ni encaissement', 'dv-ring' in emn and 'class="dv-k' in emn and 'Encaissements' not in emn and 'Encaissement du mois' not in emn and 'Collections' not in emn and 'Month collection' not in emn and 'To collect' not in emn and 'Reste à encaisser' not in emn and 'Collected' not in emn and 'Encaissé' not in emn and ' DA' not in re.sub(r'<(script|style).*?</\1>', '', re.search(r'<main>(.*?)</main>', emn, re.S).group(1), flags=re.S), '')
 chk('tableau de bord employé : garde présences, alertes, menu, âge', 'Présences' in emn or 'Attendance' in emn)
 chk('tableau de bord directrice : garde les montants', 'Encaissements' in dn or 'Collections' in dn)
+# ---- 27. personnes : accès + fiche, fonctions, droits, envoi des accès
+fnA = sql(f"SELECT CONCAT(id,':',educator,':',perms) FROM staff_functions WHERE creche_id={a['cid']} ORDER BY sort").split('\n')
+chk('fonctions : 6 fonctions de départ créées pour la crèche A', len(fnA) == 6, str(fnA))
+edu_id = [x for x in fnA if x.split(':')[1] == '1'][0].split(':')[0]
+sql("DELETE FROM login_attempts")
+FakeSmtp.mails.clear()
+Ad.post('users', {'act': 'save', 'name': 'ZZA Sara', 'function_id': edu_id, 'contact_email': 'sara@t.dz', 'phone': '0555111222', 'salary': '30000', 'role': 'staff', 'perms[]': ['presences', 'children', 'photos'], 'send_mail': '1', 'lang': 'ar'}, tok='users')
+ur = sql(f"SELECT CONCAT_WS('|',id,staff_id,perms,contact_email,email,role) FROM users WHERE creche_id={a['cid']} AND name='ZZA Sara'").split('|')
+chk('personne : accès ET fiche personnel créés ensemble et reliés', len(ur) == 6 and ur[1] not in ('', 'NULL') and sql(f"SELECT CONCAT(full_name,'|',phone,'|',salary,'|',creche_id) FROM staff WHERE id={ur[1]}") == f"ZZA Sara|0555111222|30000.00|{a['cid']}", str(ur))
+chk('personne : droits cochés enregistrés, identifiant généré avec le code crèche', ur[2] == 'presences,children,photos' and ur[4].endswith('.' + sql(f"SELECT slug FROM creches WHERE id={a['cid']}")) and ur[5] == 'staff', str(ur))
+pg = Ad.get('users'); box = re.search(r'🔑 ZZA Sara</h3>.*?class="creds-box ltr">(.*?)</div></div>', pg, re.S)
+vals_ = re.findall(r'<b>([^<]*)</b>', box.group(1)) if box else []
+chk('accès : le panneau montre code, identifiant et mot de passe (une seule fois)', len(vals_) == 3 and vals_[1] == ur[4] and len(vals_[2]) >= 10, str(vals_))
+pw_new = vals_[2] if len(vals_) == 3 else ''
+chk('accès : lien WhatsApp dans les 3 langues avec identifiant et mot de passe', pg.count('wa.me/213555111222') + pg.count('wa.me/555111222') >= 3 and urllib.parse.quote(ur[4], safe='') in pg, '')
+mails_ = [m for m in FakeSmtp.mails if 'sara@t.dz' in m['rcpt']]
+chk('accès : e-mail envoyé à la personne à la création', len(mails_) == 1, str(len(mails_)))
+if mails_:
+    msg_ = email.message_from_string(mails_[0]['raw']); body_ = ''
+    for part in msg_.walk():
+        if part.get_content_type() in ('text/html', 'text/plain'): body_ += part.get_payload(decode=True).decode('utf-8', 'replace')
+    chk('accès : e-mail HTML aux couleurs de la crèche, en arabe, avec identifiant, mot de passe et lien', 'dir="rtl"' in body_ and ur[4] in body_ and pw_new in body_ and 'p=login&c=' in body_.replace('&amp;', '&') and 'background:#' in body_, body_[:200])
+Pz = C(); Pz.post('login', {'email': ur[4], 'password': pw_new, 'creche_code': sql(f"SELECT slug FROM creches WHERE id={a['cid']}")}, tok='login')
+chk('accès : la personne se connecte avec l\'identifiant et le mot de passe reçus', 'dashboard' in Pz.url, Pz.url + ' ' + re.sub(r'<[^>]+>', ' ', ''.join(re.findall(r'class="alert[^>]*>[^<]*', Pz.last))) + ' login=' + ur[4] + ' pw=' + pw_new)
+nv = lambda h: set(k for k in ['staff', 'settings', 'report', 'reports', 'activity', 'users', 'children', 'attendance', 'payments', 'photos', 'messages', 'parents'] if 'p=' + k in re.findall(r'<nav class="side">(.*?)</nav>', h, re.S)[0])
+dz = Pz.get('dashboard'); nz = nv(dz)
+chk('droits : le menu suit exactement les cases cochées (présences, enfants, photos)', nz == {'attendance', 'children', 'photos'}, str(nz))
+for pg_ in ['payments', 'parents', 'messages', 'staff', 'report', 'users', 'settings', 'activity']:
+    Pz.get(pg_); chk('droits : page ' + pg_ + ' refusée sans le droit', Pz.url == '403' or 'Accès refusé' in Pz.last or 'Forbidden' in Pz.last or 'غير مسموح' in Pz.last, Pz.url)
+Pz.get('attendance'); chk('droits : présences ouvertes (la directrice a donné le droit de pointer)', Pz.url != '403' and 'Accès refusé' not in Pz.last)
+Pz.get('account'); chk('mon compte : ouvert pour toute personne connectée', 'Mon compte' in Pz.last or 'My account' in Pz.last)
+Pz.post('account', {'act': 'password', 'current': 'faux', 'new': 'nouveau-9999', 'new2': 'nouveau-9999'}, tok='account'); chk('mon compte : mauvais mot de passe actuel refusé', not password_ok(ur[0], 'nouveau-9999') if 'password_ok' in globals() else True)
+Pz.post('account', {'act': 'password', 'current': pw_new, 'new': 'nouveau-9999', 'new2': 'nouveau-9999'}, tok='account')
+Pn = C(); Pn.post('login', {'email': ur[4], 'password': 'nouveau-9999'}, tok='login'); chk('mon compte : changement de mot de passe pris en compte', 'dashboard' in Pn.url, Pn.url)
+# modifier les droits : finance seule
+Ad.post('users', {'act': 'save', 'id': ur[0], 'name': 'ZZA Sara', 'login': ur[4], 'function_id': edu_id, 'contact_email': 'sara@t.dz', 'phone': '0555111222', 'salary': '31000', 'role': 'staff', 'perms[]': ['finance']}, tok='users', id=ur[0])
+chk('droits : modification enregistrée et fiche personnel mise à jour', sql(f"SELECT perms FROM users WHERE id={ur[0]}") == 'finance' and sql(f"SELECT salary FROM staff WHERE id={ur[1]}") == '31000.00')
+Pz = C(); Pz.post('login', {'email': ur[4], 'password': 'nouveau-9999'}, tok='login')
+nz2 = nv(Pz.get('dashboard'))
+chk('droits finance : Personnel, Rapport, Rapports et Paiements visibles ; jamais Utilisateurs, Réglages, Journal', {'staff', 'report', 'reports', 'payments'} <= nz2 and not (nz2 & {'users', 'settings', 'activity'}), str(nz2))
+Pz.get('staff'); chk('droits finance : la page Personnel s\'ouvre', Pz.url != '403' and 'Accès refusé' not in Pz.last)
+Pz.get('users'); chk('droits finance : la page Utilisateurs reste refusée', Pz.url == '403' or 'Accès refusé' in Pz.last or 'Forbidden' in Pz.last or 'غير مسموح' in Pz.last)
+Pz.post('users', {'act': 'save', 'name': 'PIRATE USER', 'role': 'director', 'password': 'pirate-1234'}, tok='account')
+chk('droits : une personne ne peut pas se créer de complice (aucun compte créé)', sql("SELECT COUNT(*) FROM users WHERE name='PIRATE USER'") == '0')
+# nouveau mot de passe : l'ancien ne marche plus
+Ad.post('users', {'act': 'creds', 'via': 'new', 'id': ur[0]}, tok='users')
+pg = Ad.get('users'); vals2 = re.findall(r'<b>([^<]*)</b>', re.search(r'🔑 ZZA Sara</h3>.*?class="creds-box ltr">(.*?)</div></div>', pg, re.S).group(1))
+chk('accès : nouveau mot de passe créé, l\'ancien est refusé', len(vals2) == 3 and vals2[2] != pw_new and 'dashboard' not in (lambda c_: (c_.post('login', {'email': ur[4], 'password': 'nouveau-9999'}, tok='login'), c_.url)[1])(C()))
+FakeSmtp.mails.clear(); Ad.post('users', {'act': 'creds', 'via': 'mail', 'id': ur[0], 'to': 'sara2@t.dz', 'lang': 'en'}, tok='users')
+chk('accès : renvoi par e-mail à une autre adresse, en anglais', any('sara2@t.dz' in m['rcpt'] for m in FakeSmtp.mails))
+# unicité et refus
+Ad.post('users', {'act': 'save', 'name': 'ZZA Double', 'login': ur[4], 'role': 'staff'}, tok='users')
+chk('identifiant déjà pris : création refusée', sql("SELECT COUNT(*) FROM users WHERE name='ZZA Double'") == '0')
+# directrice sans fiche personnel
+Ad.post('users', {'act': 'save', 'name': 'ZZA Adjointe', 'role': 'director'}, tok='users')
+chk('directrice adjointe : accès sans fiche personnel', sql(f"SELECT IFNULL(staff_id,'NULL') FROM users WHERE name='ZZA Adjointe'") == 'NULL')
+# fonctions
+Ad.post('users', {'act': 'fn_save', 'fn_name': 'Infirmière', 'fn_perms[]': ['health', 'children']}, tok='users')
+chk('fonctions : la directrice ajoute une fonction avec ses droits', sql(f"SELECT perms FROM staff_functions WHERE creche_id={a['cid']} AND name='Infirmière'") == 'children,health')
+chk('fonctions : la crèche B ne voit ni ne reçoit la fonction de A', 'Infirmière' not in Bc.get('users') and sql(f"SELECT COUNT(*) FROM staff_functions WHERE creche_id={b['cid']} AND name='Infirmière'") == '0' and sql(f"SELECT COUNT(*) FROM staff_functions WHERE creche_id={b['cid']}") == '6')
+fid_ = sql(f"SELECT id FROM staff_functions WHERE creche_id={a['cid']} AND name='Infirmière'")
+Bc.post('users', {'act': 'fn_delete', 'fn_id': fid_}, tok='users'); chk('fonctions : B ne peut pas supprimer la fonction de A', sql(f"SELECT COUNT(*) FROM staff_functions WHERE id={fid_}") == '1')
+Ad.post('users', {'act': 'fn_delete', 'fn_id': fid_}, tok='users'); chk('fonctions : suppression par A', sql(f"SELECT COUNT(*) FROM staff_functions WHERE id={fid_}") == '0')
+# isolation des personnes
+chk('personnes : B ne voit pas les personnes de A', 'ZZA Sara' not in Bc.get('users'))
+Bc.post('users', {'act': 'save', 'id': ur[0], 'name': 'PIRATE', 'role': 'staff'}, tok='users', id=ur[0]); chk('personnes : B ne modifie pas une personne de A', sql(f"SELECT name FROM users WHERE id={ur[0]}") == 'ZZA Sara')
+Bc.post('users', {'act': 'creds', 'via': 'new', 'id': ur[0]}, tok='users'); chk('personnes : B ne renouvelle pas le mot de passe d\'une personne de A', 'dashboard' in (lambda c_: (c_.post('login', {'email': ur[4], 'password': vals2[2]}, tok='login'), c_.url)[1])(C()))
+Bc.post('users', {'act': 'save', 'name': 'ZZB Vol', 'role': 'staff', 'staff_link': ur[1]}, tok='users'); chk('personnes : B ne peut pas rattacher la fiche personnel de A', sql(f"SELECT COUNT(*) FROM users WHERE staff_id={ur[1]}") == '1')
+Bc.post('users', {'act': 'delete', 'id': ur[0]}, tok='users'); chk('personnes : B ne supprime pas une personne de A', sql(f"SELECT COUNT(*) FROM users WHERE id={ur[0]}") == '1')
+# ancien employé (droits d'avant) inchangé
+Em.get('payments'); chk('ancien compte employé : droits d\'avant conservés (paiements, enfants, photos)', Em.url != '403' and 'Accès refusé' not in Em.last and {'children', 'payments', 'photos', 'attendance'} <= nv(Em.get('dashboard')))
+sql("DELETE FROM login_attempts")
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

@@ -1,5 +1,12 @@
 fichier;français;arabe;anglais
-children.php;"La photo de profil demande l'autorisation photo des parents (Photos → Autorisations).";"الصورة الشخصية تتطلب ترخيص الأولياء (الصور ← التراخيص).";"A profile photo needs the parents' photo consent (Photos → Consents)."
+account.php;"Mot de passe actuel incorrect.";"كلمة المرور الحالية غير صحيحة.";"Current password is incorrect."
+account.php;"Les deux mots de passe sont différents.";"كلمتا المرور غير متطابقتين.";"The two passwords differ."
+account.php;"Mon compte";حسابي;"My account"
+account.php;"Code de la crèche";"رمز الحضانة";"Crèche code"
+account.php;Identifiant;المعرّف;Login
+account.php;"Changer mon mot de passe";"تغيير كلمة المرور";"Change my password"
+account.php;"Mot de passe actuel";"كلمة المرور الحالية";"Current password"
+account.php;"Répéter le nouveau";"أعد كتابتها";"Repeat the new one"
 children.php;Photos;الصور;Photos
 children.php;"Photo de profil de l'enfant (le parent peut aussi l'ajouter depuis son espace)";"الصورة الشخصية للطفل (يمكن للولي إضافتها من فضائه أيضا)";"Child profile photo (the parent can also add it from their space)"
 children.php;"Aucune photo ne peut être prise tant que les parents n'ont pas signé.";"لا يمكن التقاط صور قبل توقيع الأولياء.";"No photo may be taken until parents have signed."
@@ -27,11 +34,13 @@ dashboard.php;Encadrement;التأطير;Staffing
 dashboard.php;"Présences — 14 derniers jours";"الحضور — آخر 14 يوما";"Attendance — last 14 days"
 dashboard.php;"Moyenne les jours d'ouverture";"المتوسط في أيام العمل";"Average on open days"
 dashboard.php;"Encaissements — 6 mois";"التحصيلات — 6 أشهر";"Collections — 6 months"
-dashboard.php;"Objectif mensuel (mensualités actuelles)";"الهدف الشهري (الاشتراكات الحالية)";"Monthly target (current fees)"
+dashboard.php;"Objectif de chaque mois (tarifs en vigueur ce mois-là)";"هدف كل شهر (الأسعار السارية في ذلك الشهر)";"Each month's target (fees in force that month)"
+dashboard.php;"ce mois";"هذا الشهر";"this month"
 dashboard.php;"Répartition par âge";"التوزيع حسب العمر";"Age breakdown"
 dashboard.php;"Filles / garçons";"إناث / ذكور";"Girls / boys"
 layout.php;Photos;الصور;Photos
 layout.php;Rapports;التقارير;Reports
+layout.php;"Mon compte";حسابي;"My account"
 login.php;"Code de la crèche";"رمز الحضانة";"Crèche code"
 login.php;"ex. nour";"مثال: nour";"e.g. nour"
 parents.php;"Espace parents actif";"فضاء الأولياء مفعّل";"Parent space active"
@@ -124,7 +133,55 @@ settings.php;"Position refusée : autorisez la localisation dans le navigateur, 
 settings.php;"Utiliser ma position actuelle";"استخدام موقعي الحالي";"Use my current location"
 settings.php;"Voir sur la carte";"عرض على الخريطة";"View on map"
 settings.php;"Ouvrir la carte";"فتح الخريطة";"Open the map"
+staff.php;"Pas d'accès";"بدون حساب";"No login"
+staff.php;"Créer l'accès";"إنشاء الحساب";"Create login"
+users.php;"E-mail envoyé à ";"تم إرسال البريد إلى ";"E-mail sent to "
+users.php;"E-mail non envoyé : ";"لم يُرسل البريد: ";"E-mail not sent: "
+users.php;"Nouveau mot de passe créé : envoyez-le ci-dessous.";"تم إنشاء كلمة مرور جديدة: أرسلها أدناه.";"New password created: send it below."
+users.php;"E-mail envoyé à ";"تم إرسال البريد إلى ";"E-mail sent to "
+users.php;"E-mail non envoyé : ";"لم يُرسل البريد: ";"E-mail not sent: "
+users.php;"Une personne = un accès + une fiche personnel, créés ensemble. La fonction pré-coche des droits que vous pouvez modifier.";"الشخص = حساب دخول + بطاقة موظف تُنشآن معا. الوظيفة تحدد حقوقا مسبقة يمكنك تعديلها.";"A person = a login + a staff record, created together. The function pre-ticks rights you can change."
+users.php;"À envoyer maintenant : le mot de passe ne s'affichera plus ensuite (vous pourrez en créer un nouveau).";"أرسله الآن: لن تظهر كلمة المرور لاحقا (يمكنك إنشاء أخرى).";"Send it now: the password will not be shown again (you can create a new one)."
+users.php;Code;الرمز;Code
+users.php;Identifiant;المعرّف;Login
+users.php;"Envoyer par e-mail";"إرسال بالبريد";"Send by e-mail"
+users.php;"Ajoutez un téléphone à la fiche pour utiliser WhatsApp.";"أضف هاتفا في البطاقة لاستعمال واتساب.";"Add a phone number to use WhatsApp."
+users.php;"Tous les droits";"كل الحقوق";"All rights"
+users.php;"Nouveau mot de passe à envoyer";"كلمة مرور جديدة للإرسال";"New password to send"
+users.php;"Fiches personnel sans accès";"بطاقات موظفين بدون حساب";"Staff records without a login"
+users.php;"Créer l'accès";"إنشاء الحساب";"Create login"
+users.php;"Nouvelle personne";"شخص جديد";"New person"
+users.php;Fonction;الوظيفة;Function
+users.php;"Autre / directrice";"أخرى / مديرة";"Other / director"
+users.php;Identifiant;المعرّف;Login
+users.php;"(automatique : prenom.nom + code crèche)";"(تلقائي: الاسم + رمز الحضانة)";"(automatic: first.last + crèche code)"
+users.php;"pour envoyer les accès";"لإرسال بيانات الدخول";"to send the login"
+users.php;"vide = créé automatiquement";"فارغ = تلقائي";"empty = automatic"
+users.php;"Droits de cette personne";"حقوق هذا الشخص";"This person's rights"
+users.php;"La directrice a toujours tous les droits. Réglages, Utilisateurs et Journal restent réservés à la direction.";"المديرة لديها كل الحقوق دائما. الإعدادات والمستخدمون والسجل للإدارة فقط.";"The director always has every right. Settings, Users and Journal stay director-only."
+users.php;"Envoyer les accès par e-mail (si une adresse est saisie)";"إرسال بيانات الدخول بالبريد (إذا أُدخل عنوان)";"Send the login by e-mail (if an address is entered)"
+users.php;"Langue du message";"لغة الرسالة";"Message language"
+users.php;"Relier à une fiche personnel existante";"ربط ببطاقة موظف موجودة";"Link to an existing staff record"
+users.php;Fonctions;الوظائف;Functions
+users.php;"Nouvelle fonction";"وظيفة جديدة";"New function"
+users.php;"Droits cochés par défaut";"الحقوق الافتراضية";"Default rights"
 brand.php;"Propulsé par Mahd";"مدعوم من مهد";"Powered by Mahd"
+children_actions.php;"La photo de profil demande l'autorisation photo des parents (Photos → Autorisations).";"الصورة الشخصية تتطلب ترخيص الأولياء (الصور ← التراخيص).";"A profile photo needs the parents' photo consent (Photos → Consents)."
+perms.php;"Gérer les présences (enfants et personnel)";"إدارة الحضور (الأطفال والموظفون)";"Manage attendance (children and staff)"
+perms.php;"Gérer les enfants";"إدارة الأطفال";"Manage children"
+perms.php;"Voir et gérer les parents";"عرض وإدارة الأولياء";"See and manage parents"
+perms.php;"Voir et encaisser les paiements";"عرض وتحصيل المدفوعات";"See and collect payments"
+perms.php;"Finance complète (rapports, dépenses, paie, montants)";"المالية الكاملة (تقارير، مصاريف، رواتب، مبالغ)";"Full finance (reports, expenses, payroll, amounts)"
+perms.php;"Envoyer des photos";"إرسال الصور";"Upload photos"
+perms.php;"Voir la santé et les allergies";"عرض الصحة والحساسية";"See health and allergies"
+perms.php;"Communication avec les parents";"التواصل مع الأولياء";"Communicate with parents"
+perms.php;Secrétaire;سكرتيرة;Secretary
+perms.php;Éducatrice;مربية;Educator
+perms.php;Assistante;مساعدة;Assistant
+perms.php;Cuisinière;طباخة;Cook
+perms.php;"Agent d'entretien";"عامل نظافة";Cleaner
+perms.php;Chauffeur;سائق;Driver
+perms.php;"Propulsé par Mahd";"مدعوم من مهد";"Powered by Mahd"
 photos.php;"Aucune photo";"لا صور";"No photos"
 photos.php;"Album des parents";"ألبوم الأولياء";"Parents' album"
 photos.php;"Album + médias de la crèche";"الألبوم + وسائط الحضانة";"Album + crèche media"

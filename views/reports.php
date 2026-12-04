@@ -1,5 +1,5 @@
 <?php
-require_director();
+require_perm('finance');
 $cat = rx_catalog(); $key = (string)($_GET['r'] ?? ''); $x = (string)($_GET['x'] ?? '');
 $cur = setting('currency_label', 'DA');
 if ($key !== '' && isset($cat[$key])) {

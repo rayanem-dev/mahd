@@ -22,7 +22,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.13.2';
+const APP_VERSION = '2026.12.14.1';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -121,15 +121,6 @@ function require_login(): array
 }
 function is_super(): bool { return (user()['role'] ?? '') === 'super'; }
 function is_director(): bool { return in_array(user()['role'] ?? '', ['super', 'director'], true); }
-/** Pages réservées : directrice (et super) ; super seul. Source unique pour le menu et le contrôle d'accès. */
-const PAGES_DIRECTOR = ['staff', 'settings', 'report', 'reports', 'activity', 'users'];
-const PAGES_SUPER = ['clients', 'creches'];
-function can_page(string $p): bool
-{
-    if (in_array($p, PAGES_SUPER, true)) return is_super();
-    if (in_array($p, PAGES_DIRECTOR, true)) return is_director();
-    return true;
-}
 function require_director(): void { if (!is_director()) { http_response_code(403); exit(t('forbidden')); } }
 
 /** Identifiant de la crèche courante : tout est filtré dessus (isolation multi-crèche). */
@@ -281,6 +272,7 @@ require __DIR__ . '/photos.php';
 require __DIR__ . '/brand.php';
 require __DIR__ . '/dashviz.php';
 require __DIR__ . '/throttle.php';
+require __DIR__ . '/perms.php';
 require __DIR__ . '/fees.php';
 require __DIR__ . '/children_actions.php';
 require __DIR__ . '/multisite.php';

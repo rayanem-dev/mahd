@@ -19,7 +19,7 @@ $notPicked = rows('SELECT c.first_name, c.last_name, a.check_in FROM attendance 
 $birthdays = rows('SELECT first_name, last_name, DAY(birth_date) d FROM children WHERE creche_id=? AND status="active" AND MONTH(birth_date)=MONTH(?) ORDER BY d', [cid(), $today]);
 $staffCount = (int)val('SELECT COUNT(*) FROM staff WHERE creche_id=? AND status="active"', [cid()]);
 $closing = substr(creche()['close_time'], 0, 5);
-$fin = is_director();
+$fin = has_perm('finance');
 if (!$fin) $unpaidKids = [];   // les montants (encaissé, reste à encaisser, impayés) ne s'affichent qu'à la direction
 ?>
 <?php
@@ -68,7 +68,7 @@ $unpaidSum = 0.0; foreach ($unpaidKids as $u) $unpaidSum += $u['monthly_fee'] - 
     <p><?= $present > 0 ? e(rx($present . ' enfant(s) présent(s) sur ' . $active . ($stillHere ? ', ' . $stillHere . ' encore sur place' : ''), $present . ' حاضر من ' . $active . ($stillHere ? '، ' . $stillHere . ' لا يزال موجودا' : ''), $present . ' of ' . $active . ' children present' . ($stillHere ? ', ' . $stillHere . ' still here' : ''))) : e(rx('Aucun enfant pointé pour le moment.', 'لا يوجد أطفال مسجلون حاليا.', 'No child checked in yet.')) ?></p></div>
   <div class="dv-acts">
     <a class="btn" href="<?= e(url('attendance')) ?>">🕘 <?= e(t('attendance')) ?></a>
-    <?php if ($fin): ?><a class="btn" href="<?= e(url('payments')) ?>">💰 <?= e(t('payments')) ?></a><?php endif; ?>
+    <?php if (can_page('payments')): ?><a class="btn" href="<?= e(url('payments')) ?>">💰 <?= e(t('payments')) ?></a><?php endif; ?>
     <a class="btn" href="<?= e(url('children')) ?>">🧸 <?= e(t('children')) ?></a>
   </div>
 </section>

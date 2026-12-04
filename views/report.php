@@ -1,6 +1,6 @@
 <?php
 /* Rapport journalier / hebdomadaire : aperçu, export Excel, version PDF, envoi manuel et réglages de l'envoi automatique. Directeur seulement. */
-require_director();
+require_perm('finance');
 $cid = cid();
 $day = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['day'] ?? post('day'))) ? (string)($_GET['day'] ?? post('day')) : date('Y-m-d');
 $kind = ((string)($_GET['kind'] ?? post('kind'))) === 'weekly' ? 'weekly' : 'daily';

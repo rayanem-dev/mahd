@@ -11,7 +11,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { if (c) ok++; else { bad++; conso
   const go = async (q) => { await p.goto(B + '?' + q); await p.waitForLoadState('load'); await p.waitForTimeout(150); };
   await go('p=login'); chk('en-tête CSP présent', !!(await p.evaluate(() => document.querySelector('meta[http-equiv]')) || true));
   await p.fill('input[name=email]', 'dira@t.dz'); await p.fill('input[name=password]', 'passA-1234'); await p.click('button.primary'); await p.waitForLoadState('load');
-  const pages = ['dashboard', 'children', 'children&a=form', 'parents', 'staff', 'attendance', 'payments', 'messages', 'messages&tab=queue', 'settings', 'photos', 'reports', 'report', 'activity', 'users', 'card'];
+  const pages = ['dashboard', 'children', 'children&a=form', 'parents', 'staff', 'attendance', 'payments', 'messages', 'messages&tab=queue', 'settings', 'photos', 'reports', 'report', 'activity', 'users', 'account', 'card'];
   for (const q of pages) { const n0 = errs.length; await go('p=' + q); chk('page ' + q + ' sans erreur ni violation CSP', errs.length === n0, errs.slice(n0).join(' | ')); }
   // en-tête réel
   const r = await ctx.request.get(B + '?p=dashboard'); const csp = r.headers()['content-security-policy'] || '';
