@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content import L, URL, BLUE, NAVY, PEACH, INK
 from PIL import Image
 from shots import PHONE, phone_on_canvas
+from fonts import apply_ar
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'social'); A = os.path.join(ROOT, 'public', 'assets')
@@ -46,7 +47,7 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/opt/pw-browsers/chromium'), args=['--no-sandbox'])
         for lg, f, name, t, s, key, tag in JOBS:
-            h, W, H = page(lg, f, t, s, key, tag); pg = b.new_page(viewport={'width': W, 'height': H}); pg.set_content(h, wait_until='load')
+            h, W, H = page(lg, f, t, s, key, tag); h = apply_ar(h, lg); pg = b.new_page(viewport={'width': W, 'height': H}); pg.set_content(h, wait_until='load')
             pg.screenshot(path=os.path.join(OUT, name), type='jpeg', quality=90); pg.close()
         b.close()
     print(len(JOBS), 'visuels')

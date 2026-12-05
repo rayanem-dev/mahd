@@ -11,6 +11,7 @@ from pptx.oxml.ns import qn
 import segno
 from PIL import Image
 from shots import PHONE, phone_on_canvas
+from fonts import AR_FONT
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'docs'); os.makedirs(OUT, exist_ok=True)
@@ -32,7 +33,11 @@ def shot(key, lang, w=1600):
 
 def para(tf, text, size, color=INK, bold=False, rtl=False, align=None, first=False, space=0):
     p = tf.paragraphs[0] if first else tf.add_paragraph()
-    r = p.add_run(); r.text = text; f = r.font; f.size = Pt(size); f.bold = bold; f.color.rgb = rgb(color); f.name = 'Arial'
+    r = p.add_run(); r.text = text; f = r.font; f.size = Pt(size); f.bold = bold; f.color.rgb = rgb(color); f.name = AR_FONT if rtl else 'Arial'
+    if rtl:   # police arabe + complexe (cs) pour que PowerPoint l'applique aux lettres arabes
+        rPr = r._r.get_or_add_rPr()
+        for tag in ('a:ea', 'a:cs'):
+            el = rPr.makeelement(qn(tag), {'typeface': AR_FONT}); rPr.append(el)
     p.alignment = align if align is not None else (PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT)
     if rtl: p._p.get_or_add_pPr().set('rtl', '1')
     if space: p.space_after = Pt(space)

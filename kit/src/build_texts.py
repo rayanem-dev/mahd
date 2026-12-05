@@ -58,8 +58,8 @@ for lg, t in T.items():
         if kind == 'court':
             open(f"{K}/emails/court-{lg}.txt", 'w', encoding='utf8').write(t['short'] + "\n"); continue
         lis = "".join(f"<li style='margin:6px 0'>{e(p)}</li>" for p in pts)
-        h = f"""<!doctype html><html lang="{lg}" dir="{d}"><head><meta charset="utf-8"><title>{e(subject)}</title></head>
-<body style="margin:0;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:{INK}"><div style="max-width:620px;margin:0 auto;padding:20px">
+        h = f"""<!doctype html><html lang="{lg}" dir="{d}"><head><meta charset="utf-8"><title>{e(subject)}</title>{'<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">' if lg == 'ar' else ''}</head>
+<body style="margin:0;background:#f3f6fa;font-family:{'Cairo,Tahoma,Arial,sans-serif' if lg == 'ar' else 'Arial,Helvetica,sans-serif'};color:{INK}"><div style="max-width:620px;margin:0 auto;padding:20px">
 <div style="background:{NAVY};color:#fff;border-radius:12px 12px 0 0;padding:18px 24px;font-size:20px;font-weight:bold">Mahd · {e(L[lg]['tag'])}</div>
 <div style="background:#fff;padding:24px;border-radius:0 0 12px 12px;line-height:1.6;font-size:15px">
 <p>{e(t['greet'])}</p><p>{e(opening)}</p>
