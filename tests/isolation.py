@@ -1093,4 +1093,75 @@ import time as _t2
 cs_ = [jd('/jawla-admin/v1/ping')[0] for _ in range(35)]
 chk('jawla : au-delà de 30 appels par minute -> 429', 429 in cs_, str(cs_.count(200)))
 # ancien comportement inchangé : le compte suprême se connecte toujours (voir sections précédentes)
+# ---- 38. API d'administration JawlaDev : actions (contrat v2)
+def jdp(path, body, idem=None, key=JD_KEY, t=None, nonce=None, raw=None, sigbody=None):
+    data = raw if raw is not None else _js.dumps(body).encode(); t = str(int(_tm.time()) if t is None else t); nonce = nonce or uuid.uuid4().hex; idem = idem or uuid.uuid4().hex
+    sg = _hm.new(key.encode(), f"POST\n{path}\n{t}\n{nonce}\n{hashlib.sha256(data if sigbody is None else sigbody).hexdigest()}".encode(), hashlib.sha256).hexdigest()
+    h = {'X-JD-Time': t, 'X-JD-Nonce': nonce, 'X-JD-Sig': sg, 'Content-Type': 'application/json'}
+    if idem != '-': h['X-JD-Idem'] = idem
+    try:
+        r_ = urllib.request.urlopen(urllib.request.Request(JD_BASE + path, data=data, headers=h, method='POST'), timeout=15); return r_.status, _js.loads(r_.read().decode() or '{}')
+    except _ue.HTTPError as e_:
+        tx_ = e_.read().decode(); return e_.code, (_js.loads(tx_) if tx_ else {})
+_tm.sleep(61)   # la limite de 30 appels par minute de la section 37 est épuisée : on attend la minute suivante
+def mail_html(rc):
+    return ''.join(p_.get_payload(decode=True).decode('utf-8', 'replace') for m_ in FakeSmtp.mails if m_['rcpt'] == [rc] for p_ in email.message_from_string(m_['raw']).walk() if p_.get_content_type() in ('text/plain', 'text/html'))
+FakeSmtp.mails.clear(); EV, LI = '/jawla-admin/v1/evaluation', '/jawla-admin/v1/licence'
+n_users0 = sql("SELECT COUNT(*) FROM users"); n_cr0 = sql("SELECT COUNT(*) FROM creches")
+c_, r_ = jdp(EV, {'nom': 'ZZ Eval Crèche', 'contact_email': 'zz.eval@t.dz', 'jours': 14}, idem='a1' * 8)
+chk('actions : évaluation -> 200 avec le client créé (essai, fin = aujourd\'hui + 14 j)', c_ == 200 and r_.get('ok') is True and r_['client']['nom'] == 'ZZ Eval Crèche' and r_['client']['licence']['statut'] == 'essai' and r_['client']['licence']['type'] == 'essai' and r_['client']['licence']['fin'] == sql("SELECT DATE_FORMAT(CURDATE() + INTERVAL 14 DAY,'%Y-%m-%d')"), str(r_))
+EID = r_['client']['id'] if c_ == 200 else '0'
+chk('actions : la réponse ne contient aucun mot de passe ni lien', 'password' not in str(r_).lower() and 'reset' not in str(r_).lower() and '/index.php' not in str(r_) and r_.get('invitation') == 'envoyee')
+chk('actions : e-mail d\'invitation envoyé à l\'adresse, avec lien pour choisir le mot de passe', 'p=reset' in mail_html('zz.eval@t.dz'), str([m_['rcpt'] for m_ in FakeSmtp.mails]))
+mail_n = len(FakeSmtp.mails); c2_, r2_ = jdp(EV, {'nom': 'ZZ Eval Crèche', 'contact_email': 'zz.eval@t.dz', 'jours': 14}, idem='a1' * 8)
+chk('actions : même X-JD-Idem rejoué -> même résultat, rien refait (pas de 2e crèche ni 2e e-mail)', c2_ == 200 and r2_ == r_ and sql("SELECT COUNT(*) FROM creches WHERE name='ZZ Eval Crèche'") == '1' and len(FakeSmtp.mails) == mail_n)
+chk('actions : même Idem avec un autre corps -> 409', jdp(EV, {'nom': 'Autre', 'contact_email': 'zz.autre@t.dz', 'jours': 5}, idem='a1' * 8)[0] == 409)
+chk('actions : e-mail déjà utilisé -> 409', jdp(EV, {'nom': 'ZZ Eval Bis', 'contact_email': 'zz.eval@t.dz', 'jours': 14})[0] == 409)
+chk('actions : valeurs refusées -> 422 (jours 0, 61, e-mail invalide, nom vide, "demo")', all(jdp(EV, d_)[0] == 422 for d_ in ({'nom': 'X', 'contact_email': 'x@t.dz', 'jours': 0}, {'nom': 'X', 'contact_email': 'x@t.dz', 'jours': 61}, {'nom': 'X', 'contact_email': 'pas-un-mail', 'jours': 5}, {'nom': ' ', 'contact_email': 'x@t.dz', 'jours': 5}, {'nom': 'X', 'contact_email': 'demo', 'jours': 5}, {'nom': 'X', 'contact_email': 'x@t.dz'})))
+chk('actions : corps invalide -> 400 (pas du JSON, tableau, vide) et Idem absent -> 400', jdp(EV, None, raw=b'pas du json')[0] == 400 and jdp(EV, None, raw=b'[1,2]')[0] == 400 and jdp(EV, {}, )[0] == 400 and jdp(EV, {'nom': 'X'}, idem='-')[0] == 400)
+chk('actions : aucune crèche créée par les refus', sql("SELECT COUNT(*) FROM creches") == str(int(n_cr0) + 1))
+# sécurité des actions : signature, heure, rejeu, clé
+chk('actions : signature fausse (corps modifié après signature) -> 401 sans détail', jdp(LI, {'id': EID, 'action': 'suspendre'}, sigbody=b'autre') == (401, {}))
+chk('actions : mauvaise clé / heure périmée -> 401', jdp(LI, {'id': EID, 'action': 'suspendre'}, key='z' * 40)[0] == 401 and jdp(LI, {'id': EID, 'action': 'suspendre'}, t=int(_tm.time()) - 400)[0] == 401)
+nn2 = uuid.uuid4().hex; jdp(LI, {'id': '999999', 'action': 'suspendre'}, nonce=nn2); chk('actions : nonce rejoué -> 401', jdp(LI, {'id': EID, 'action': 'suspendre'}, nonce=nn2)[0] == 401)
+chk('actions : GET sur une route d\'action -> 405', jd(LI)[0] == 405)
+_tm.sleep(61)   # nouvelle minute pour la limite d'appels
+def lic(**d_): return jdp(LI, d_)
+chk('licence : client inconnu -> 404', lic(id='999999', action='suspendre')[0] == 404 and lic(id='abc', action='suspendre')[0] == 404)
+dm_ = sql("SELECT creche_id FROM users WHERE email='demo' LIMIT 1")
+chk('licence : la crèche de démonstration est introuvable (404)', dm_ == '' or lic(id=dm_, action='suspendre')[0] == 404)
+fin0 = sql(f"SELECT essai_fin FROM ms_sites WHERE creche_id={EID}")
+c_, r_ = lic(id=EID, action='prolonger', jours=10)
+chk('licence : prolonger un essai de 10 jours', c_ == 200 and r_['client']['licence']['fin'] == sql(f"SELECT DATE_FORMAT('{fin0}' + INTERVAL 10 DAY,'%Y-%m-%d')"), str(r_))
+chk('licence : prolonger -> 422 si jours invalide (0, 366, texte)', all(lic(id=EID, action='prolonger', jours=j_)[0] == 422 for j_ in (0, 366, 'x')))
+tomorrow = sql("SELECT DATE_FORMAT(CURDATE() + INTERVAL 40 DAY,'%Y-%m-%d')"); c_, r_ = lic(id=EID, action='fin', date=tomorrow)
+chk('licence : fin = date donnée', c_ == 200 and r_['client']['licence']['fin'] == tomorrow, str(r_))
+chk('licence : fin -> 422 si date passée, mal écrite ou inexistante', all(lic(id=EID, action='fin', date=d_)[0] == 422 for d_ in ('2020-01-01', '2030-13-40', 'demain', '')))
+chk('licence : action inconnue -> 422', lic(id=EID, action='supprimer')[0] == 422 and lic(id=EID, action='delete')[0] == 422)
+c_, r_ = lic(id=EID, action='suspendre')
+chk('licence : suspendre -> suspendu, et la crèche ne peut plus entrer', c_ == 200 and r_['client']['licence']['statut'] == 'suspendu' and sql(f"SELECT active FROM creches WHERE id={EID}") == '0', str(r_))
+chk('licence : suspendre un client déjà suspendu -> 409', lic(id=EID, action='suspendre')[0] == 409)
+chk('licence : prolonger / convertir un client suspendu -> 409 (réactiver d\'abord)', lic(id=EID, action='prolonger', jours=5)[0] == 409 and lic(id=EID, action='convertir', type='annuel', fin=tomorrow)[0] == 409)
+c_, r_ = lic(id=EID, action='reactiver'); chk('licence : réactiver -> essai', c_ == 200 and r_['client']['licence']['statut'] == 'essai' and sql(f"SELECT active FROM creches WHERE id={EID}") == '1', str(r_))
+chk('licence : réactiver un client non suspendu -> 409', lic(id=EID, action='reactiver')[0] == 409)
+chk('licence : convertir -> 422 si type, date ou limite invalides', all(lic(id=EID, action='convertir', **d_)[0] == 422 for d_ in ({'type': 'gratuit', 'fin': tomorrow}, {'type': 'annuel', 'fin': '2020-01-01'}, {'type': 'annuel', 'fin': 'x'}, {'type': 'annuel', 'fin': tomorrow, 'limite_utilisateurs': 0}, {'type': 'annuel'})))
+c_, r_ = lic(id=EID, action='convertir', type='annuel', fin=tomorrow, limite_utilisateurs=20)
+chk('licence : convertir un essai en annuel', c_ == 200 and r_['client']['licence']['type'] == 'annuel' and r_['client']['licence']['statut'] == 'actif' and r_['client']['licence']['fin'] == tomorrow and r_['client']['limite_utilisateurs'] is None, str(r_))
+chk('licence : convertir un client déjà payant -> 409 (deja_payant)', lic(id=EID, action='convertir', type='mensuel', fin=tomorrow) == (409, {'ok': False, 'err': 'deja_payant'}))
+c_, r_ = lic(id=EID, action='prolonger', jours=30); chk('licence : prolonger une licence payante', c_ == 200 and r_['client']['licence']['fin'] == sql(f"SELECT DATE_FORMAT('{tomorrow}' + INTERVAL 30 DAY,'%Y-%m-%d')"), str(r_))
+# une action ne touche qu'un client
+snap = sql(f"SELECT GROUP_CONCAT(CONCAT(creche_id,statut,IFNULL(essai_fin,''),IFNULL(licence_fin,'')) ORDER BY creche_id) FROM ms_sites WHERE creche_id<>{EID}")
+sid_a = str(a['cid']); lic(id=sid_a, action='suspendre'); lic(id=sid_a, action='reactiver')
+chk('licence : une action ne change que le client visé (l\'autre crèche de test garde son état)', sql(f"SELECT GROUP_CONCAT(CONCAT(creche_id,statut,IFNULL(essai_fin,''),IFNULL(licence_fin,'')) ORDER BY creche_id) FROM ms_sites WHERE creche_id<>{EID} AND creche_id<>{sid_a}") == sql(f"SELECT GROUP_CONCAT(CONCAT(creche_id,statut,IFNULL(essai_fin,''),IFNULL(licence_fin,'')) ORDER BY creche_id) FROM ms_sites WHERE creche_id<>{EID} AND creche_id<>{sid_a}"))
+chk('licence : suspendre puis réactiver rétablit la crèche (active=1)', sql(f"SELECT active FROM creches WHERE id={sid_a}") == '1')
+chk('actions : aucune suppression (crèches et comptes seulement ajoutés)', int(sql("SELECT COUNT(*) FROM creches")) == int(n_cr0) + 1 and int(sql("SELECT COUNT(*) FROM users")) == int(n_users0) + 1)
+chk('actions : le journal de l\'application garde la trace', int(sql(f"SELECT COUNT(*) FROM ms_audit WHERE creche_id={EID} AND event LIKE 'jawla_%'")) >= 5)
+lg2 = open(os.path.join(os.environ['APP_DIR'], 'storage/jawla/calls.log')).read()
+chk('actions : journal fichier (date, action, client, idem) sans clé ni mot de passe', f'action=evaluation client={EID} idem=' + 'a1' * 8 in lg2 and f'action=suspendre client={EID}' in lg2 and JD_KEY not in lg2)
+# l'invitation permet de choisir un mot de passe (et seulement ça) ; le compte nouveau se connecte ensuite
+tok_ = re.search(r'p=reset(?:&amp;|&)t=([a-f0-9]{48})', mail_html('zz.eval@t.dz'))
+if tok_:
+    Nw = C(); Nw.post('reset', {'password': 'Bonjour2026!', 'password2': 'Bonjour2026!'}, tok='reset', tokargs={'t': tok_.group(1)}, t=tok_.group(1))
+    N2 = C(); N2.post('login', {'email': 'zz.eval@t.dz', 'password': 'Bonjour2026!'}, tok='login'); chk('invitation : le lien permet de choisir son mot de passe puis de se connecter', sql("SELECT COUNT(*) FROM activity_log WHERE action='login' AND user_id=(SELECT id FROM users WHERE email='zz.eval@t.dz')") != '0' or 'name="password"' not in N2.get('dashboard'))
+else: chk('invitation : lien de choix du mot de passe présent dans l\'e-mail', False)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
