@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 /* API d'administration JawlaDev — LECTURE SEULE, version 1.
-   Routes : GET /jawla-admin/v1/ping et GET /jawla-admin/v1/clients (voir public/jawla-admin.php).
-   Indépendante de l'authentification et du compte suprême de l'application : pas de session, aucune écriture en base.
+   Routes : GET /jawla-admin/v1/ping et /clients (lecture) ; POST /evaluation et /licence (actions, contrat v2, X-JD-Idem) — voir public/jawla-admin.php.
+   Indépendante de l'authentification et du compte suprême de l'application : pas de session ; la lecture n'écrit rien en base, les actions passent par les fonctions de licence de l'application.
    Clé : variable d'environnement JAWLA_ADMIN_KEY (≥ 32 caractères), ou à défaut la clé 'jawla_admin_key' du config.php du SERVEUR (jamais dans le dépôt).
    Le suivi (nonces, limite d'appels, journal) est écrit dans storage/jawla/ (fichiers, jamais dans la base). */
 
@@ -19,11 +19,11 @@ function jd_key(array $cfg): string
     return strlen($k) >= 32 ? $k : '';
 }
 function jd_dir(): string { $d = dirname(__DIR__) . '/storage/jawla'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
-function jd_log(string $result, string $path): void
+function jd_log(string $result, string $path, string $extra = ''): void
 {
     $f = jd_dir() . '/calls.log';
     if (is_file($f) && filesize($f) > 524288) { $t = (string)file_get_contents($f); file_put_contents($f, substr($t, (int)(strlen($t) / 2)), LOCK_EX); }   // garde la seconde moitié
-    @file_put_contents($f, gmdate('c') . ' ' . $result . ' ' . preg_replace('/[^A-Za-z0-9_\/.-]/', '', $path) . "\n", FILE_APPEND | LOCK_EX);
+    @file_put_contents($f, gmdate('c') . ' ' . $result . ' ' . preg_replace('/[^A-Za-z0-9_\/.-]/', '', $path) . ($extra !== '' ? ' ' . preg_replace('/[^A-Za-z0-9_=. -]/', '', $extra) : '') . "\n", FILE_APPEND | LOCK_EX);
 }
 function jd_out(int $code, ?array $body = null): never
 {
@@ -65,7 +65,7 @@ function jd_status(array $st): string
     return match ($st['state']) { 'essai' => 'essai', 'grace' => 'grace', 'suspendu' => (($st['reason'] ?? '') === 'expire' ? 'expire' : 'suspendu'), default => 'actif' };
 }
 /** Liste des clients (lecture seule). Seuls les champs du contrat sont construits ici : rien d'autre ne peut sortir. */
-function jd_clients(PDO $pdo, string $today): array
+function jd_clients(PDO $pdo, string $today, ?int $only = null): array
 {
     require_once __DIR__ . '/multisite_core.php';
     $all = fn(string $sql) => $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
@@ -80,13 +80,13 @@ function jd_clients(PDO $pdo, string $today): array
     foreach ($rowsD as $r) { $c = (int)$r['creche_id']; if (isset($mail[$c])) continue; foreach ([$r['contact_email'] ?? '', $r['email'] ?? ''] as $m) if (filter_var((string)$m, FILTER_VALIDATE_EMAIL)) { $mail[$c] = (string)$m; break; } }
     $last = []; try { foreach ($all("SELECT creche_id, MAX(created_at) at FROM activity_log WHERE action='login' GROUP BY creche_id") as $r) $last[(int)$r['creche_id']] = (string)$r['at']; } catch (Throwable $e) {}
     $out = [];
-    foreach ($all('SELECT id, name, active, created_at FROM creches ORDER BY id LIMIT ' . JD_MAX_CLIENTS) as $c) {
+    foreach ($all('SELECT id, name, active, created_at FROM creches' . ($only !== null ? ' WHERE id=' . (int)$only : '') . ' ORDER BY id LIMIT ' . JD_MAX_CLIENTS) as $c) {
         $id = (int)$c['id']; if (isset($demo[$id])) continue;   // la démonstration publique n'est pas un client
         $site = $sites[$id] ?? null; $st = ms_compute($site, $today, $grace, (bool)$c['active']);
         $type = 'autre'; $debut = null; $fin = null;
         if ($site) {
             if (($site['statut'] ?? '') === 'essai' || (!$site['licence_fin'] && $site['essai_fin'])) { $type = 'essai'; $debut = $site['created_at'] ? substr((string)$site['created_at'], 0, 10) : null; $fin = $site['essai_fin'] ?: null; }
-            elseif ($site['licence_fin']) { $type = ((int)($pay[$id]['months'] ?? 1) >= 12) ? 'annuel' : 'mensuel'; $debut = !empty($pay[$id]['period_from']) ? (string)$pay[$id]['period_from'] : null; $fin = (string)$site['licence_fin']; }
+            elseif ($site['licence_fin']) { $type = isset($pay[$id]) ? (((int)$pay[$id]['months'] >= 12) ? 'annuel' : 'mensuel') : (in_array($site['licence_type'] ?? '', ['mensuel', 'annuel'], true) ? $site['licence_type'] : 'mensuel'); $debut = !empty($pay[$id]['period_from']) ? (string)$pay[$id]['period_from'] : null; $fin = (string)$site['licence_fin']; }
         }
         $out[] = ['id' => (string)$id, 'nom' => (string)$c['name'], 'contact_email' => $mail[$id] ?? null,
             'licence' => ['type' => $type, 'debut' => $debut, 'fin' => $fin, 'statut' => jd_status($st)],
@@ -95,6 +95,127 @@ function jd_clients(PDO $pdo, string $today): array
             'derniere_connexion' => !empty($last[$id]) ? date('c', strtotime($last[$id])) : null];
     }
     return $out;
+}
+/* ---------- Actions (contrat v2) : POST /evaluation et POST /licence ----------
+   Elles chargent le noyau de l'application (bootstrap : base, e-mails, fonctions de licence) mais jamais l'authentification :
+   la seule porte d'entrée est la signature. Une action = un client ; aucune suppression. */
+
+function jd_date_ok(mixed $d): bool { return is_string($d) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1]); }
+function jd_int(mixed $v, int $min, int $max): ?int
+{
+    if (is_string($v) && preg_match('/^\d{1,6}$/', $v)) $v = (int)$v;
+    return is_int($v) && $v >= $min && $v <= $max ? $v : null;
+}
+function jd_err(int $code, string $err): array { return [$code, ['ok' => false, 'err' => $err]]; }
+function jd_one(int $cid): ?array { $l = jd_clients(db(), ms_today(), $cid); return $l[0] ?? null; }
+/** Jeux de textes de l'invitation (langue par défaut de l'application). */
+function jd_invite_text(string $lang, string $name, string $url, int $days): array
+{
+    return match ($lang) {
+        'ar' => ['مهد : دعوة لبدء الفترة التجريبية', "مرحبا،\n\nتم إنشاء فضاء «{$name}» لفترة تجريبية مدتها {$days} يوما.\nلاختيار كلمة المرور وفتح حسابكم افتحوا هذا الرابط (صالح لمدة 7 أيام، يُستعمل مرة واحدة):\n{$url}\n\nإذا لم تطلبوا هذا، تجاهلوا الرسالة."],
+        'en' => ['Mahd: invitation to start your trial', "Hello,\n\nThe space “{$name}” has been created for a {$days}-day trial.\nTo choose your password and open your account, use this link (valid 7 days, single use):\n{$url}\n\nIf you did not ask for this, ignore this message."],
+        default => ['Mahd : invitation pour commencer votre essai', "Bonjour,\n\nL'espace « {$name} » a été créé pour un essai de {$days} jours.\nPour choisir votre mot de passe et ouvrir votre compte, utilisez ce lien (valable 7 jours, à usage unique) :\n{$url}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message."],
+    };
+}
+function jd_do_evaluation(array $b): array
+{
+    $nom = isset($b['nom']) && is_string($b['nom']) ? trim(preg_replace('/\s+/u', ' ', $b['nom'])) : '';
+    $mail = isset($b['contact_email']) && is_string($b['contact_email']) ? trim($b['contact_email']) : '';
+    $jours = jd_int($b['jours'] ?? null, 1, 60);
+    if ($nom === '' || mb_strlen($nom) > 120 || preg_match('/[\x00-\x1f<>]/', $nom) || !filter_var($mail, FILTER_VALIDATE_EMAIL) || strlen($mail) > 150 || strtolower($mail) === 'demo' || $jours === null) return jd_err(422, 'valeurs');
+    if (val('SELECT id FROM users WHERE email=?', [$mail])) return jd_err(409, 'email_existant');
+    $pdo = db(); $pdo->beginTransaction();
+    try {
+        q('INSERT INTO creches (name) VALUES (?)', [$nom]); $cid = (int)$pdo->lastInsertId(); cr_assign_slug($cid, $nom);
+        q("INSERT INTO users (creche_id,name,email,password_hash,role) VALUES (?,?,?,?, 'director')", [$cid, $nom, $mail, password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);   // mot de passe inconnu de tous : l'accès passe par le lien
+        $uid = (int)$pdo->lastInsertId();
+        q('INSERT INTO settings (creche_id,k,v) VALUES (?,?,?)', [$cid, 'sections', 'Bébés, Petits, Moyens, Grands']);
+        ms_site_create($cid, 'essai', $jours);
+        $raw = bin2hex(random_bytes(24));
+        q('INSERT INTO password_resets (user_id,token_hash,expires_at,ip_hash) VALUES (?,?,DATE_ADD(NOW(), INTERVAL 168 HOUR),?)', [$uid, hash('sha256', $raw), ms_ip_hash()]);
+        $pdo->commit();
+    } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); error_log('Mahd jawla-admin evaluation: ' . $e->getMessage()); return jd_err(500, 'erreur'); }
+    ms_audit('jawla_evaluation', $jours . ' j', $cid, $uid);
+    $url = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url('reset', ['t' => $raw]);
+    [$subj, $text] = jd_invite_text((string)($GLOBALS['cfg']['default_lang'] ?? 'fr'), $nom, $url, $jours);
+    $html = '<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1D2B3A;max-width:520px;margin:auto;padding:14px" dir="' . (($GLOBALS['cfg']['default_lang'] ?? 'fr') === 'ar' ? 'rtl' : 'ltr') . '">' . nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) . '</div>';
+    $err = mail_send($mail, $subj, $html, $text);
+    if ($err !== null) error_log('Mahd jawla-admin invitation: ' . $err);
+    return [200, ['ok' => true, 'client' => jd_one($cid), 'invitation' => $err === null ? 'envoyee' : 'echec']];
+}
+function jd_do_licence(array $b): array
+{
+    $id = $b['id'] ?? null; $act = $b['action'] ?? null;
+    if (!is_string($id) && !is_int($id)) return jd_err(422, 'id');
+    if (!is_string($act)) return jd_err(422, 'action');
+    $cid = (int)$id; $c = (string)$cid === (string)$id ? row('SELECT id, active FROM creches WHERE id=?', [$cid]) : null;
+    if (!$c || val("SELECT id FROM users WHERE creche_id=? AND email='demo' LIMIT 1", [$cid])) return jd_err(404, 'client');
+    $site = ms_site($cid); $today = ms_today();
+    $st = ms_compute($site, $today, (int)ms_cfg('grace_jours'), (bool)$c['active']);
+    $manual = $st['state'] === 'suspendu' && ($st['reason'] ?? '') === 'manual';
+    $kind = !$site ? 'aucun' : ((($site['statut'] ?? '') === 'essai' || (!$site['licence_fin'] && $site['essai_fin'])) ? 'essai' : ($site['licence_fin'] ? 'paye' : 'aucun'));
+    $col = $kind === 'essai' ? 'essai_fin' : 'licence_fin';
+    $max = ms_add_days($today, 5 * 366);
+    switch ($act) {
+        case 'prolonger':
+            $n = jd_int($b['jours'] ?? null, 1, 365); if ($n === null) return jd_err(422, 'jours');
+            if ($manual) return jd_err(409, 'suspendu'); if ($kind === 'aucun') return jd_err(409, 'sans_licence');
+            $new = ms_trial_after_extension($site[$col] ?? null, $today, $n);
+            q("UPDATE ms_sites SET $col=? WHERE creche_id=?", [$new, $cid]); ms_audit('jawla_prolonger', '+' . $n . ' j -> ' . $new, $cid);
+            break;
+        case 'fin':
+            $d = $b['date'] ?? null; if (!jd_date_ok($d) || $d < $today || $d > $max) return jd_err(422, 'date');
+            if ($manual) return jd_err(409, 'suspendu'); if ($kind === 'aucun') return jd_err(409, 'sans_licence');
+            q("UPDATE ms_sites SET $col=? WHERE creche_id=?", [$d, $cid]); ms_audit('jawla_fin', $d, $cid);
+            break;
+        case 'suspendre':
+            if ($st['state'] === 'suspendu') return jd_err(409, $manual ? 'deja_suspendu' : 'expire');
+            ms_suspend($cid, true); ms_audit('jawla_suspendre', '', $cid);
+            break;
+        case 'reactiver':
+            if (!$manual) return jd_err(409, $st['state'] === 'suspendu' ? 'expire' : 'non_suspendu');
+            ms_suspend($cid, false); ms_audit('jawla_reactiver', '', $cid);
+            break;
+        case 'convertir':
+            $type = $b['type'] ?? null; $fin = $b['fin'] ?? null; $lim = $b['limite_utilisateurs'] ?? null;
+            if (!in_array($type, ['mensuel', 'annuel'], true) || !jd_date_ok($fin) || $fin <= $today || $fin > $max) return jd_err(422, 'valeurs');
+            if ($lim !== null && jd_int($lim, 1, 100000) === null) return jd_err(422, 'limite_utilisateurs');   // Mahd n'a pas de limite d'utilisateurs : valeur contrôlée puis ignorée
+            if ($manual) return jd_err(409, 'suspendu'); if ($kind !== 'essai') return jd_err(409, 'deja_payant');
+            q("UPDATE ms_sites SET statut='actif', licence_fin=?, essai_fin=NULL WHERE creche_id=?", [$fin, $cid]);
+            try { q('UPDATE ms_sites SET licence_type=? WHERE creche_id=?', [$type, $cid]); } catch (Throwable $e) { /* colonne pas encore migrée : le type restera « mensuel » */ }
+            q('UPDATE creches SET active=1 WHERE id=?', [$cid]); ms_audit('jawla_convertir', $type . ' -> ' . $fin, $cid);
+            break;
+        default: return jd_err(422, 'action');
+    }
+    return [200, ['ok' => true, 'client' => jd_one($cid)]];
+}
+/** Exécute une action une seule fois par X-JD-Idem : un rejeu (même corps) renvoie le résultat déjà obtenu sans rien refaire. */
+function jd_idem_run(string $idem, string $sig, callable $fn): array
+{
+    $fh = @fopen(jd_dir() . '/idem.json', 'c+'); if (!$fh) return jd_err(500, 'erreur');
+    flock($fh, LOCK_EX); $d = json_decode((string)stream_get_contents($fh), true); $d = is_array($d) ? $d : []; $now = time();
+    foreach ($d as $k => $e) if ($now - (int)($e['t'] ?? 0) > 30 * 86400) unset($d[$k]);
+    if (isset($d[$idem])) { $e = $d[$idem]; flock($fh, LOCK_UN); fclose($fh); return ($e['h'] ?? '') === $sig ? [(int)$e['code'], (array)$e['body']] : jd_err(409, 'idem_reutilise'); }
+    [$code, $body] = $fn();
+    if ($code >= 200 && $code < 300) { $d[$idem] = ['t' => $now, 'h' => $sig, 'code' => $code, 'body' => $body]; ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($d)); }
+    flock($fh, LOCK_UN); fclose($fh);
+    return [$code, $body];
+}
+function jd_post(string $path, string $rawBody): never
+{
+    $idem = (string)($_SERVER['HTTP_X_JD_IDEM'] ?? '');
+    if (!preg_match('/^[a-f0-9]{16,64}$/', $idem)) { jd_log('400', $path, 'idem=absent'); [$c, $b] = jd_err(400, 'idem'); jd_out($c, $b); }
+    $b = json_decode($rawBody, true);
+    if (!is_array($b) || $b === [] || array_is_list($b)) { jd_log('400', $path, 'idem=' . $idem); [$c, $r] = jd_err(400, 'corps'); jd_out($c, $r); }
+    require_once __DIR__ . '/bootstrap.php';
+    if (session_status() === PHP_SESSION_ACTIVE) { session_destroy(); } header_remove('Set-Cookie');   // aucune session pour cette route
+    $isEval = str_ends_with($path, '/evaluation');
+    try {
+        [$code, $body] = jd_idem_run($idem, hash('sha256', $path . "\n" . $rawBody), fn() => $isEval ? jd_do_evaluation($b) : jd_do_licence($b));
+    } catch (Throwable $e) { error_log('Mahd jawla-admin: ' . $e->getMessage()); [$code, $body] = jd_err(500, 'erreur'); }
+    $cl = $body['client']['id'] ?? ($b['id'] ?? ''); $act = $isEval ? 'evaluation' : (is_string($b['action'] ?? null) ? $b['action'] : '');
+    jd_log((string)$code, $path, 'action=' . $act . ' client=' . (is_scalar($cl) ? $cl : '') . ' idem=' . $idem);
+    jd_out($code, $body);
 }
 /** Point d'entrée de la route : répond et termine. */
 function jd_handle(): never
@@ -107,9 +228,12 @@ function jd_handle(): never
     if ($key === '') { jd_log('503', $path); jd_out(503); }
     if (!jd_rate_ok()) { jd_log('429', $path); jd_out(429); }
     $isPing = $path === '/jawla-admin/v1/ping'; $isClients = $path === '/jawla-admin/v1/clients';
-    if (!$isPing && !$isClients) { jd_log('404', $path); jd_out(404); }
-    if ($method !== 'GET') { jd_log('405', $path); jd_out(405); }
-    if (!jd_verify($key, $method, $path, (string)file_get_contents('php://input'))) { jd_log('401', $path); jd_out(401); }
+    $isAction = $path === '/jawla-admin/v1/evaluation' || $path === '/jawla-admin/v1/licence';
+    if (!$isPing && !$isClients && !$isAction) { jd_log('404', $path); jd_out(404); }
+    if ($method !== ($isAction ? 'POST' : 'GET')) { jd_log('405', $path); jd_out(405); }
+    $raw = (string)file_get_contents('php://input');
+    if (!jd_verify($key, $method, $path, $raw)) { jd_log('401', $path); jd_out(401); }
+    if ($isAction) jd_post($path, $raw);
     $head = ['api' => 1, 'app' => 'mahd', 'version' => jd_version()];
     if ($isPing) { jd_log('200', $path); jd_out(200, $head); }
     try {
