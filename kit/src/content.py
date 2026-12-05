@@ -25,7 +25,7 @@ L = {
    steps_t="Comment ça marche", steps=["Vous ouvrez la démo, sans inscription","Vous ajoutez vos sections, enfants et parents","Vous imprimez les cartes QR","Chaque matin, vous scannez : la journée se remplit toute seule"],
    cta="Essayez la démo gratuite", cta_s="En un clic, sans compte : données fictives", contact="Contact", demo_btn="Ouvrir la démo",
    priv="Vos données restent celles de votre crèche : isolées des autres crèches, jamais revendues, ni publicité. Messages WhatsApp envoyés depuis votre propre téléphone.",
-   bullets_t="Pourquoi Mahd", bullets=["Interface en français, en arabe (de droite à gauche) et en anglais","Sur ordinateur, tablette et téléphone, installable comme une application","Aucune installation chez vous : un navigateur suffit","Données de chaque crèche isolées et sauvegardées, connexion protégée"],
+   bullets_t="Pourquoi Mahd", bullets=["Interface en français, en arabe (de droite à gauche) et en anglais","Sur ordinateur, tablette et téléphone, installable comme une application","Aucune installation chez vous : un navigateur suffit","Vos données restent les vôtres : séparées des autres crèches et sauvegardées","Chacun ne voit que ce que vous lui autorisez ; journal de toute l'activité","Aux couleurs de votre crèche, avec un rapport quotidien par e-mail"],
    manual="Manuel d'utilisation", man_roles=[("Directeur","Configure la crèche, suit paiements et dépenses, gère les accès et les droits."),("Éducatrice / personnel","Fait l'appel, consulte les dossiers et les alertes, envoie les photos."),("Parent","Suit la journée de son enfant dans l'espace parents (lecture seule)."),("Administrateur","Crée les crèches et les directeurs.")],
    steps_lbl="Étape", note="Les captures montrent la démonstration : crèche et personnes fictives.",
    howto=[
@@ -61,7 +61,7 @@ L = {
    steps_t="How it works", steps=["Open the demo, no sign-up","Add your sections, children and parents","Print the QR cards","Each morning you scan: the day fills in by itself"],
    cta="Try the free demo", cta_s="One click, no account: sample data", contact="Contact", demo_btn="Open the demo",
    priv="Your data stays your daycare's: isolated from other daycares, never resold, no advertising. WhatsApp messages are sent from your own phone.",
-   bullets_t="Why Mahd", bullets=["French, Arabic (right-to-left) and English interface","Computer, tablet and phone; installable like an app","Nothing to install: a browser is enough","Each daycare's data isolated and backed up, protected sign-in"],
+   bullets_t="Why Mahd", bullets=["French, Arabic (right-to-left) and English interface","Computer, tablet and phone; installable like an app","Nothing to install: a browser is enough","Your data stays yours: kept apart from other daycares and backed up","Everyone sees only what you allow; activity log of everything","In your daycare's colours, with a daily report by e-mail"],
    manual="User manual", man_roles=[("Director","Sets up the daycare, follows payments and expenses, manages access and rights."),("Educator / staff","Takes attendance, reads records and alerts, uploads photos."),("Parent","Follows their child's day in the parents' space (read-only)."),("Administrator","Creates daycares and directors.")],
    steps_lbl="Step", note="Screenshots show the demo: fictional daycare and people.",
    howto=[
@@ -97,7 +97,7 @@ L = {
    steps_t="كيف يعمل", steps=["افتح النسخة التجريبية دون تسجيل","أضف أقسامك وأطفالك وأولياءهم","اطبع بطاقات QR","كل صباح تمسح البطاقة فيمتلئ اليوم تلقائيا"],
    cta="جرّب النسخة التجريبية المجانية", cta_s="بنقرة واحدة ودون حساب : بيانات وهمية", contact="اتصال", demo_btn="افتح النسخة التجريبية",
    priv="بياناتك تبقى ملكا لحضانتك : معزولة عن بقية الحضانات، لا تُباع ولا إعلانات. رسائل واتساب تُرسل من هاتفك أنت.",
-   bullets_t="لماذا مهد", bullets=["واجهة بالعربية (من اليمين إلى اليسار) وبالفرنسية والإنجليزية","على الحاسوب واللوح والهاتف، ويُثبَّت كتطبيق","لا تثبيت عندك : يكفي المتصفح","بيانات كل حضانة معزولة ومحفوظة بنسخ احتياطية، ودخول محمي"],
+   bullets_t="لماذا مهد", bullets=["واجهة بالعربية (من اليمين إلى اليسار) وبالفرنسية والإنجليزية","على الحاسوب واللوح والهاتف، ويُثبَّت كتطبيق","لا تثبيت عندك : يكفي المتصفح","بياناتك تبقى ملكك : معزولة عن بقية الحضانات ومحفوظة بنسخ احتياطية","كل شخص لا يرى إلا ما تسمح له به، مع سجل لكل النشاط","بألوان حضانتك، مع تقرير يومي بالبريد الإلكتروني"],
    manual="دليل الاستخدام", man_roles=[("المدير","يضبط الحضانة ويتابع المدفوعات والمصاريف ويدير الحسابات والصلاحيات."),("المربية / الموظف","يسجّل الحضور ويطّلع على الملفات والتنبيهات ويرفع الصور."),("الولي","يتابع يوم طفله في فضاء الأولياء (للقراءة فقط)."),("مدير النظام","ينشئ الحضانات والمديرين.")],
    steps_lbl="الخطوة", note="اللقطات من النسخة التجريبية : حضانة وأشخاص وهميون.",
    howto=[
