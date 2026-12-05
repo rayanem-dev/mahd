@@ -10,6 +10,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import qn
 import segno
 from PIL import Image
+from shots import PHONE, phone_on_canvas
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'docs'); os.makedirs(OUT, exist_ok=True)
@@ -21,8 +22,9 @@ def qr_png(path, dark=NAVY):
 
 def shot(key, lang, w=1600):
     src = os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")
-    im = Image.open(src).convert('RGB')
-    if key == 'carte':   # petite carte : recadrer autour
+    im = phone_on_canvas(key, lang, 16/9) if key in PHONE else Image.open(src).convert('RGB')
+    if key in PHONE: pass
+    elif key == 'carte':   # petite carte : recadrer autour
         im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
     else:
         im = im.crop((0, 0, im.width, int(im.width*9/16)))

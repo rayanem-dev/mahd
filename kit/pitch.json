@@ -1,7 +1,7 @@
 {
  "pitch": {
   "fr": {
-   "intro": "Mahd réunit en un seul outil les dossiers des enfants, les présences par QR code, les paiements et les messages aux parents. Utilisable sur ordinateur et téléphone, en français et en arabe.",
+   "intro": "Mahd réunit en un seul outil les dossiers des enfants, les présences par QR code, les paiements, les dépenses, les photos et un espace pour les parents. Utilisable sur ordinateur et téléphone, en français, en arabe et en anglais.",
    "groups": [
     {
      "title": "Tableau de bord",
@@ -49,19 +49,46 @@
      ]
     },
     {
-     "title": "Personnel et plusieurs crèches",
+     "title": "Équipe, droits et plusieurs crèches",
      "items": [
-      "Fiche du personnel, carte à QR code, présences",
-      "Paiement des salaires avec historique",
-      "Plusieurs crèches sur un même compte, chacune isolée des autres",
-      "Rôles : administrateur, directeur, personnel"
+      "Fiche du personnel, carte à QR code, pointage et récapitulatif mensuel (retards, heures)",
+      "Une personne = un accès, avec les droits choisis par la direction (finances, photos, paiements…)",
+      "Menu et tableau de bord adaptés au rôle de chacun",
+      "Plusieurs crèches sur un même compte, chacune isolée des autres"
+     ]
+    },
+    {
+     "title": "Espace parents",
+     "items": [
+      "Espace en lecture seule : présence du jour, mensualités, reçus, messages",
+      "Invitation par lien à usage unique ; connexion par téléphone ou e-mail",
+      "Photo de l'enfant, menu du jour, appel, WhatsApp et itinéraire vers la crèche",
+      "Aux couleurs de votre crèche"
+     ]
+    },
+    {
+     "title": "Photos avec accord des parents",
+     "items": [
+      "Une photo n'est enregistrée que pour les enfants dont les parents ont donné leur accord",
+      "Trois niveaux : aucune photo, album des parents, publication possible",
+      "Formulaire d'autorisation à imprimer et signer, en français, arabe et anglais",
+      "Téléchargement groupé de la sélection"
+     ]
+    },
+    {
+     "title": "Dépenses et rapports",
+     "items": [
+      "Dépenses par catégorie avec photo de la facture, dépenses récurrentes",
+      "Salaires payés depuis la même page que le personnel : une seule saisie",
+      "Résultat du mois : encaissements moins dépenses",
+      "20 rapports prêts (effectifs, impayés, bilan annuel…) en Excel et PDF"
      ]
     }
    ],
    "outro": "Vos données restent celles de votre crèche : isolées des autres crèches, jamais revendues, ni publicité. Messages WhatsApp envoyés depuis votre propre téléphone."
   },
   "en": {
-   "intro": "Mahd brings children's records, QR-code attendance, payments and parent messages into one tool. Works on computer and phone, in French and Arabic.",
+   "intro": "Mahd brings children's records, QR-code attendance, payments, expenses, photos and a parents' space into one tool. Works on computer and phone, in French, Arabic and English.",
    "groups": [
     {
      "title": "Dashboard",
@@ -109,19 +136,46 @@
      ]
     },
     {
-     "title": "Staff and several daycares",
+     "title": "Team, rights and several daycares",
      "items": [
-      "Staff record, QR card, attendance",
-      "Salary payments with history",
-      "Several daycares on one account, each isolated from the others",
-      "Roles: administrator, director, staff"
+      "Staff record, QR card, clocking and monthly summary (lateness, hours)",
+      "One person = one login, with the rights the director chooses (finance, photos, payments…)",
+      "Menu and dashboard adapted to each role",
+      "Several daycares on one account, each isolated from the others"
+     ]
+    },
+    {
+     "title": "Parents' space",
+     "items": [
+      "Read-only space: today's attendance, monthly fees, receipts, messages",
+      "One-time invitation link; sign in with phone or e-mail",
+      "Child's photo, today's menu, call, WhatsApp and directions to the daycare",
+      "In your daycare's colours"
+     ]
+    },
+    {
+     "title": "Photos with parents' consent",
+     "items": [
+      "A photo is only saved for children whose parents gave consent",
+      "Three levels: no photo, parents' album, publication allowed",
+      "Consent form to print and sign, in French, Arabic and English",
+      "Bulk download of the selection"
+     ]
+    },
+    {
+     "title": "Expenses and reports",
+     "items": [
+      "Expenses by category with a photo of the invoice, recurring expenses",
+      "Salaries paid from the same page as staff: one entry only",
+      "Monthly result: collections minus expenses",
+      "20 ready reports (headcount, unpaid fees, yearly summary…) in Excel and PDF"
      ]
     }
    ],
    "outro": "Your data stays your daycare's: isolated from other daycares, never resold, no advertising. WhatsApp messages are sent from your own phone."
   },
   "ar": {
-   "intro": "يجمع مهد في أداة واحدة ملفات الأطفال والحضور برمز QR والمدفوعات والرسائل إلى الأولياء. يعمل على الحاسوب والهاتف، بالعربية والفرنسية.",
+   "intro": "يجمع مهد في أداة واحدة ملفات الأطفال والحضور برمز QR والمدفوعات والمصاريف والصور وفضاء للأولياء. يعمل على الحاسوب والهاتف، بالعربية والفرنسية والإنجليزية.",
    "groups": [
     {
      "title": "لوحة القيادة",
@@ -169,12 +223,39 @@
      ]
     },
     {
-     "title": "الموظفون وعدة حضانات",
+     "title": "الفريق والصلاحيات وعدة حضانات",
      "items": [
-      "ملف الموظف وبطاقة QR والحضور",
-      "دفع الأجور مع السجل",
-      "عدة حضانات في حساب واحد، كل واحدة معزولة عن الأخرى",
-      "الأدوار : مدير النظام، المدير، الموظف"
+      "ملف الموظف وبطاقة QR والتوقيت وملخص شهري (التأخرات والساعات)",
+      "شخص واحد = دخول واحد بالصلاحيات التي يحددها المدير (المالية، الصور، المدفوعات…)",
+      "قائمة ولوحة قيادة تناسب دور كل شخص",
+      "عدة حضانات في حساب واحد، كل واحدة معزولة عن الأخرى"
+     ]
+    },
+    {
+     "title": "فضاء الأولياء",
+     "items": [
+      "فضاء للقراءة فقط : حضور اليوم، الاشتراكات، الوصولات، الرسائل",
+      "دعوة برابط يُستعمل مرة واحدة ؛ الدخول بالهاتف أو البريد",
+      "صورة الطفل، قائمة اليوم، اتصال وواتساب والطريق إلى الحضانة",
+      "بألوان حضانتك"
+     ]
+    },
+    {
+     "title": "صور بموافقة الأولياء",
+     "items": [
+      "لا تُحفظ الصورة إلا للأطفال الذين وافق أولياؤهم",
+      "ثلاثة مستويات : بلا صور، ألبوم الأولياء، النشر ممكن",
+      "نموذج ترخيص للطباعة والتوقيع بالعربية والفرنسية والإنجليزية",
+      "تحميل جماعي للصور المختارة"
+     ]
+    },
+    {
+     "title": "المصاريف والتقارير",
+     "items": [
+      "مصاريف حسب الفئة مع صورة الفاتورة ومصاريف متكررة",
+      "الأجور تُدفع من الصفحة نفسها مع الموظفين : إدخال واحد",
+      "نتيجة الشهر : التحصيل ناقص المصاريف",
+      "20 تقريرا جاهزا (العدد، غير المدفوع، الحصيلة السنوية…) بصيغة Excel وPDF"
      ]
     }
    ],
