@@ -15,4 +15,6 @@ Régénérer : lancer l'application en local avec la démo (`'demo' => true`, ba
 
 Mise à jour du 2026-12-05 : tableau de bord à jauges, équipe et droits, espace parents, photos avec accord des parents, dépenses et rapports (9 thèmes, 13 étapes de manuel), captures fr / ar / en toutes refaites, interface anglaise mentionnée, connexion par code de crèche.
 
+Police arabe : **Cairo** (licence SIL OFL, `fonts/Cairo.ttf` + `fonts/OFL.txt`) pour les PDF, les visuels, les vidéos, les e-mails arabes (avec repli Tahoma) et les présentations arabes. Les PDF et visuels l'embarquent ; les `.pptx` la désignent par son nom : **installer `fonts/Cairo.ttf`** sur l'ordinateur qui ouvre la présentation (PowerPoint n'embarque pas la police ici), sinon Windows en choisit une autre.
+
 Limites connues : l'aide intégrée « ? » de l'application n'est pas faite ; les traductions arabes doivent être relues par un locuteur arabe ; le texte de consentement photo est à faire valider par un juriste (le kit n'affirme aucune conformité légale) ; les e-mails sont signés « JawlaDev » seul, sans téléphone ni Gmail (décision du propriétaire, 2026-12-01) ; le graphique de présences de la démo est peu rempli (une seule journée de données fictives).

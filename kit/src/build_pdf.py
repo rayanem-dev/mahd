@@ -6,6 +6,7 @@ from content import L, URL, VITRINE, MAIL, BLUE, NAVY, PEACH, INK
 import segno
 from PIL import Image
 from shots import PHONE, phone_on_canvas
+from fonts import apply_ar
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -96,6 +97,6 @@ if __name__ == '__main__':
         for name, fn, pat, opt in JOBS:
             if name not in only: continue
             for lg in ('fr', 'en', 'ar'):
-                html_, _ = fn(lg); pg.set_content(html_, wait_until='load'); pg.wait_for_timeout(300)
+                html_, _ = fn(lg); html_ = apply_ar(html_, lg); pg.set_content(html_, wait_until='load'); pg.wait_for_timeout(300)
                 path = os.path.join(OUT, pat.format(l=lg)); pg.pdf(path=path, print_background=True, **opt); print(path)
         b.close()
