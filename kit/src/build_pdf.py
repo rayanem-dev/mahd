@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content import L, URL, VITRINE, MAIL, BLUE, NAVY, PEACH, INK
 import segno
 from PIL import Image
+from shots import PHONE, phone_on_canvas
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -12,8 +13,9 @@ CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'do
 A = os.path.join(ROOT, 'public', 'assets')
 def b64(path, mime='image/png'): return f"data:{mime};base64," + base64.b64encode(open(path, 'rb').read()).decode()
 def shot(key, lang, crop=True):
-    im = Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
-    if key == 'carte': im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
+    im = phone_on_canvas(key, lang, 16/9 if crop else 1.6) if key in PHONE else Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
+    if key in PHONE: pass
+    elif key == 'carte': im = im.crop((int(im.width*.30), int(im.height*.02), int(im.width*.70), int(im.height*.66)))
     elif crop: im = im.crop((0, 0, im.width, int(im.width*9/16)))
     im.thumbnail((1500, 1500)); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=84); return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 def qr():
@@ -76,8 +78,8 @@ def brochure(lang):
     back = col(f"<h2 style='font-size:14pt;color:#fff'>{e(C['cta'])}</h2><div style='font-size:9pt;color:{PEACH};margin:2mm 0 6mm'>{e(C['cta_s'])}</div><div style='background:#fff;border-radius:3mm;padding:3mm;width:42mm'><img src='{qr()}' style='width:100%'></div><div style='margin-top:5mm;font-size:10.5pt;font-weight:700'><bdi dir='ltr'>{e(URL.replace('https://',''))}</bdi></div><div style='margin-top:6mm;font-size:8.5pt;color:#d6e3f2;line-height:1.45'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi><br><bdi dir='ltr'>{e(VITRINE.replace('https://',''))}</bdi></div><img src='{mark}' style='height:14mm;margin-top:10mm'>", BLUE, '#fff')
     flap = col(f"<h2 style='font-size:14pt'>{e(C['problem_t'])}</h2>" + "".join(f"<div style='font-size:9pt;margin:3mm 0;padding-inline-start:3mm;border-inline-start:1.2mm solid {BLUE};line-height:1.4'>{e(p)}</div>" for p in C['problem']) + f"<h2 style='font-size:13pt;margin-top:8mm'>{e(C['bullets_t'])}</h2><ul style='font-size:8.8pt;color:#33465c'>" + "".join(f"<li>{e(b_)}</li>" for b_ in C['bullets']) + "</ul>", '#f6f8fb')
     c1 = col(f"<h2 style='font-size:14pt'>{e(C['solution_t'])}</h2>" + feat(0) + feat(1) + f"<div style='margin-top:4mm;border-radius:2mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{shot('enfants', lang)}' style='width:100%'></div>")
-    c2 = col(feat(2) + feat(3) + f"<div style='margin-top:4mm;width:34mm;margin-inline:auto;border-radius:3mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div>", '#eef3f9')
-    c3 = col(feat(4) + feat(5) + f"<h2 style='font-size:13pt;margin-top:7mm'>{e(C['steps_t'])}</h2><ol style='font-size:8.8pt;padding-inline-start:1.3em'>" + "".join(f"<li>{e(s)}</li>" for s in C['steps']) + "</ol>")
+    c2 = col(feat(2) + feat(3) + feat(4) + f"<div style='margin-top:3mm;width:30mm;margin-inline:auto;border-radius:3mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div>", '#eef3f9')
+    c3 = col(feat(5) + feat(6) + feat(7) + feat(8) + f"<h2 style='font-size:12pt;margin-top:4mm'>{e(C['steps_t'])}</h2><ol style='font-size:8.8pt;padding-inline-start:1.3em'>" + "".join(f"<li>{e(s)}</li>" for s in C['steps']) + "</ol>")
     out1 = [flap, back, cover]; out2 = [c1, c2, c3]
     if d == 'rtl': out1 = out1[::-1]; out2 = out2[::-1]   # l'ordre visuel suit dir=rtl automatiquement : on garde l'ordre logique
     out1 = [flap, back, cover]; out2 = [c1, c2, c3]
@@ -90,7 +92,7 @@ JOBS = [("manual", manual, "Mahd-manuel-{l}.pdf", dict(prefer_css_page_size=True
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); only = sys.argv[1:] or [j[0] for j in JOBS]
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page()
+        b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/opt/pw-browsers/chromium'), args=['--no-sandbox']); pg = b.new_page()
         for name, fn, pat, opt in JOBS:
             if name not in only: continue
             for lg in ('fr', 'en', 'ar'):

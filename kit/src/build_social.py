@@ -4,13 +4,14 @@ import sys, os, json, base64, io, html
 sys.path.insert(0, os.path.dirname(__file__))
 from content import L, URL, BLUE, NAVY, PEACH, INK
 from PIL import Image
+from shots import PHONE, phone_on_canvas
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CAP = os.path.join(ROOT, 'kit', 'captures'); OUT = os.path.join(ROOT, 'kit', 'social'); A = os.path.join(ROOT, 'public', 'assets')
 e = html.escape
 def b64(path): return "data:image/png;base64," + base64.b64encode(open(path, 'rb').read()).decode()
 def shot(key, lang, w=1500):
-    im = Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
+    im = phone_on_canvas(key, lang, 1.6) if key in PHONE else Image.open(os.path.join(CAP, f"{key}-{lang if lang in ('ar', 'en') else 'fr'}.png")).convert('RGB')
     im = im.crop((0, 0, im.width, int(im.width*10/16))) ; im.thumbnail((w, w)); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=86)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 HOST = URL.replace('https://', '').rstrip('/')
@@ -43,7 +44,7 @@ for lg in ('fr', 'en', 'ar'):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/opt/pw-browsers/chromium'), args=['--no-sandbox'])
         for lg, f, name, t, s, key, tag in JOBS:
             h, W, H = page(lg, f, t, s, key, tag); pg = b.new_page(viewport={'width': W, 'height': H}); pg.set_content(h, wait_until='load')
             pg.screenshot(path=os.path.join(OUT, name), type='jpeg', quality=90); pg.close()

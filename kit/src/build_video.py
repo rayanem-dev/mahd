@@ -2,8 +2,8 @@
 import subprocess, os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); S = os.path.join(ROOT, 'kit', 'social')
 for lg in ('fr', 'en', 'ar'):
-    imgs = [f'story-{lg}.jpg'] + [f'f{n}-story-{lg}.jpg' for n in range(1, 7)] + [f'story-{lg}.jpg']
-    d, x = 3.6, 0.5; args = ['ffmpeg', '-y', '-loglevel', 'error']
+    imgs = [f'story-{lg}.jpg'] + [f'f{n}-story-{lg}.jpg' for n in range(1, 10)] + [f'story-{lg}.jpg']
+    d, x = 3.0, 0.5; args = ['ffmpeg', '-y', '-loglevel', 'error']
     for i in imgs: args += ['-loop', '1', '-t', str(d + x), '-i', os.path.join(S, i)]
     fc = []; prev = '[0:v]'
     for k in range(1, len(imgs)):
