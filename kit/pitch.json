@@ -49,12 +49,12 @@
      ]
     },
     {
-     "title": "Équipe, droits et plusieurs crèches",
+     "title": "Équipe et droits",
      "items": [
       "Fiche du personnel, carte à QR code, pointage et récapitulatif mensuel (retards, heures)",
       "Une personne = un accès, avec les droits choisis par la direction (finances, photos, paiements…)",
       "Menu et tableau de bord adaptés au rôle de chacun",
-      "Plusieurs crèches sur un même compte, chacune isolée des autres"
+      "Salaires du personnel suivis et payés depuis la page Dépenses"
      ]
     },
     {
@@ -85,7 +85,7 @@
      ]
     }
    ],
-   "outro": "Vos données restent celles de votre crèche : isolées des autres crèches, jamais revendues, ni publicité. Messages WhatsApp envoyés depuis votre propre téléphone."
+   "outro": "Vos données sont sécurisées et restent celles de votre crèche : jamais revendues, aucune publicité. Messages WhatsApp envoyés depuis votre propre téléphone."
   },
   "en": {
    "intro": "Mahd brings children's records, QR-code attendance, payments, expenses, photos and a parents' space into one tool. Works on computer and phone, in French, Arabic and English.",
@@ -136,12 +136,12 @@
      ]
     },
     {
-     "title": "Team, rights and several daycares",
+     "title": "Team and rights",
      "items": [
       "Staff record, QR card, clocking and monthly summary (lateness, hours)",
       "One person = one login, with the rights the director chooses (finance, photos, payments…)",
       "Menu and dashboard adapted to each role",
-      "Several daycares on one account, each isolated from the others"
+      "Staff salaries tracked and paid from the Expenses page"
      ]
     },
     {
@@ -172,7 +172,7 @@
      ]
     }
    ],
-   "outro": "Your data stays your daycare's: isolated from other daycares, never resold, no advertising. WhatsApp messages are sent from your own phone."
+   "outro": "Your data is secure and stays your daycare's: never resold, no advertising. WhatsApp messages are sent from your own phone."
   },
   "ar": {
    "intro": "يجمع مهد في أداة واحدة ملفات الأطفال والحضور برمز QR والمدفوعات والمصاريف والصور وفضاء للأولياء. يعمل على الحاسوب والهاتف، بالعربية والفرنسية والإنجليزية.",
@@ -223,12 +223,12 @@
      ]
     },
     {
-     "title": "الفريق والصلاحيات وعدة حضانات",
+     "title": "الفريق والصلاحيات",
      "items": [
       "ملف الموظف وبطاقة QR والتوقيت وملخص شهري (التأخرات والساعات)",
       "شخص واحد = دخول واحد بالصلاحيات التي يحددها المدير (المالية، الصور، المدفوعات…)",
       "قائمة ولوحة قيادة تناسب دور كل شخص",
-      "عدة حضانات في حساب واحد، كل واحدة معزولة عن الأخرى"
+      "رواتب الموظفين تُتابَع وتُدفع من صفحة المصاريف"
      ]
     },
     {
@@ -259,7 +259,7 @@
      ]
     }
    ],
-   "outro": "بياناتك تبقى ملكا لحضانتك : معزولة عن بقية الحضانات، لا تُباع ولا إعلانات. رسائل واتساب تُرسل من هاتفك أنت."
+   "outro": "بياناتك مؤمَّنة وتبقى ملكا لحضانتك : لا تُباع ولا إعلانات. رسائل واتساب تُرسل من هاتفك أنت."
   }
  },
  "tagline": {
