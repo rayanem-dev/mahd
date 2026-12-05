@@ -93,7 +93,7 @@ def build(lang):
     box(sl, X(6.9, 5.7), 1.7, 5.7, 4.6, fill='#eef3f9', shape=MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = .05
     tf = text(sl, X(7.2, 5.1), 1.9, 5.1, .6); para(tf, C['bullets_t'], 22, NAVY, True, rtl, first=True)
     tf = text(sl, X(7.2, 5.1), 2.6, 5.1, 3.5)
-    for i, b in enumerate(C['bullets']): para(tf, ('✓  ' if not rtl else '') + b + ('  ✓' if rtl else ''), 16, INK, False, rtl, first=(i == 0), space=10)
+    for i, b in enumerate(C['bullets']): para(tf, ('✓  ' if not rtl else '') + b + ('  ✓' if rtl else ''), 14, INK, False, rtl, first=(i == 0), space=8)
 
     # 4-9 : une diapositive par thème
     for (title, key, sub, pts) in C['themes']:
