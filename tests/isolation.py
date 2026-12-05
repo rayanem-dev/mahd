@@ -490,8 +490,9 @@ import json as _j
 try: R = _j.loads(out)
 except Exception: R = {'rows': [], 'open_days': -1}
 mine = next((r for r in R['rows'] if r['id'] == int(sa)), {})
-chk('personnel : jours d\'ouverture = jours pointés (enfants ou personnel)', R.get('open_days') == 4, str(R.get('open_days')))
-chk('personnel : présent 3 jours, 1 absence', mine.get('present') == 3 and mine.get('absent') == 1, str(mine))
+exp_open = int(sql(f"SELECT COUNT(*) FROM (SELECT day FROM attendance WHERE creche_id={a['cid']} AND day LIKE '{mo}-%' UNION SELECT day FROM staff_attendance WHERE creche_id={a['cid']} AND day LIKE '{mo}-%') t"))  # indépendant du jour du mois où les tests tournent
+chk('personnel : jours d\'ouverture = jours pointés (enfants ou personnel)', R.get('open_days') == exp_open and exp_open >= 4, str(R.get('open_days')))
+chk('personnel : présent 3 jours, 1 absence', mine.get('present') == 3 and mine.get('absent') == exp_open - 3, str(mine))
 chk('personnel : retard = après ouverture + tolérance (07:40 seul)', mine.get('late') == 1, str(mine.get('late')))
 chk('personnel : heures = jours avec arrivée et départ (9 h + 7 h 30)', abs(mine.get('hours', 0) - 16.5) < 0.01 and mine.get('no_out') == 1, str((mine.get('hours'), mine.get('no_out'))))
 chk('personnel : personne d\'une autre crèche absente du récap', all(r['id'] != int(b['staff']) for r in R['rows']))
