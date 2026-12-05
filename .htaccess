@@ -2,6 +2,11 @@
 # Ce fichier sert uniquement public/ : les adresses restent https://mahd.jawladev.com/install.php, /version.json, etc. (sans /public/).
 RewriteEngine On
 
+# API d'administration JawlaDev (lecture seule, signée, src/jawla_admin.php) : HTTPS seulement et jamais de redirection ; tout le reste de /jawla-admin/ est traité (404 compris) par le script.
+RewriteCond %{HTTPS} off
+RewriteRule ^jawla-admin(/|$) - [F,L]
+RewriteRule ^jawla-admin(/.*)?$ public/jawla-admin.php [L]
+
 # HTTPS obligatoire.
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

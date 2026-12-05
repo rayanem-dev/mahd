@@ -58,4 +58,4 @@
 - 2026-12-16 · un changement de mot de passe ferme les autres sessions (empreinte du mot de passe, sans migration) · envoi groupé des accès aux parents inscrits : e-mail automatique + liens WhatsApp à cliquer (pas de SMS payant)
 - 2026-12-16 · « envoyer les accès aux inscrits » = parents ET personnel (tous les comptes) · l'envoi groupé au personnel ne touche que les comptes jamais connectés, sauf case explicite
 - 2026-12-16 · dernier tour avant la mise à jour des kits commerciaux : aucune nouvelle fonction, seulement des correctifs
-- 2026-12-16 · texte de consentement : correction de formulation (ci-dessus) avec nouvelle version de texte v1.1, pour garder la preuve de ce que chaque parent a lu
+- 2026-12-16 · texte de consentement : correction de formulation (ci-dessus) avec nouvelle version de texte v1.1, pour garder la preuve de ce que chaque parent a lu- 2026-12-17 · API d'administration JawlaDev en lecture seule, signée (HMAC, nonce, limite 30/min), état dans des fichiers `storage/jawla/` et jamais en base ; l'application reste la source de vérité et garde son compte suprême

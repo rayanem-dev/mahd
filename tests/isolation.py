@@ -1041,4 +1041,55 @@ Ad.get('dashboard'); chk('audit : les dépenses récurrentes sont créées dès 
 sql("DELETE FROM expenses WHERE supplier='ZZA Rec2'"); sql("DELETE FROM expense_recurring")
 rs2_, S4 = new_person('ZZA Inactif', ['presences']); sql(f"UPDATE users SET active=0 WHERE id={rs2_[0]}"); h0 = sql(f"SELECT password_hash FROM users WHERE id={rs2_[0]}")
 Ad.post('users', {'act': 'creds_all', 'lang': 'fr', 'again': '1'}, tok='users'); chk('audit : l\'envoi groupé ne touche pas un compte désactivé', sql(f"SELECT password_hash FROM users WHERE id={rs2_[0]}") == h0)
+# ---- 37. API d'administration JawlaDev (lecture seule, signée)
+import hmac as _hm, time as _tm, json as _js, urllib.error as _ue
+JD_BASE = os.environ.get('MAHD_URL', 'http://127.0.0.1:8098/index.php').rsplit('/', 1)[0]; JD_KEY = 'k' * 40
+def jd(path, method='GET', key=JD_KEY, t=None, nonce=None, sig=None, extra=None):
+    t = str(int(_tm.time()) if t is None else t); nonce = nonce or uuid.uuid4().hex
+    h = {'X-JD-Time': t, 'X-JD-Nonce': nonce}
+    h['X-JD-Sig'] = sig if sig is not None else _hm.new(key.encode(), f"{method}\n{path}\n{t}\n{nonce}\n{hashlib.sha256(b'').hexdigest()}".encode(), hashlib.sha256).hexdigest()
+    h.update(extra or {})
+    try:
+        r_ = urllib.request.urlopen(urllib.request.Request(JD_BASE + path, headers=h, method=method), timeout=10); return r_.status, r_.read().decode(), dict(r_.headers)
+    except _ue.HTTPError as e_:
+        return e_.code, e_.read().decode(), dict(e_.headers)
+sql("DELETE FROM ms_audit WHERE 1=0")
+c_, body_, hd_ = jd('/jawla-admin/v1/ping'); pj = _js.loads(body_)
+chk('jawla : ping signé -> 200 {api, app, version}', c_ == 200 and set(pj) == {'api', 'app', 'version'} and pj['api'] == 1 and pj['app'] == 'mahd', body_)
+chk('jawla : Cache-Control no-store, pas de CORS', 'no-store' in hd_.get('Cache-Control', '') and not any(k_.lower().startswith('access-control') for k_ in hd_))
+c_, body_, hd_ = jd('/jawla-admin/v1/clients'); cj = _js.loads(body_)
+chk('jawla : clients signé -> 200', c_ == 200 and cj['api'] == 1 and cj['app'] == 'mahd' and isinstance(cj['clients'], list) and len(cj['clients']) >= 2, body_[:200])
+chk('jawla : en-tête hors contrat absent', set(cj) == {'api', 'app', 'version', 'generated', 'clients'})
+CK = {'id', 'nom', 'contact_email', 'licence', 'utilisateurs', 'limite_utilisateurs', 'modules', 'cree', 'derniere_connexion'}
+chk('jawla : chaque client n\'a que les champs du contrat', all(set(x_) == CK and set(x_['licence']) == {'type', 'debut', 'fin', 'statut'} for x_ in cj['clients']))
+chk('jawla : types et statuts dans les listes autorisées', all(x_['licence']['type'] in ('essai', 'mensuel', 'annuel', 'gratuit', 'autre') and x_['licence']['statut'] in ('actif', 'essai', 'grace', 'lecture_seule', 'suspendu', 'expire', 'archive') for x_ in cj['clients']))
+chk('jawla : limite_utilisateurs et modules = null (champs inexistants)', all(x_['limite_utilisateurs'] is None and x_['modules'] is None for x_ in cj['clients']))
+low_ = body_.lower()
+chk('jawla : aucun mot de passe, hash, jeton ni donnée d\'enfant dans la réponse', not any(w_ in low_ for w_ in ('password', '$2y$', 'token', 'hash')))
+ids_ = {x_['id'] for x_ in cj['clients']}; chk('jawla : les deux crèches de test sont listées', str(a['cid']) in ids_ and str(b['cid']) in ids_)
+na_ = int(sql(f"SELECT COUNT(*) FROM users WHERE creche_id={a['cid']} AND active=1 AND role<>'super'")); xa_ = [x_ for x_ in cj['clients'] if x_['id'] == str(a['cid'])][0]
+chk('jawla : nombre d\'utilisateurs = comptes actifs de la crèche', xa_['utilisateurs'] == na_, f"{xa_['utilisateurs']} vs {na_}")
+ex_ = [(x_['licence']['statut']) for x_ in cj['clients']]
+sql(f"UPDATE ms_sites SET statut='suspendu' WHERE creche_id={b['cid']}"); sql(f"UPDATE creches SET active=0 WHERE id={b['cid']}")
+xb_ = [x_ for x_ in _js.loads(jd('/jawla-admin/v1/clients')[1])['clients'] if x_['id'] == str(b['cid'])][0]
+chk('jawla : une crèche suspendue sort en suspendu', xb_['licence']['statut'] in ('suspendu', 'expire'), str(xb_))
+sql(f"UPDATE ms_sites SET statut='actif' WHERE creche_id={b['cid']}"); sql(f"UPDATE creches SET active=1 WHERE id={b['cid']}")
+chk('jawla : signature fausse -> 401 sans détail', jd('/jawla-admin/v1/clients', sig='0' * 64)[:2] == (401, '{}'))
+chk('jawla : mauvaise clé -> 401', jd('/jawla-admin/v1/clients', key='z' * 40)[0] == 401)
+chk('jawla : heure périmée (>120 s) -> 401', jd('/jawla-admin/v1/clients', t=int(_tm.time()) - 300)[:2] == (401, '{}'))
+chk('jawla : heure future (>120 s) -> 401', jd('/jawla-admin/v1/clients', t=int(_tm.time()) + 300)[0] == 401)
+nn_ = uuid.uuid4().hex; chk('jawla : 1er appel avec un nonce -> 200', jd('/jawla-admin/v1/ping', nonce=nn_)[0] == 200)
+chk('jawla : nonce rejoué -> 401', jd('/jawla-admin/v1/ping', nonce=nn_)[:2] == (401, '{}'))
+try: urllib.request.urlopen(JD_BASE + '/jawla-admin/v1/clients', timeout=10); c0_ = 200
+except _ue.HTTPError as e_: c0_ = e_.code
+chk('jawla : sans aucun en-tête de signature -> 401', c0_ == 401)
+chk('jawla : méthode autre que GET -> 405 (ou 401 jamais 200)', jd('/jawla-admin/v1/clients', method='POST')[0] in (405, 401))
+chk('jawla : route inconnue -> 404', jd('/jawla-admin/v1/users')[0] == 404)
+lg_ = open(os.path.join(os.environ['APP_DIR'], 'storage/jawla/calls.log')).read()
+chk('jawla : journal des appels écrit, sans clé ni signature', 'ping' in lg_ and JD_KEY not in lg_ and '0' * 64 not in lg_ and 'clients' in lg_)
+# limite : 30 appels / minute
+import time as _t2
+cs_ = [jd('/jawla-admin/v1/ping')[0] for _ in range(35)]
+chk('jawla : au-delà de 30 appels par minute -> 429', 429 in cs_, str(cs_.count(200)))
+# ancien comportement inchangé : le compte suprême se connecte toujours (voir sections précédentes)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

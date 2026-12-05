@@ -10,7 +10,8 @@ cat > "$T/app/config.php" <<'C'
 <?php return ['db_host'=>'127.0.0.1','db_name'=>'iso','db_user'=>'iso','db_pass'=>'iso','base_url'=>'','default_lang'=>'fr','timezone'=>'Africa/Algiers','deploy_token'=>'x','demo'=>true,'debug'=>true,'smtp'=>['host'=>'127.0.0.1','port'=>2525,'secure'=>'none','user'=>'u','pass'=>'p','from'=>'mahd@test.dz','from_name'=>'Mahd']];
 C
 (cd "$T/app" && php -r 'require "src/migrate.php"; $p=new PDO("mysql:host=127.0.0.1;dbname=iso;charset=utf8mb4","iso","iso",[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]); foreach (array_filter(array_map("trim", explode(";", file_get_contents("sql/schema.sql")))) as $s) $p->exec($s); run_migrations($p);')
-(cd "$T/app/public" && php -S 127.0.0.1:8098 >"$T/php.log" 2>&1 & echo $! >"$T/pid"); PID=$(cat "$T/pid"); sleep 1
+cp "$R/tests/router.php" "$T/app/public/router.php"; sed -i "s#__DIR__ . '/jawla-admin.php'#__DIR__ . '/jawla-admin.php'#" "$T/app/public/router.php"
+(cd "$T/app/public" && JAWLA_ADMIN_KEY="$(printf 'k%.0s' $(seq 1 40))" php -S 127.0.0.1:8098 router.php >"$T/php.log" 2>&1 & echo $! >"$T/pid"); PID=$(cat "$T/pid"); sleep 1
 APP_DIR="$T/app" MAHD_URL=http://127.0.0.1:8098/index.php DB_NAME=iso python3 "$R/tests/isolation.py"
 php "$R/tests/backup.php" "$T/app" http://127.0.0.1:8098
 php "$R/tests/i18n_audit.php"
