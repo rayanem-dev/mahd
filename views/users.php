@@ -7,7 +7,7 @@ $C = creche();
 $langs = ['fr' => 'Français', 'ar' => 'العربية', 'en' => 'English'];
 $myLang = array_key_exists(lang(), $langs) ? lang() : 'fr';
 fn_ensure(cid());
-if (is_post() && val("SELECT 1 FROM users WHERE email IN ('demo','demo.staff') AND id=?", [$id ?: (int)post('id')])) { flash(t('forbidden'), 'err'); redirect(url('users')); }
+if (is_post() && val("SELECT 1 FROM users WHERE email IN ('demo','demo.staff') AND id=? AND creche_id=?", [$id ?: (int)post('id'), cid()])) { flash(t('forbidden'), 'err'); redirect(url('users')); }
 $pickLang = fn(string $l) => array_key_exists($l, $langs) ? $l : $myLang;
 /** Mémorise (en session, 1 h) l'accès d'une personne pour que la directrice puisse l'envoyer ; le mot de passe n'est jamais relisible ensuite. */
 $remember = function (array $u, string $pw) {
