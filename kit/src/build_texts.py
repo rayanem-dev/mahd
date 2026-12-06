@@ -53,17 +53,17 @@ T = {
 }
 os.makedirs(f"{K}/emails", exist_ok=True)
 for lg, t in T.items():
-    d = L[lg]['dir']
+    d = L[lg]['dir']; al = 'right' if d == 'rtl' else 'left'
     for kind, (subject, opening, pts, close) in t['kinds'].items():
         if kind == 'court':
             open(f"{K}/emails/court-{lg}.txt", 'w', encoding='utf8').write(t['short'] + "\n"); continue
         lis = "".join(f"<li style='margin:6px 0'>{e(p)}</li>" for p in pts)
         h = f"""<!doctype html><html lang="{lg}" dir="{d}"><head><meta charset="utf-8"><title>{e(subject)}</title>{'<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">' if lg == 'ar' else ''}</head>
-<body style="margin:0;background:#f3f6fa;font-family:{'Cairo,Tahoma,Arial,sans-serif' if lg == 'ar' else 'Arial,Helvetica,sans-serif'};color:{INK}"><div style="max-width:620px;margin:0 auto;padding:20px">
-<div style="background:{NAVY};color:#fff;border-radius:12px 12px 0 0;padding:18px 24px;font-size:20px;font-weight:bold">Mahd · {e(L[lg]['tag'])}</div>
-<div style="background:#fff;padding:24px;border-radius:0 0 12px 12px;line-height:1.6;font-size:15px">
+<body style="margin:0;background:#f3f6fa;font-family:{'Cairo,Tahoma,Arial,sans-serif' if lg == 'ar' else 'Arial,Helvetica,sans-serif'};color:{INK}"><div dir="{d}" style="max-width:620px;margin:0 auto;padding:20px;direction:{d};text-align:{al}">
+<div dir="{d}" style="background:{NAVY};color:#fff;border-radius:12px 12px 0 0;padding:18px 24px;font-size:20px;font-weight:bold;direction:{d};text-align:{al}">Mahd · {e(L[lg]['tag'])}</div>
+<div dir="{d}" style="background:#fff;padding:24px;border-radius:0 0 12px 12px;line-height:1.6;font-size:15px;direction:{d};text-align:{al}">
 <p>{e(t['greet'])}</p><p>{e(opening)}</p>
-<div style="background:#eef3f9;border-radius:10px;padding:6px 18px;margin:16px 0"><p style="margin:10px 0 0;font-weight:bold;color:{NAVY}">{e(t['pre'])}</p><ul style="padding-inline-start:20px;margin:6px 0 10px">{lis}</ul></div>
+<div dir="{d}" style="background:#eef3f9;border-radius:10px;padding:6px 18px;margin:16px 0;direction:{d};text-align:{al}"><p style="margin:10px 0 0;font-weight:bold;color:{NAVY}">{e(t['pre'])}</p><ul dir="{d}" style="padding-{'right' if d == 'rtl' else 'left'}:20px;padding-{'left' if d == 'rtl' else 'right'}:0;margin:6px 0 10px;text-align:{al}">{lis}</ul></div>
 <p>{e(close)}</p>
 <p style="text-align:center;margin:22px 0"><a href="{URL}" style="background:{BLUE};color:#fff;text-decoration:none;padding:13px 26px;border-radius:10px;font-weight:bold;display:inline-block">{e(t['btn'])}</a></p>
 <p>{t['sig']}<br><a href="mailto:{MAIL}" style="color:{BLUE}">{MAIL}</a> · <a href="{VITRINE}" style="color:{BLUE}">jawladev.com</a></p>
