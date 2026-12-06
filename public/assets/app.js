@@ -150,3 +150,20 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); go(); });
   });
 })();
+
+/* Onglets de la page Réglages : <div data-stabs><a data-tab="x"> ; panneaux [data-stab="x y"] (formulaire ou bloc) et [data-stab-in="x"] (sous-bloc d'un formulaire commun).
+   Sans JavaScript chaque onglet reste un lien (?tab=x). Le champ caché [data-tabfield] garde l'onglet courant pour revenir dessus après l'enregistrement. */
+(function () {
+  var bar = document.querySelector('[data-stabs]'); if (!bar) return;
+  function show(tab) {
+    [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) { a.classList.toggle('on', a.getAttribute('data-tab') === tab); });
+    [].forEach.call(document.querySelectorAll('[data-stab]'), function (el) { el.hidden = el.getAttribute('data-stab').split(' ').indexOf(tab) < 0; });
+    [].forEach.call(document.querySelectorAll('[data-stab-in]'), function (el) { el.hidden = el.getAttribute('data-stab-in') !== tab; });
+    [].forEach.call(document.querySelectorAll('[data-tabfield]'), function (f) { f.value = tab; });
+  }
+  bar.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-tab]') : null; if (!a) return;
+    e.preventDefault(); var t = a.getAttribute('data-tab'); show(t);
+    if (history.replaceState) history.replaceState(null, '', a.getAttribute('href'));
+  });
+})();
