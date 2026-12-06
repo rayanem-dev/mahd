@@ -23,13 +23,13 @@ function pw_link(string $raw): string { return pw_absolute(url('reset', ['t' => 
 function pw_user_for_token(string $raw): ?array
 {
     if (!preg_match('/^[a-f0-9]{48}$/', $raw)) return null;
-    return row("SELECT u.* FROM password_resets r JOIN users u ON u.id=r.user_id WHERE r.token_hash=? AND r.used_at IS NULL AND r.expires_at > NOW() AND u.active=1 AND u.email<>'demo'", [hash('sha256', $raw)]);
+    return row("SELECT u.* FROM password_resets r JOIN users u ON u.id=r.user_id WHERE r.token_hash=? AND r.used_at IS NULL AND r.expires_at > NOW() AND u.active=1 AND u.email NOT IN ('demo','demo.staff')", [hash('sha256', $raw)]);
 }
 /** Demande depuis la page publique. Ne renvoie rien : l'appelant affiche toujours le même message. */
 function pw_request(string $email): void
 {
     $email = trim($email);
-    if ($email === '' || $email === 'demo' || mb_strlen($email) > 150) return;
+    if ($email === '' || in_array($email, ['demo', 'demo.staff'], true) || mb_strlen($email) > 150) return;
     try {
         if ((int)val('SELECT COUNT(*) FROM password_resets WHERE ip_hash=? AND created_at > (NOW() - INTERVAL 1 HOUR)', [ms_ip_hash()]) >= 6) return;
         $u = row("SELECT * FROM users WHERE email=? AND active=1", [$email]);

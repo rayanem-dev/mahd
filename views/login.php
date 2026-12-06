@@ -1,5 +1,5 @@
 <?php
-if (is_post() && post('demo') !== '') { demo_login(); redirect(url('dashboard')); }
+if (is_post() && post('demo') !== '') { $as = in_array(post('demo'), ['staff', 'parent'], true) ? post('demo') : 'director'; demo_login($as); redirect(url($as === 'parent' ? 'portal' : 'dashboard')); }
 if (is_post() && demo_enabled() && post('email') === 'demo' && ($_POST['password'] ?? '') === 'demo') { demo_login(); redirect(url('dashboard')); }
 if (is_post()) {
     $wait = lg_wait('staff', post('email'));
@@ -33,7 +33,8 @@ $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['
 <label><?= e(t('login_id')) ?><input name="email" autocomplete="username" required<?= $codeVal !== '' ? ' autofocus' : '' ?>></label>
 <label><?= e(t('password')) ?><input type="password" name="password" required></label>
 <button class="btn primary"><?= e(t('login')) ?></button>
-<?php if (demo_enabled()): ?><button class="btn" name="demo" value="1" formnovalidate>▶ <?= e(t('try_demo')) ?></button><p class="muted center small"><?= e(t('demo_hint')) ?></p><?php endif; ?>
+<?php if (demo_enabled()): ?><button class="btn" name="demo" value="1" formnovalidate>▶ <?= e(t('try_demo')) ?></button><div class="row wrap"><button class="btn small" name="demo" value="staff" formnovalidate>👩‍🏫 <?= e(rx('Voir comme employée', 'عرض كموظفة', 'View as staff member')) ?></button><button class="btn small" name="demo" value="parent" formnovalidate>👪 <?= e(rx('Voir comme parent', 'عرض كولي', 'View as parent')) ?></button></div>
+<?php endif; ?><?php if (demo_enabled()): ?><p class="muted center small"><?= e(t('demo_hint')) ?></p><?php endif; ?>
 <p class="center small"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a></p>
 <p class="center small"><a href="<?= e(url('evaluation')) ?>"><?= e(t('ms_request_eval')) ?></a></p>
 <p class="muted center small"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></p>

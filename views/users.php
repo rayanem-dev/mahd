@@ -7,7 +7,7 @@ $C = creche();
 $langs = ['fr' => 'Français', 'ar' => 'العربية', 'en' => 'English'];
 $myLang = array_key_exists(lang(), $langs) ? lang() : 'fr';
 fn_ensure(cid());
-if (is_post() && val("SELECT 1 FROM users WHERE email='demo' AND id=?", [$id ?: (int)post('id')])) { flash(t('forbidden'), 'err'); redirect(url('users')); }
+if (is_post() && val("SELECT 1 FROM users WHERE email IN ('demo','demo.staff') AND id=?", [$id ?: (int)post('id')])) { flash(t('forbidden'), 'err'); redirect(url('users')); }
 $pickLang = fn(string $l) => array_key_exists($l, $langs) ? $l : $myLang;
 /** Mémorise (en session, 1 h) l'accès d'une personne pour que la directrice puisse l'envoyer ; le mot de passe n'est jamais relisible ensuite. */
 $remember = function (array $u, string $pw) {
@@ -79,7 +79,7 @@ if (is_post()) {
         $everOn = array_column(rows("SELECT DISTINCT user_id FROM activity_log WHERE creche_id=? AND action='login' AND user_id IS NOT NULL", [cid()]), 'user_id', 'user_id'); $nOk = $nMail = $nFail = $nSkip = 0; $lg = $pickLang(post('lang'));
         foreach (rows("SELECT * FROM users WHERE creche_id=? AND role<>'super' AND active=1 AND id<>? ORDER BY name", [cid(), user()['id']]) as $u) {   // pas de nouveaux accès pour un compte désactivé
             if (isset($everOn[$u['id']]) && !isset($_POST['again'])) { $nSkip++; continue; }   // déjà connecté : on ne lui change pas son mot de passe sans demande
-            if ($u['email'] === 'demo') continue;
+            if (in_array($u['email'], ['demo', 'demo.staff'], true)) continue;
             $pw = pm_gen_password(); q('UPDATE users SET password_hash=? WHERE id=? AND creche_id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id'], cid()]); $remember($u, $pw); $nOk++;
             $to = trim((string)($u['contact_email'] ?? ''));
             if (filter_var($to, FILTER_VALIDATE_EMAIL)) { $er = pm_send_mail($C, $to, $u['name'], $u['email'], $pw, $lg, (string)$_SESSION['pm_creds'][(int)$u['id']]['fn']); if ($er === null) $nMail++; else $nFail++; }
