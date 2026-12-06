@@ -10,7 +10,7 @@ declare(strict_types=1);
 function demo_enabled(): bool { return !empty($GLOBALS['cfg']['demo']); }
 
 /** Connecte le visiteur à la crèche de démonstration (la recrée si besoin). */
-function demo_login(): void
+function demo_login(string $as = 'director'): void
 {
     if (!demo_enabled()) { http_response_code(404); exit('404'); }
     $u = row("SELECT * FROM users WHERE email='demo'");
@@ -26,7 +26,15 @@ function demo_login(): void
         $u = demo_seed();
     }
     session_regenerate_id(true);
-    $_SESSION['uid'] = (int)$u['id'];
+    unset($_SESSION['portal']);
+    $cid = (int)$u['creche_id'];
+    if ($as === 'parent' && ($pa = row('SELECT id, parent_id FROM portal_accounts WHERE creche_id=? ORDER BY id LIMIT 1', [$cid]))) {
+        unset($_SESSION['uid']);   // espace parents : session séparée de celle de l'équipe (comme pt_login)
+        $_SESSION['portal'] = ['aid' => (int)$pa['id'], 'cid' => $cid, 'pid' => (int)$pa['parent_id']];
+        return;
+    }
+    $st = $as === 'staff' ? row("SELECT id FROM users WHERE creche_id=? AND email='demo.staff'", [$cid]) : null;
+    $_SESSION['uid'] = (int)($st['id'] ?? $u['id']);
 }
 
 /** Crée la crèche fictive et renvoie le compte « demo ». */
@@ -147,5 +155,12 @@ function demo_seed(): array
         q("INSERT INTO messages (creche_id,parent_id,child_id,kind,body,created_by,status,dedupe) VALUES (?,?,?,'arrival',?,?,'pending',?)",
             [$cid, $ids[$i]['pid'], $ids[$i]['id'], render_tpl(t('tpl_arrival'), ['child' => $name, 'creche' => $fr ? $T('Crèche Les Petits Pas') : 'حضانة الخطوات الصغيرة', 'time' => $in[$i]]), $uid, 'demo-' . $today . '-' . $n]);
     }
+    // « Voir comme… » : une employée (accès personnel, droits d'origine) et un parent (espace parents). Mots de passe inconnus de tous :
+    // on n'y entre que par les boutons de la page de connexion (le code de crèche ne suffit pas).
+    $firstStaff = (int)val('SELECT id FROM staff WHERE creche_id=? ORDER BY id LIMIT 1', [$cid]);
+    q("INSERT INTO users (creche_id,name,email,password_hash,role,staff_id) VALUES (?,?,?,?,'staff',?)",
+        [$cid, $fr ? 'Amina Rahmani' : 'أمينة رحماني', 'demo.staff', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), $firstStaff ?: null]);
+    q('INSERT INTO portal_accounts (creche_id,parent_id,password_hash,phone_key,active) VALUES (?,?,?,?,1)',
+        [$cid, $ids[5]['pid'], password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), '']);
     return row('SELECT * FROM users WHERE id=?', [$uid]);
 }

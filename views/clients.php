@@ -40,7 +40,7 @@ if (is_post()) {
         flash(t('ms_no_user'), 'err'); redirect($back());
     }
     if ($act === 'pwlink') {
-        $tu = row("SELECT * FROM users WHERE id=? AND role<>'super' AND active=1 AND email<>'demo'", [(int)post('user_id')]);
+        $tu = row("SELECT * FROM users WHERE id=? AND role<>'super' AND active=1 AND email NOT IN ('demo','demo.staff')", [(int)post('user_id')]);
         if ($tu) { $_SESSION['ms_reset'] = ['url' => pw_link(pw_token_create((int)$tu['id'])), 'name' => $tu['name'], 'phone' => (string)val('SELECT phone FROM creches WHERE id=?', [$tu['creche_id']])]; ms_audit('pw_reset_link', $tu['email'], (int)$tu['creche_id'], (int)$tu['id']); }
         else flash(t('ms_no_user'), 'err');
         redirect($back());
