@@ -95,6 +95,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Pied de page sans chevauchement (2026.12.17.7)** : de la place sous le texte du pied de page pour le sélecteur langue/thème fixé en bas à droite (règle dans `app.css`, la brique `basdepage` n'est pas modifiée) ; sur la page de connexion le pied de page est poussé en bas de page.
 
+- **Logo sans code de crèche (2026.12.17.8)** : le logo téléversé n'apparaissait pas pour une crèche sans code (lien du logo impossible à construire, alors que « Enregistré » s'affichait). Le logo est maintenant servi par le numéro de la crèche quand elle n'a pas de code (`p=logo&i=`, refusé si la crèche a un code).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
