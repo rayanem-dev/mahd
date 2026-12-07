@@ -97,6 +97,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Logo sans code de crèche (2026.12.17.8)** : le logo téléversé n'apparaissait pas pour une crèche sans code (lien du logo impossible à construire, alors que « Enregistré » s'affichait). Le logo est maintenant servi par le numéro de la crèche quand elle n'a pas de code (`p=logo&i=`, refusé si la crèche a un code).
 
+- **Pointage : deux droits, menu par type, centre des rapports (2026.12.17.9)** : « Pointer les enfants » (`presences`) et « Pointer le personnel » (`staffatt`, jamais coché par défaut : la directrice désigne qui peut pointer le personnel, sinon les collègues se pointeraient entre eux) ; la page Présences n'affiche que les onglets permis et refuse les actions sans le droit. Les comptes existants gardent le pointage des enfants et perdent celui du personnel tant que la direction ne le coche pas. Menu classé par type (Enfants et familles, Communication, Gestion, Administration, Éditeur) ; le rapport journalier/hebdomadaire n'a plus d'entrée propre, il est dans « Rapports ».
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

@@ -25,6 +25,11 @@ if ($key !== '' && isset($cat[$key])) {
 ?>
 <h1>📑 <?= e(rx('Rapports', 'التقارير', 'Reports')) ?></h1>
 <p class="muted"><?= e(rx('Choisissez un rapport : affichage à l\'écran, puis export Excel ou PDF.', 'اختر تقريرا: عرض على الشاشة ثم تصدير Excel أو PDF.', 'Pick a report: view it on screen, then export to Excel or PDF.')) ?></p>
+<h2><?= e(rx('Rapport journalier et hebdomadaire', 'التقرير اليومي والأسبوعي', 'Daily and weekly report')) ?></h2>
+<div class="grid2">
+  <a class="card" href="<?= e(url('report')) ?>" style="text-decoration:none;color:inherit"><strong>📊 <?= e(rx('Rapport journalier', 'التقرير اليومي', 'Daily report')) ?></strong><br><span class="muted small"><?= e(rx('Aperçu du jour, export Excel / PDF, envoi par e-mail et envoi automatique.', 'معاينة اليوم، تصدير Excel / PDF، إرسال بالبريد والإرسال التلقائي.', 'Day preview, Excel / PDF export, e-mail and automatic sending.')) ?></span></a>
+  <a class="card" href="<?= e(url('report', ['kind' => 'weekly'])) ?>" style="text-decoration:none;color:inherit"><strong>📈 <?= e(rx('Rapport hebdomadaire', 'التقرير الأسبوعي', 'Weekly report')) ?></strong><br><span class="muted small"><?= e(rx('Résumé de la semaine, même options d\'export et d\'envoi.', 'ملخص الأسبوع بنفس خيارات التصدير والإرسال.', 'Week summary, same export and sending options.')) ?></span></a>
+</div>
 <?php foreach (rx_groups() as $g => $gl): ?>
   <h2><?= e($gl) ?></h2>
   <div class="grid2">
