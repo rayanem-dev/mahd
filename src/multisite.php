@@ -7,13 +7,13 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/multisite_core.php';
 
-const MS_DEFAULTS = ['essai_jours' => '14', 'grace_jours' => '7', 'prix_defaut' => '5000', 'doc_kind' => 'recu', 'support_minutes' => '30',
+const MS_DEFAULTS = ['backup_jours' => '30', 'essai_jours' => '14', 'grace_jours' => '7', 'prix_defaut' => '5000', 'doc_kind' => 'recu', 'support_minutes' => '30',
     'editeur_nom' => 'JawlaDev', 'editeur_mentions' => '', 'contact_email' => 'mahd@jawladev.com'];
 
 /* ---------- Réglages de l'éditeur (globaux, table ms_config) ---------- */
 function ms_cfg(string $k): string
 {
-    static $all = null;
+    $all = &$GLOBALS['ms_cfg_all'];
     if ($all === null) {
         try { $all = array_column(rows('SELECT k,v FROM ms_config'), 'v', 'k'); } catch (Throwable $e) { $all = []; }   // table pas encore migrée (déploiement avant migration)
     }
@@ -23,6 +23,7 @@ function ms_cfg_set(string $k, string $v): void
 {
     if (!array_key_exists($k, MS_DEFAULTS)) return;
     q('INSERT INTO ms_config (k,v) VALUES (?,?) ON DUPLICATE KEY UPDATE v=VALUES(v)', [$k, $v]);
+    $GLOBALS['ms_cfg_all'] = null;   // relire au prochain appel (la valeur change aussi dans la même requête)
 }
 
 /* ---------- État d'un client ---------- */

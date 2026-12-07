@@ -13,6 +13,6 @@ $out = [];
 try { foreach (rp_run_due() as $l) $out[] = 'rapport : ' . $l; } catch (Throwable $e) { $out[] = 'rapport ERREUR ' . $e->getMessage(); }
 try {
     $last = backup_list(); $auto = array_values(array_filter($last, fn($b) => str_ends_with($b['name'], '-auto.zip')));
-    if (!$auto || time() - $auto[0]['time'] > 20 * 3600) { $f = backup_create(db(), 'auto'); $out[] = 'sauvegarde : ' . basename($f) . ' (' . round(filesize($f) / 1024) . ' Ko), purgées : ' . backup_prune(14); }
+    if (!$auto || time() - $auto[0]['time'] > 20 * 3600) { $f = backup_create(db(), 'auto'); $out[] = 'sauvegarde : ' . basename($f) . ' (' . round(filesize($f) / 1024) . ' Ko), purgées : ' . bk_purge(); }
 } catch (Throwable $e) { $out[] = 'sauvegarde ERREUR ' . $e->getMessage(); }
 echo ($out ? implode("\n", $out) : 'rien à faire') . "\n";

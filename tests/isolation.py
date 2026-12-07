@@ -1173,4 +1173,45 @@ DP = C(); DP.post('login', {'demo': 'parent'}, tok='login'); pp_ = DP.get('porta
 chk('démo parent : l\'espace parents s\'ouvre (lecture seule)', 'pt-hero' in pp_)
 chk('démo parent : aucune page de l\'équipe n\'est ouverte', 'name="email"' in DP.get('children') or 'pt-hero' not in DP.get('children'))
 DX = C(); DX.post('login', {'email': 'demo.staff', 'password': 'demo'}, tok='login'); chk('démo : le compte employée n\'a pas de mot de passe utilisable', 'name="email"' in DX.get('dashboard'))
+# 40 — Réglages › Sauvegardes (directeur) : sa crèche seulement
+import zipfile, io
+def _raw(cl, **q):
+    try: return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cl.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'settings', 'tab': 'backup', **q})).read()
+    except urllib.error.HTTPError as e: return b'ERR' + str(e.code).encode()
+KA = C(); KA.post('login', {'email': 'dira@t.dz', 'password': 'passA-1234'}, tok='login')
+KB = C(); KB.post('login', {'email': 'dirb@t.dz', 'password': 'passB-1234'}, tok='login')
+pg_ = KA.get('settings', tab='backup')
+chk('sauvegardes : onglet présent, en dernier, avec le nom de la crèche', 'data-tab="backup"' in pg_ and pg_.rfind('data-tab="') == pg_.rfind('data-tab="backup"') and 'ZZA' in pg_.split('data-stab="backup"')[1][:400], '')
+nA = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}"); nB = sql(f"SELECT COUNT(*) FROM children WHERE creche_id=(SELECT id FROM users WHERE email='dirb@t.dz')") if False else None
+cidB = sql("SELECT creche_id FROM users WHERE email='dirb@t.dz'"); nB = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}"); snapB = snap(int(cidB)) if False else None
+KA.post('settings', {'act': 'bk_now'}, tok='settings', tab='backup')
+m_ = re.search(r'(mahd-[a-z0-9]+-\d{8}-\d{6}-manuel\.zip)', KA.last); chk('sauvegardes : A crée sa sauvegarde (nom avec la crèche)', bool(m_), re.sub(r'<[^>]+>', ' ', KA.last)[:300])
+fa_ = m_.group(1) if m_ else 'x'
+rawA = _raw(KA, a='bk_dl', name=fa_); chk('sauvegardes : A télécharge son fichier', rawA[:2] == b'PK')
+try:
+    zA = zipfile.ZipFile(io.BytesIO(rawA)); sqlA = zA.read('database.sql').decode('utf8', 'replace'); mf_ = zA.read('manifest.json').decode()
+    chk('sauvegardes : le fichier de A ne contient rien de B', 'ZZB' not in sqlA and '"scope":"creche"' in mf_.replace(' ', ''), '')
+except Exception as e_: chk('sauvegardes : fichier lisible', False, str(e_))
+chk('sauvegardes : B ne peut pas télécharger le fichier de A', _raw(KB, a='bk_dl', name=fa_)[:2] != b'PK')
+KB.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
+chk('sauvegardes : B ne peut pas restaurer le fichier de A', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB and 'introuvable' in KB.last.lower())
+chk('sauvegardes : B ne peut pas supprimer le fichier de A', (KB.post('settings', {'act': 'bk_delete', 'name': fa_}, tok='settings', tab='backup') or True) and _raw(KA, a='bk_dl', name=fa_)[:2] == b'PK')
+eh_ = E_.get('settings', tab='backup'); chk('sauvegardes : employé : réglages refusés', 'Accès refusé' in eh_ or 'name="email"' in eh_, re.sub(r'<[^>]+>', ' ', eh_)[:200])
+KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : restauration sans mot de confirmation refusée', 'RESTAURER' in KA.last)
+nPay = sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}"); sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1"); sql(f"DELETE FROM attendance WHERE creche_id={a['cid']} LIMIT 1")
+nAtt = None
+KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
+chk('sauvegardes : A restaure son fichier (paiements revenus), B inchangée', sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") == nPay and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
+chk('sauvegardes : copie de sécurité avant restauration', 'Avant restauration' in KA.get('settings', tab='backup'))
+KA.post('settings', {'act': 'bk_wipe', 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : effacement sans mot de confirmation refusé', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA)
+KA.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
+chk('sauvegardes : effacement de A : plus d\'enfants, B inchangée', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == '0' and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
+chk('sauvegardes : A garde son compte direction et peut se reconnecter', 'ZZA' in KA.get('settings') or 'Réglages' in KA.last)
+KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
+chk('sauvegardes : retour des données après effacement', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA, re.sub(r'<[^>]+>', ' ', KA.last)[:400])
+chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('backup.create','backup.restore','backup.wipe','backup.download')")) >= 1)
+# la démo ne peut ni importer, ni restaurer, ni effacer
+DM = C(); DM.post('login', {'demo': '1'}, tok='login'); ndm = sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')")
+DM.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
+chk('sauvegardes : la démo ne peut pas effacer', sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')") == ndm and 'démonstration' in DM.last.lower())
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
