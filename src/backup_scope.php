@@ -46,7 +46,7 @@ function bk_dump_creche(PDO $pdo, $fh, int $cid): array
 {
     $tables = bk_tables($pdo); $rows = 0;
     fwrite($fh, '-- Mahd ' . (defined('APP_VERSION') ? APP_VERSION : '') . ' · crèche ' . $cid . ' · ' . date('c') . "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
-    fwrite($fh, 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ");\n");
+    fwrite($fh, bk_del_cp($cid) . "\n");
     foreach ($tables as $t) if ($t !== 'child_parent') fwrite($fh, 'DELETE FROM `' . $t . '` WHERE creche_id=' . $cid . ";\n");
     foreach ($tables as $t) {
         $cols = bk_columns($pdo, $t);
@@ -133,16 +133,18 @@ function bk_tuples(string $s): ?array
         return $i === $n ? $out : null;
     }
 }
+/** Suppression des liens enfant/parent d'une crèche (par l'enfant OU le parent : pas de doublon si une des deux fiches a déjà disparu). */
+function bk_del_cp(int $cid): string { return 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ') OR parent_id IN (SELECT id FROM `parents` WHERE creche_id=' . $cid . ');'; }
 /** Valeur brute d'un littéral SQL : 12 et '12' sont la même valeur. */
 function bk_un(string $v): string { return strlen($v) >= 2 && $v[0] === "'" ? substr($v, 1, -1) : $v; }
 /** Valide database.sql d'une sauvegarde de crèche et renvoie la liste des instructions ; lève RuntimeException('backup_invalid_sql') au moindre doute. Rien n'est exécuté. */
 function bk_statements(string $sql, int $cid, array $allowed, array $okChildIds = [], array $okParentIds = []): array
 {
     $bad = fn() => new RuntimeException('backup_invalid_sql'); $out = []; $un = 'bk_un'; $kids = []; $pars = []; $links = [];
-    $delCp = 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ');';
+    $delCpOld = 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ');'; $delCp = bk_del_cp($cid);   // l'ancienne forme reste acceptée
     foreach (explode("\n", $sql) as $l) {
         $l = trim($l); if ($l === '' || str_starts_with($l, '--')) continue;
-        if ($l === 'SET NAMES utf8mb4;' || $l === 'SET FOREIGN_KEY_CHECKS=0;' || $l === 'SET FOREIGN_KEY_CHECKS=1;' || $l === $delCp) { $out[] = $l; continue; }
+        if ($l === 'SET NAMES utf8mb4;' || $l === 'SET FOREIGN_KEY_CHECKS=0;' || $l === 'SET FOREIGN_KEY_CHECKS=1;' || $l === $delCp || $l === $delCpOld) { $out[] = $l; continue; }
         if (preg_match('/^DELETE FROM `([a-z0-9_]+)` WHERE creche_id=' . $cid . ';$/', $l, $m) && $m[1] !== 'child_parent' && in_array($m[1], $allowed, true)) { $out[] = $l; continue; }
         if (!preg_match('/^INSERT INTO `([a-z0-9_]+)` \(((?:`[A-Za-z0-9_]+`,?)+)\) VALUES /', $l, $m) || !in_array($m[1], $allowed, true) || substr($l, -1) !== ';') throw $bad();
         $t = $m[1]; $cols = array_map(fn($c) => trim($c, '`'), explode(',', $m[2]));
@@ -207,7 +209,7 @@ function bk_extract_creche(string $nightPath, array $creche): string
     if ($zs->open($nightPath) !== true) throw new RuntimeException('backup_invalid');
     $allowed = bk_tables(db()); $tmp = tempnam(sys_get_temp_dir(), 'mahdext'); $o = fopen($tmp, 'wb');
     fwrite($o, '-- Mahd · crèche ' . $cid . ' · extrait de ' . basename($nightPath) . "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
-    fwrite($o, 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ");\n");
+    fwrite($o, bk_del_cp($cid) . "\n");
     foreach ($allowed as $t) if ($t !== 'child_parent') fwrite($o, 'DELETE FROM `' . $t . '` WHERE creche_id=' . $cid . ";\n");
     try { [$nt, $nl] = bk_extract_sql($zs, $o, $cid, $allowed); } catch (Throwable $e) { fclose($o); @unlink($tmp); $zs->close(); throw $e; }
     fwrite($o, "SET FOREIGN_KEY_CHECKS=1;\n"); fclose($o);
@@ -285,7 +287,7 @@ function bk_wipe_creche(PDO $pdo, int $cid): array
         $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
         try {
             $pdo->beginTransaction();
-            $pdo->exec('DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ')');
+            $pdo->exec(rtrim(bk_del_cp($cid), ';'));
             foreach (bk_tables($pdo) as $t) if ($t !== 'child_parent' && !in_array($t, $keep, true)) $pdo->exec('DELETE FROM `' . $t . '` WHERE creche_id=' . $cid);
             $pdo->exec("UPDATE users SET staff_id=NULL WHERE creche_id=" . $cid . " AND role='director'");
             $gone = $pdo->exec("DELETE FROM users WHERE creche_id=" . $cid . " AND role<>'director'");
