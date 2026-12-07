@@ -25,6 +25,7 @@ $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mahd — <?= e(t('login')) ?></title><?= chrome_head() ?></head>
 <body class="auth"><form method="post" class="card auth-card">
+<span id="install" class="auth-install"></span>
 <?= brand_logo_img($brandC, '<img class="logo-login" src="' . e($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd">') ?>
 <?php if ($brandC): ?><h2 style="margin:6px 0;text-align:center"><?= e($brandC['name']) ?></h2><?php endif; ?>
 <?php foreach (flash() as [$type, $msg]): ?><p class="alert <?= e($type) ?>"><?= e($msg) ?></p><?php endforeach; ?>
@@ -34,9 +35,7 @@ $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['
 <label><?= e(t('password')) ?><input type="password" name="password" required></label>
 <button class="btn primary"><?= e(t('login')) ?></button>
 <?php if (demo_enabled()): ?><button class="btn" name="demo" value="1" formnovalidate>▶ <?= e(t('try_demo')) ?></button><div class="row wrap"><button class="btn small" name="demo" value="staff" formnovalidate>👩‍🏫 <?= e(rx('Voir comme employée', 'عرض كموظفة', 'View as staff member')) ?></button><button class="btn small" name="demo" value="parent" formnovalidate>👪 <?= e(rx('Voir comme parent', 'عرض كولي', 'View as parent')) ?></button></div>
-<?php endif; ?><?php if (demo_enabled()): ?><p class="muted center small"><?= e(t('demo_hint')) ?></p><?php endif; ?>
-<p class="center small"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a></p>
-<p class="center small"><a href="<?= e(url('evaluation')) ?>"><?= e(t('ms_request_eval')) ?></a></p>
-<p class="muted center small"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></p>
-<?= brand_powered_html() ?><span id="install"></span>
+<?php endif; ?><?php if (demo_enabled()): ?><p class="muted center demo-hint"><?= e(t('demo_hint')) ?></p><?php endif; ?>
+<div class="auth-links"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a><a href="<?= e(url('evaluation')) ?>"><?= e(t('ms_request_eval')) ?></a><span class="muted"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></span></div>
+<?= brand_powered_html() ?>
 </form><?= chrome_foot() ?></body></html>

@@ -91,6 +91,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Réglages › Sauvegardes (2026.12.17.5)** : dernier onglet des Réglages du directeur, repris de la brique `sauvegardes` de `lib` et adapté (Mahd partage ses tables entre crèches, `src/backup_scope.php`). Le directeur voit la dernière nuit et ses fichiers (nom de la crèche dans le nom du fichier), télécharge, crée, importe (5 max, seulement un fichier de sa crèche), restaure (mot RESTAURER) ou efface toutes ses données (mot EFFACER) ; copie de sécurité automatique avant chaque restauration/effacement ; jamais de lecture ni d'écriture des lignes d'une autre crèche (validation stricte du SQL). Conservation : `backup_jours` (30 par défaut, 3 à 365), les 3 dernières nuits sont toujours gardées ; le cron purge avec `bk_purge()`. Bloqué dans la démo.
 
+- **Page de connexion sur téléphone (2026.12.17.6)** : liens regroupés (moins d'espace entre les lignes), logo réduit, bouton « Installer » placé en haut de la carte (masqué s'il n'est pas proposé).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
