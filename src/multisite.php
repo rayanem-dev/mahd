@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/multisite_core.php';
 
-const MS_DEFAULTS = ['essai_jours' => '14', 'grace_jours' => '7', 'prix_defaut' => '5000', 'doc_kind' => 'recu', 'support_minutes' => '30',
+const MS_DEFAULTS = ['backup_jours' => '30', 'essai_jours' => '14', 'grace_jours' => '7', 'prix_defaut' => '5000', 'doc_kind' => 'recu', 'support_minutes' => '30',
     'editeur_nom' => 'JawlaDev', 'editeur_mentions' => '', 'contact_email' => 'mahd@jawladev.com'];
 
 /* ---------- Réglages de l'éditeur (globaux, table ms_config) ---------- */

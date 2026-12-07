@@ -8,6 +8,6 @@ $tok = backup_token();
 if ($tok === '' || !hash_equals($tok, (string)($_GET['token'] ?? ''))) { http_response_code(403); exit("403\n"); }
 try {
     $f = backup_create(db(), 'auto');
-    $pruned = backup_prune(14);
+    $pruned = bk_purge();
     echo 'OK ' . basename($f) . ' (' . round(filesize($f) / 1024) . " Ko), purgées : $pruned\n";
 } catch (Throwable $e) { http_response_code(500); echo 'ERREUR ' . $e->getMessage() . "\n"; }

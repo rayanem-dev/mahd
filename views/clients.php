@@ -15,10 +15,14 @@ if (is_post() && str_starts_with(post('act'), 'bk_')) {
     $act = post('act'); $bk = fn() => redirect(url('clients', ['tab' => 'backups']));
     try {
         if ($act === 'bk_now') { $f = backup_create(db(), 'manuel'); ms_audit('backup_create', basename($f)); flash(t('bk_done') . ' : ' . basename($f)); }
+        elseif ($act === 'bk_now_c' && ($cc = (int)post('creche_id')) && bk_creche_row($cc)) { $f = bk_create_creche(db(), $cc, 'manuel'); ms_audit('backup_create', basename($f)); flash(t('bk_done') . ' : ' . basename($f)); }
+        elseif ($act === 'bk_days') { bk_set_days((int)post('days')) ? flash(t('saved')) : flash(t('bk_failed'), 'err'); }
         elseif ($act === 'bk_mailtest') { $e = mail_send(post('to'), 'Mahd — test', '<p>Mahd : ' . e(t('rp_test_ok')) . ' ✔</p>'); $e === null ? flash(t('rp_test_ok') . ' : ' . post('to')) : flash(t('rp_test_fail') . ' (' . $e . ')', 'err'); }
         elseif ($act === 'bk_delete' && ($f = backup_path(post('name')))) { @unlink($f); ms_audit('backup_delete', basename($f)); flash(t('deleted')); }
         elseif ($act === 'bk_restore' && ($f = backup_path(post('name')))) {
             if (post('confirm') !== t('bk_confirm_word')) { flash(t('bk_confirm'), 'err'); $bk(); }
+            $mf = backup_inspect($f);
+            if (($mf['scope'] ?? 'tout') === 'creche') { $r = bk_apply_creche(db(), $f, (int)$mf['creche']['id']); ms_audit('backup_restore', basename($f)); flash(t('bk_restored') . ' : ' . $r['safety']); $bk(); }
             $r = backup_restore(db(), $f); ms_audit('backup_restore', basename($f));
             session_unset();   // les comptes ont pu changer : on repart d'une session propre
             flash(t('bk_restored') . ' : ' . $r['safety']); redirect(url('login'));
@@ -175,16 +179,18 @@ $wa = fn(string $phone, string $text) => 'https://wa.me/' . phone_digits($phone)
 <?php endforeach; if (!$pays) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
 
 <?php elseif ($tab === 'backups'):
-$miss = backup_ready(); $list = backup_list(); $age = backup_age_hours();
+$miss = backup_ready(); $list = bk_list(); $crList = rows('SELECT id, name FROM creches ORDER BY name'); $age = backup_age_hours();
 $cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) . '/cron.php?token=' . backup_token();
 ?>
 <?php if ($miss): ?><div class="alert err"><?= e(t('bk_missing')) ?> (<?= e($miss) ?>)</div><?php endif; ?>
 <?php if ($age === null): ?><div class="alert err"><?= e(t('bk_never')) ?></div><?php elseif ($age > 48): ?><div class="alert err"><?= e(str_replace('{h}', (string)$age, t('bk_old'))) ?></div><?php endif; ?>
 <p class="muted"><?= e(t('bk_hint')) ?></p>
 <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_now"><button class="btn primary" <?= $miss ? 'disabled' : '' ?>>💾 <?= e(t('bk_now')) ?></button></form>
+<form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="bk_now_c"><select name="creche_id"><?php foreach ($crList as $cr): ?><option value="<?= (int)$cr['id'] ?>"><?= e($cr['name']) ?></option><?php endforeach; ?></select><button class="btn small" <?= $miss ? 'disabled' : '' ?>>💾 <?= e(rx('Sauvegarder une seule crèche', 'نسخ حضانة واحدة', 'Back up one crèche only')) ?></button></form>
+<form method="post" class="row wrap top-gap"><?= csrf_field() ?><input type="hidden" name="act" value="bk_days"><label><?= e(rx('Conservation (jours, 3 à 365)', 'مدة الحفظ (أيام، 3 إلى 365)', 'Retention (days, 3 to 365)')) ?> <input type="number" name="days" min="3" max="365" value="<?= (int)bk_days() ?>"></label><button class="btn small"><?= e(t('save')) ?></button><span class="muted small"><?= e(rx('Les 3 dernières nuits sont toujours gardées.', 'آخر 3 ليالٍ تُحفظ دائماً.', 'The 3 latest nights are always kept.')) ?></span></form>
 <div class="card"><table>
 <?php foreach ($list as $b): ?>
-<tr><td class="ltr"><?= e($b['name']) ?></td><td class="muted"><?= e(round($b['size'] / 1024)) ?> Ko</td><td class="row">
+<tr><td class="ltr"><?= e($b['name']) ?><br><small class="muted"><?= e($b['scope'] === 'creche' ? rx('Une crèche : ', 'حضانة واحدة: ', 'One crèche: ') . $b['creche_name'] : rx('Toutes les crèches', 'جميع الحضانات', 'All crèches') . ($b['names'] ? ' (' . implode(', ', $b['names']) . ')' : '')) ?></small></td><td class="muted"><?= e(round($b['size'] / 1024)) ?> Ko</td><td class="row">
   <a class="btn small" href="<?= e(url('clients', ['tab' => 'backups', 'a' => 'bk_dl', 'name' => $b['name']])) ?>">⬇ <?= e(t('bk_download')) ?></a>
   <form method="post" class="row" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="bk_delete"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><button class="btn small danger">✕</button></form>
   <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_restore"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><input name="confirm" placeholder="<?= e(t('bk_confirm_word')) ?>" size="11" autocomplete="off"><button class="btn small"><?= e(t('bk_restore')) ?></button></form>

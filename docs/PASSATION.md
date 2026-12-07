@@ -89,6 +89,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Réglages classés par onglets** (2026-12-06, version `2026.12.17.4`, aucune migration) : Réglages = Crèche (nom, téléphone, adresse, carte, e-mail, monnaie) · Apparence (logo, couleur, lien de connexion) · Horaires et règles · Sections · Messages · Accès support. Un seul formulaire enregistre tous les champs (les onglets masquent seulement des blocs, `data-stab` / `data-stab-in` dans `public/assets/app.js`) ; l'onglet courant revient après l'enregistrement (`?tab=`). L'onglet « Sauvegardes » (dernier) viendra avec la brique `sauvegardes` de `lib`.
 
+- **Réglages › Sauvegardes (2026.12.17.5)** : dernier onglet des Réglages du directeur, repris de la brique `sauvegardes` de `lib` et adapté (Mahd partage ses tables entre crèches, `src/backup_scope.php`). Le directeur voit la dernière nuit et ses fichiers (nom de la crèche dans le nom du fichier), télécharge, crée, importe (5 max, seulement un fichier de sa crèche), restaure (mot RESTAURER) ou efface toutes ses données (mot EFFACER) ; copie de sécurité automatique avant chaque restauration/effacement ; jamais de lecture ni d'écriture des lignes d'une autre crèche (validation stricte du SQL). Conservation : `backup_jours` (30 par défaut, 3 à 365), les 3 dernières nuits sont toujours gardées ; le cron purge avec `bk_purge()`. Bloqué dans la démo.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

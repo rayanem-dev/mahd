@@ -51,6 +51,9 @@ function backup_dump_sql(PDO $pdo, $fh): int
     return $rowsTotal;
 }
 
+/** Noms des crèches contenues dans une sauvegarde complète (pour s'y retrouver dans la liste). */
+function backup_creche_names(PDO $pdo): array { try { return array_map('strval', $pdo->query('SELECT name FROM creches ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) { return []; } }
+
 /** Crée une sauvegarde complète ; renvoie le chemin du zip, ou lève une exception. */
 function backup_create(PDO $pdo, string $label = 'auto'): string
 {
@@ -79,7 +82,7 @@ function backup_create(PDO $pdo, string $label = 'auto'): string
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pb, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $f) if ($f->isFile()) { $zip->addFile($f->getPathname(), 'photos/' . str_replace('\\', '/', substr($f->getPathname(), strlen($pb) + 1))); $docs++; }
     }
-    $zip->addFromString('manifest.json', json_encode(['app' => 'mahd', 'format' => BACKUP_FORMAT, 'version' => defined('APP_VERSION') ? APP_VERSION : '', 'created' => date('c'), 'rows' => $rows, 'documents' => $docs, 'label' => $label], JSON_UNESCAPED_SLASHES));
+    $zip->addFromString('manifest.json', json_encode(['app' => 'mahd', 'format' => BACKUP_FORMAT, 'version' => defined('APP_VERSION') ? APP_VERSION : '', 'created' => date('c'), 'rows' => $rows, 'documents' => $docs, 'label' => $label, 'creches' => backup_creche_names($pdo)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $ok = $zip->close();
     @unlink($sqlFile);
     if (!$ok || !is_file($file)) throw new RuntimeException('backup_zip');
@@ -95,7 +98,7 @@ function backup_list(): array
     usort($out, fn($a, $b) => [$b['time'], $b['name']] <=> [$a['time'], $a['name']]);
     return $out;
 }
-function backup_valid_name(string $n): bool { return (bool)preg_match('/^mahd-\d{8}-\d{6}-[a-z0-9-]+\.zip$/', $n); }
+function backup_valid_name(string $n): bool { return (bool)preg_match('/^mahd-(?:[a-z0-9]{1,24}-)?\d{8}-\d{6}-[a-z0-9-]+\.zip$/', $n); }
 function backup_path(string $n): ?string { return backup_valid_name($n) && is_file(backup_dir() . '/' . $n) ? backup_dir() . '/' . $n : null; }
 
 /** Conserve les $keep plus récentes sauvegardes (hors « avant-restauration » et « manuel », jamais purgées automatiquement). */
@@ -124,7 +127,7 @@ function backup_inspect(string $zipPath): ?array
 /** Restaure la base et les documents depuis un zip. Une sauvegarde « avant-restauration » est faite d'abord. */
 function backup_restore(PDO $pdo, string $zipPath): array
 {
-    if (!backup_inspect($zipPath)) throw new RuntimeException('backup_invalid');
+    $mf = backup_inspect($zipPath); if (!$mf || ($mf['scope'] ?? 'tout') !== 'tout') throw new RuntimeException('backup_invalid');   // un fichier d'une seule crèche passe par bk_apply_creche()
     $safety = backup_create($pdo, 'avant-restauration');
     $z = new ZipArchive();
     $z->open($zipPath);

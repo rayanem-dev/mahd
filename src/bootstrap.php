@@ -29,7 +29,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.17.4';
+const APP_VERSION = '2026.12.17.5';
 
 /* ---------- Base de données ---------- */
 function db(): PDO
@@ -278,6 +278,7 @@ function ensure_birthday_messages(): void
 function pending_count(): int { return (int)val("SELECT COUNT(*) FROM messages WHERE creche_id=? AND status='pending'", [cid()]); }
 
 require __DIR__ . '/backup.php';
+require __DIR__ . '/backup_scope.php';
 require __DIR__ . '/auth_reset.php';
 require __DIR__ . '/activity.php';
 require __DIR__ . '/xlsx.php';
