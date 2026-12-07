@@ -3,9 +3,10 @@
    - Une PERSONNE = un accès (users) + une fiche personnel (staff) reliés par users.staff_id, créés ensemble depuis la page Utilisateurs.
    - Une FONCTION (secrétaire, éducatrice…) est une étiquette qui pré-coche des droits ; la directrice en ajoute et modifie les droits un par un.
    - Les DROITS sont des cases à cocher par personne (users.perms, liste séparée par des virgules). perms NULL = ancien compte « employé » : droits d'avant.
+   Pointage : « presences » = pointer les ENFANTS ; « staffatt » = pointer le PERSONNEL, jamais coché par défaut (la directrice désigne qui peut le faire, sinon les collègues se pointeraient entre eux).
    La directrice (et le super-administrateur) ont toujours tous les droits ; Réglages, Utilisateurs et Journal restent à elle seule. */
 
-const PERM_KEYS = ['presences', 'children', 'parents', 'payments', 'finance', 'photos', 'health', 'messages'];
+const PERM_KEYS = ['presences', 'staffatt', 'children', 'parents', 'payments', 'finance', 'photos', 'health', 'messages'];
 const PERMS_LEGACY = ['presences', 'children', 'parents', 'payments', 'photos', 'health', 'messages'];   // ce qu'un employé pouvait déjà faire
 /** Page → droit nécessaire. Les pages absentes sont ouvertes à toute personne connectée. */
 const PAGE_PERM = ['children' => 'children', 'parents' => 'parents', 'attendance' => 'presences', 'payments' => 'payments', 'messages' => 'messages',
@@ -16,7 +17,8 @@ const PAGES_SUPER = ['clients', 'creches'];
 function perm_catalog(): array
 {
     return [
-        'presences' => [rx('Gérer les présences (enfants et personnel)', 'إدارة الحضور (الأطفال والموظفون)', 'Manage attendance (children and staff)'), '🕘'],
+        'presences' => [rx('Pointer les enfants (arrivées et départs)', 'تسجيل حضور الأطفال (الوصول والمغادرة)', 'Record children\'s attendance (arrivals and departures)'), '🕘'],
+        'staffatt' => [rx('Pointer le personnel (réservé à la personne désignée par la direction)', 'تسجيل حضور الموظفين (مخصص للشخص الذي تعيّنه الإدارة)', 'Record staff attendance (only the person the director designates)'), '🪪'],
         'children' => [rx('Gérer les enfants', 'إدارة الأطفال', 'Manage children'), '🧸'],
         'parents' => [rx('Voir et gérer les parents', 'عرض وإدارة الأولياء', 'See and manage parents'), '👪'],
         'payments' => [rx('Voir et encaisser les paiements', 'عرض وتحصيل المدفوعات', 'See and collect payments'), '💰'],
@@ -47,6 +49,7 @@ function can_page(string $p): bool
 {
     if (in_array($p, PAGES_SUPER, true)) return is_super();
     if (in_array($p, PAGES_DIRECTOR, true)) return is_director();
+    if ($p === 'attendance') return has_perm('presences') || has_perm('staffatt');   // la page sert aux deux pointages ; chaque onglet vérifie son droit
     return !isset(PAGE_PERM[$p]) || has_perm(PAGE_PERM[$p]);
 }
 

@@ -178,3 +178,4 @@ main{min-width:0}
 /* pied de page : de la place sous le texte pour le sélecteur langue/thème (fixé en bas à droite), sans modifier la brique basdepage */
 body .bdp-foot{padding-bottom:58px}
 .auth{grid-template-rows:1fr auto}.auth>.auth-card{align-self:center}
+.nav-grp{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);opacity:.85;padding:12px 12px 2px}

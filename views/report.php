@@ -59,6 +59,7 @@ $cfgSel = $rcfg['users'];
 ?>
 <div class="row between wrap"><h1>📊 <?= e(t('rp_page_title')) ?></h1>
   <div class="row wrap">
+    <a class="btn small" href="<?= e(url('reports')) ?>">← <?= e(rx('Rapports', 'التقارير', 'Reports')) ?></a>
     <form method="get" class="row"><input type="hidden" name="p" value="report"><input type="hidden" name="kind" value="<?= e($kind) ?>"><input type="date" name="day" value="<?= e($day) ?>" data-autosubmit></form>
     <a class="btn small <?= $kind === 'daily' ? 'primary' : '' ?>" href="<?= e(url('report', ['day' => $day, 'kind' => 'daily'])) ?>"><?= e(t('rp_title_daily')) ?></a>
     <a class="btn small <?= $kind === 'weekly' ? 'primary' : '' ?>" href="<?= e(url('report', ['day' => $day, 'kind' => 'weekly'])) ?>"><?= e(t('rp_week_report')) ?></a></div></div>

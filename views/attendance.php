@@ -1,5 +1,9 @@
 <?php
-$tab = ($_GET['tab'] ?? 'kids') === 'team' ? 'team' : 'kids';
+$canKids = has_perm('presences'); $canTeam = has_perm('staffatt');   // deux droits distincts : seule la personne désignée par la direction pointe le personnel
+$tab = ($_GET['tab'] ?? '') === 'team' ? 'team' : (($_GET['tab'] ?? '') === 'kids' ? 'kids' : ($canKids ? 'kids' : 'team'));
+if ($tab === 'team' && !$canTeam) $tab = 'kids';
+if ($tab === 'kids' && !$canKids) $tab = 'team';
+$noRight = fn() => (flash(rx('Vous n\'avez pas le droit de faire ce pointage.', 'ليس لديك صلاحية هذا التسجيل.', 'You are not allowed to record this attendance.'), 'err') ?: redirect(url('attendance', ['tab' => $tab])));
 $day = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['day'] ?? '')) ? $_GET['day'] : date('Y-m-d');
 $isToday = $day === date('Y-m-d');
 $now = date('H:i:s');
@@ -40,8 +44,10 @@ if (is_post()) {
         $code = strtoupper(post('code'));
         $c = row('SELECT * FROM children WHERE creche_id=? AND status="active" AND (code=? OR reg_no=?)', [cid(), $code, (int)$code]);
         if ($c) {
+            if (!$canKids) $noRight();
             $day = date('Y-m-d');
         } elseif ($st = row('SELECT * FROM staff WHERE creche_id=? AND status="active" AND code=?', [cid(), $code])) {
+            if (!$canTeam) $noRight();
             $res = punch_staff($st, date('Y-m-d'), $now);
             flash($msgDone($res) . ' : ' . $st['full_name'], $res === 'done' ? 'warn' : 'ok');
             redirect(url('attendance', ['tab' => 'team']));
@@ -50,6 +56,7 @@ if (is_post()) {
             redirect(url('attendance'));
         }
     } elseif (in_array($act, ['in', 'out', 'sick', 'excused', 'reset'], true)) {
+        if (!$canKids) $noRight();
         $c = get_child((int)post('child_id'));
         $day = post('day', $day);
         if ($c && $act === 'sick' || $c && $act === 'excused') {
@@ -64,6 +71,7 @@ if (is_post()) {
             redirect(url('attendance', ['day' => $day]));
         }
     } elseif (in_array($act, ['sin', 'sout'], true)) {
+        if (!$canTeam) $noRight();
         $s = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [(int)post('staff_id'), cid()]);
         if ($s) { punch_staff($s, post('day', $day), $now); }
         redirect(url('attendance', ['tab' => 'team', 'day' => post('day', $day)]));
@@ -110,10 +118,10 @@ function who_widget(int $childId, bool $first = false): void
 ?>
 <div class="row between wrap"><h1><?= e(t('attendance')) ?></h1>
 <form method="get" class="row"><input type="hidden" name="p" value="attendance"><input type="hidden" name="tab" value="<?= e($tab) ?>"><input type="date" name="day" value="<?= e($day) ?>" data-autosubmit></form></div>
-<div class="tabs">
-  <a class="<?= $tab === 'kids' ? 'on' : '' ?>" href="<?= e(url('attendance', ['day' => $day])) ?>"><?= e(t('kids_tab')) ?> <span class="muted">(<?= $cnt['present'] ?>/<?= count($kids) ?>)</span></a>
+<?php if ($canKids && $canTeam): ?><div class="tabs">
+  <a class="<?= $tab === 'kids' ? 'on' : '' ?>" href="<?= e(url('attendance', ['tab' => 'kids', 'day' => $day])) ?>"><?= e(t('kids_tab')) ?> <span class="muted">(<?= $cnt['present'] ?>/<?= count($kids) ?>)</span></a>
   <a class="<?= $tab === 'team' ? 'on' : '' ?>" href="<?= e(url('attendance', ['tab' => 'team', 'day' => $day])) ?>"><?= e(t('team')) ?> <span class="muted">(<?= $staffPresent ?>/<?= count($staff) ?>)</span></a>
-</div>
+</div><?php endif; ?>
 
 <?php if ($suggest): ?>
 <div class="alert ok row between wrap"><span>💬 <?= e(t('k_' . $suggest['kind'])) ?> — <?= e($suggest['full_name']) ?></span>
