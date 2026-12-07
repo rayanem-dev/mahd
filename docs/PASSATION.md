@@ -87,6 +87,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Démo : « Voir comme employée » / « Voir comme parent »** (2026-12-06, version `2026.12.17.3`, aucune migration) : la page de connexion propose, en plus de « Essayer la démo » (directrice), deux boutons qui ouvrent la même crèche fictive avec un compte employée (`demo.staff`, droits d'origine, liée à la fiche Amina Rahmani) ou l'espace parents d'un parent (Cherif). Mots de passe aléatoires inconnus de tous : on n'y entre que par les boutons ; ces comptes sont non modifiables et sans lien de réinitialisation (comme `demo`). Pratique en période de lancement pour voir ce que chaque rôle voit. Test : section 39 de `tests/isolation.py`.
 
+- **Réglages classés par onglets** (2026-12-06, version `2026.12.17.4`, aucune migration) : Réglages = Crèche (nom, téléphone, adresse, carte, e-mail, monnaie) · Apparence (logo, couleur, lien de connexion) · Horaires et règles · Sections · Messages · Accès support. Un seul formulaire enregistre tous les champs (les onglets masquent seulement des blocs, `data-stab` / `data-stab-in` dans `public/assets/app.js`) ; l'onglet courant revient après l'enregistrement (`?tab=`). L'onglet « Sauvegardes » (dernier) viendra avec la brique `sauvegardes` de `lib`.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

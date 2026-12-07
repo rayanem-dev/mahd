@@ -1,5 +1,10 @@
 <?php
 require_director();
+$setTabs = ['creche' => rx('Crèche', 'الحضانة', 'Crèche'), 'look' => rx('Apparence', 'المظهر', 'Appearance'), 'hours' => rx('Horaires et règles', 'الأوقات والقواعد', 'Hours and rules'),
+            'sections' => rx('Sections', 'الأقسام', 'Sections'), 'msgs' => rx('Messages', 'الرسائل', 'Messages')];
+if (!ms_in_support()) $setTabs['support'] = rx('Accès support', 'وصول الدعم', 'Support access');
+$setTabs_safe = fn($x) => isset($setTabs[(string)$x]) ? (string)$x : 'creche';
+$tab = $setTabs_safe($_GET['tab'] ?? 'creche');
 if (is_post() && post('act') === 'brand') {
     $col = strtolower(post('brand_color'));
     q('UPDATE creches SET brand_color=? WHERE id=?', [preg_match('/^#[0-9a-f]{6}$/', $col) && $col !== CR_ACC ? $col : null, cid()]);
@@ -7,7 +12,7 @@ if (is_post() && post('act') === 'brand') {
     $lf = $_FILES['logo'] ?? null; $le = null;
     if ($lf && $lf['error'] !== UPLOAD_ERR_NO_FILE) $le = cr_logo_store($lf, cid());
     if ($le) flash(rx('Logo refusé (PNG, JPEG ou WebP, 3 Mo max).', 'الشعار مرفوض (PNG أو JPEG أو WebP، 3 م.ب كحد أقصى).', 'Logo rejected (PNG, JPEG or WebP, 3 MB max).'), 'err'); else flash(t('saved'));
-    redirect(url('settings'));
+    redirect(url('settings', ['tab' => 'look']));
 }
 if (is_post()) {
     q('UPDATE creches SET name=?, phone=?, address=?, currency=?, open_time=?, close_time=? WHERE id=?',
@@ -29,12 +34,13 @@ if (is_post()) {
         set_setting("tpl_{$k}_body", post("body_$k"));
     }
     flash(t('saved'));
-    redirect(url('settings'));
+    redirect(url('settings', ['tab' => $setTabs_safe(post('tab'))]));
 }
 $c = creche();
 ?>
 <h1><?= e(t('settings')) ?></h1>
-<form method="post" enctype="multipart/form-data" class="card rpf"><?= csrf_field() ?><input type="hidden" name="act" value="brand">
+<div class="tabs" data-stabs><?php foreach ($setTabs as $k => $label): ?><a class="<?= $tab === $k ? 'on' : '' ?>" data-tab="<?= e($k) ?>" href="<?= e(url('settings', ['tab' => $k])) ?>"><?= e($label) ?></a><?php endforeach; ?></div>
+<form method="post" enctype="multipart/form-data" class="card rpf" data-stab="look"<?= $tab === 'look' ? '' : ' hidden' ?>><?= csrf_field() ?><input type="hidden" name="act" value="brand"><input type="hidden" name="tab" value="look">
   <h3 style="margin-top:0">🎨 <?= e(rx('Identité de la crèche', 'هوية الحضانة', 'Crèche identity')) ?></h3>
   <p class="muted small"><?= e(rx('Votre logo et votre couleur apparaissent sur la page de connexion, l\'en-tête, les reçus, les rapports PDF et les e-mails. « Propulsé par Mahd » reste en petit.', 'يظهر شعارك ولونك في صفحة الدخول والرأس والوصولات وتقارير PDF والرسائل. يبقى «مطور من مهد» صغيرا.', 'Your logo and colour appear on the login page, header, receipts, PDF reports and e-mails. “Powered by Mahd” stays small.')) ?></p>
   <div class="row wrap" style="align-items:center"><?php if (cr_logo_url($c)): ?><img src="<?= e(cr_logo_url($c)) ?>" alt="" style="max-height:60px;max-width:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff"><?php endif; ?>
@@ -47,7 +53,8 @@ $c = creche();
   <?php if (!empty($c['slug'])): ?><hr><p><strong><?= e(rx('Lien de connexion de votre crèche', 'رابط دخول حضانتك', 'Your crèche login link')) ?></strong><br><input readonly class="ltr" value="<?= e(cr_login_url($c)) ?>" data-select style="width:100%"><br>
     <span class="muted small"><?= e(rx('Code de la crèche', 'رمز الحضانة', 'Crèche code')) ?> : <strong class="ltr"><?= e($c['slug']) ?></strong> — <?= e(rx('à donner à votre équipe ; les parents reçoivent le lien dans leur invitation.', 'أعطه لفريقك؛ يتلقى الأولياء الرابط في دعوتهم.', 'give it to your team; parents get the link in their invitation.')) ?></span></p><?php endif; ?>
 </form>
-<form method="post" class="card grid2"><?= csrf_field() ?>
+<form method="post" class="card" data-stab="creche hours sections msgs"<?= in_array($tab, ['creche', 'hours', 'sections', 'msgs'], true) ? '' : ' hidden' ?>><?= csrf_field() ?><input type="hidden" name="tab" value="<?= e($tab) ?>" data-tabfield>
+<div class="grid2" data-stab-in="creche"<?= $tab === 'creche' ? '' : ' hidden' ?>>
   <label><?= e(t('creche_name')) ?><input name="name" value="<?= e($c['name']) ?>" required></label>
   <label><?= e(t('phone')) ?><input name="phone" class="ltr" value="<?= e($c['phone']) ?>"></label>
   <label class="span2"><?= e(t('address')) ?><input name="address" value="<?= e($c['address']) ?>"></label>
@@ -61,16 +68,22 @@ $c = creche();
   <label class="span2"><?= e(t('contact_email')) ?><input type="email" name="contact_email" class="ltr" value="<?= e(setting('contact_email', '')) ?>" placeholder="contact@ma-creche.dz"><small class="muted"><?= e(t('contact_email_hint')) ?></small></label>
   <label><?= e(t('currency')) ?><input name="currency_label" value="<?= e(setting('currency_label', 'DA')) ?>"></label>
   <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>
+</div>
+<div class="grid2" data-stab-in="hours"<?= $tab === 'hours' ? '' : ' hidden' ?>>
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>
   <label><?= e(t('close_time')) ?><input type="time" name="close_time" value="<?= e(substr($c['close_time'], 0, 5)) ?>"></label>
   <label><?= e(t('late_after')) ?><input type="time" name="late_after" value="<?= e(late_after()) ?>"></label>
   <label><?= e(t('sr_grace')) ?><input type="number" min="0" max="120" name="staff_grace" value="<?= e(setting('staff_grace', '15')) ?>"></label>
   <label><?= e(t('ratio_max')) ?><input type="number" min="1" name="ratio_max" value="<?= (int)setting('ratio_max', 6) ?>"></label>
+</div>
+<div class="grid2" data-stab-in="sections"<?= $tab === 'sections' ? '' : ' hidden' ?>>
   <label class="span2"><?= e(t('sections')) ?><input name="sections" value="<?= e(setting('sections', '')) ?>"></label>
   <?php $caps = array_column(rows('SELECT name, capacity FROM section_capacity WHERE creche_id=?', [cid()]), 'capacity', 'name');
   foreach (array_filter(array_map('trim', explode(',', (string)setting('sections', '')))) as $secName): ?>
   <label><?= e(t('capacity')) ?> — <?= e($secName) ?><input type="number" min="0" name="cap[<?= e($secName) ?>]" value="<?= (int)($caps[$secName] ?? 0) ?>"></label>
   <?php endforeach; ?>
+</div>
+<div class="grid2" data-stab-in="msgs"<?= $tab === 'msgs' ? '' : ' hidden' ?>>
   <h3 class="span2"><?= e(t('messages')) ?></h3>
   <p class="span2 muted"><?= e(t('variables')) ?> : <code>{child} {creche} {time} {period} {remaining}</code></p>
   <?php foreach (default_templates() as $k => $_): $tp = template($k); ?>
@@ -79,14 +92,15 @@ $c = creche();
     <textarea name="body_<?= $k ?>" rows="2"><?= e($tp['body']) ?></textarea>
   </div>
   <?php endforeach; ?>
-  <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div>
+</div>
+  <p><button class="btn primary"><?= e(t('save')) ?></button></p>
 </form>
 
-<?php if (is_director() && !ms_in_support()):
+<?php if (is_director() && !ms_in_support()): ?><div data-stab="support"<?= $tab === 'support' ? '' : ' hidden' ?>><?php
   $log = rows("SELECT a.at, a.event, a.detail, u.name AS who FROM ms_audit a LEFT JOIN users u ON u.id=a.real_user_id WHERE a.creche_id=? AND a.event LIKE 'support\\_%' ORDER BY a.id DESC LIMIT 20", [cid()]); ?>
 <h3><?= e(t('ms_support_log')) ?></h3>
 <p class="muted"><?= e(t('ms_support_log_hint')) ?></p>
 <div class="card"><table>
 <?php foreach ($log as $l): ?><tr><td class="ltr"><?= e($l['at']) ?></td><td><?= e(t('ms_ev_' . $l['event'])) ?></td><td class="muted"><?= e((string)$l['who']) ?></td></tr>
 <?php endforeach; if (!$log) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
-<?php endif; ?>
+</div><?php endif; ?>
