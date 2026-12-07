@@ -22,6 +22,7 @@ class C:
         t = re.search(r'name="_csrf" value="([^"]+)"', s.last)
         d = {'_csrf': t.group(1) if t else '', **data}
         return s._do(urllib.request.Request(B + '?' + urllib.parse.urlencode({'p': p, **a}), urllib.parse.urlencode(d, doseq=True).encode()))
+from html import unescape as html_unescape
 ok = bad = 0
 def chk(name, cond, extra=''):
     global ok, bad
@@ -1214,4 +1215,17 @@ chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activi
 DM = C(); DM.post('login', {'demo': '1'}, tok='login'); ndm = sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')")
 DM.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
 chk('sauvegardes : la démo ne peut pas effacer', sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')") == ndm and 'démonstration' in DM.last.lower())
+# 41 — logo d'une crèche sans code : affiché (identifiée par son numéro) ; une autre crèche ne peut pas l'obtenir par numéro si elle a un code
+_slugA = sql(f"SELECT slug FROM creches WHERE id={a['cid']}"); _lg = 'feedface' * 4
+os.makedirs(os.path.join(os.environ['APP_DIR'], 'storage/logos', str(a['cid'])), exist_ok=True)
+open(os.path.join(os.environ['APP_DIR'], 'storage/logos', str(a['cid']), _lg + '.png'), 'wb').write(bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8ffff3f0005fe02fea7d6bd4e0000000049454e44ae426082'))
+sql(f"UPDATE creches SET slug=NULL, logo='{_lg}' WHERE id={a['cid']}")
+LA = C(); LA.post('login', {'email': 'dira@t.dz', 'password': 'passA-1234'}, tok='login'); hl_ = LA.get('settings', tab='look')
+mm_ = re.search(r'src="([^"]*p=logo&amp;i=%d[^"]*)"' % int(a['cid']), hl_); chk('logo : une crèche sans code affiche son logo', bool(mm_), '')
+if mm_:
+    try: im_ = urllib.request.urlopen(urllib.request.Request(B.rsplit('/index.php', 1)[0] + html_unescape(mm_.group(1)))); chk('logo : image servie par numéro (crèche sans code)', im_.read(4) == b'\x89PNG')
+    except Exception as e_: chk('logo : image servie par numéro (crèche sans code)', False, str(e_))
+sql(f"UPDATE creches SET slug='{_slugA}' WHERE id={a['cid']}")
+try: urllib.request.urlopen(B + '?p=logo&i=' + str(a['cid'])); chk('logo : par numéro refusé si la crèche a un code', False)
+except urllib.error.HTTPError as e_: chk('logo : par numéro refusé si la crèche a un code', e_.code == 404)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

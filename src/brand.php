@@ -71,8 +71,9 @@ function brand_css(?array $c): string
 /** Adresse du logo (null si la crèche n'en a pas). $abs = adresse complète (e-mails). */
 function cr_logo_url(?array $c, bool $abs = false): ?string
 {
-    if (!$c || empty($c['logo']) || empty($c['slug'])) return null;
-    $q = '/index.php?p=logo&c=' . rawurlencode($c['slug']) . '&v=' . substr((string)$c['logo'], 0, 8);
+    if (!$c || empty($c['logo'])) return null;
+    $who = !empty($c['slug']) ? 'c=' . rawurlencode((string)$c['slug']) : 'i=' . (int)($c['id'] ?? 0);   // une crèche sans code a quand même son logo (identifiée par son numéro)
+    $q = '/index.php?p=logo&' . $who . '&v=' . substr((string)$c['logo'], 0, 8);
     return ($abs ? app_base_url() : ($GLOBALS['cfg']['base_url'] ?? '')) . $q;
 }
 function cr_login_url(array $c, string $page = 'login'): string { return app_base_url() . '/index.php?p=' . $page . '&c=' . rawurlencode((string)($c['slug'] ?? '')); }
