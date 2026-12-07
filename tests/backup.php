@@ -97,7 +97,10 @@ if (count($ids) >= 2) {
     t_chk('extrait : manifeste de la crèche A', ($mx['scope'] ?? '') === 'creche' && (int)$mx['creche']['id'] === $A);
     t_chk('extrait : aucune ligne de B', !preg_match('/INSERT INTO `children`[^\n]*\(\d+, ' . $B . ',/', $sx) && substr_count($sx, "INSERT INTO `users`") <= 1);
     for ($i = 0; $i < $zx->numFiles; $i++) t_chk('extrait : fichiers de A seulement', !preg_match('#^(documents|photos|logos|avatars|expenses)/(?!' . $A . '/)#', (string)$zx->getNameIndex($i)));
-    $zx->close(); @unlink($ext);
+    $zx->close();
+    $pdo->exec('SET FOREIGN_KEY_CHECKS=0'); $pdo->exec('DELETE FROM children WHERE creche_id=' . $A); $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
+    bk_apply_creche($pdo, $ext, $A); t_chk('extrait de la nuit → restauration de A identique, B intacte', $own($A) === $hA && $own($B) === $hB);
+    @unlink($ext);
     // sauvegarde de A, dégâts sur A, restauration : A revient, B inchangée
     $fa = bk_create_creche($pdo, $A, 'manuel');
     t_chk('fichier A détecté comme sien', bk_own_path(basename($fa), $A) === $fa && bk_own_path(basename($fa), $B) === null);

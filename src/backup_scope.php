@@ -178,7 +178,7 @@ function bk_extract_sql(ZipArchive $zs, $out, int $cid, array $allowed): array
     // passe 1 : colonnes de chaque table (lues dans CREATE TABLE) et ids des enfants de la crèche
     $scan(function (string $l) use (&$cols, &$kids, $cid) {
         if (preg_match('/^CREATE TABLE `([^`]+)` \((.*)\)[^)]*$/', $l, $m)) {
-            preg_match_all('/(?:\(|,) ?`([A-Za-z0-9_]+)` /', $m[2], $mm); $cols[$m[1]] = $mm[1];
+            preg_match_all('/(?:\(|,) ?`([A-Za-z0-9_]+)` /', '(' . $m[2], $mm); $cols[$m[1]] = $mm[1];
         } elseif (preg_match('/^INSERT INTO `children` VALUES /', $l, $m) && isset($cols['children'])) {
             $ci = array_search('creche_id', $cols['children'], true); $ii = array_search('id', $cols['children'], true);
             $rows = bk_tuples(substr($l, strlen($m[0]), -1)); if ($rows === null || $ci === false || $ii === false) throw new RuntimeException('backup_invalid_sql');
