@@ -129,7 +129,7 @@ function who_widget(int $childId, bool $first = false): void
 <button class="btn small primary"><?= e(t('send_now')) ?></button></form></div>
 <?php endif; ?>
 
-<?php if ($isToday): $scanCodes = array_values(array_filter(array_merge(array_column(rows('SELECT code FROM children WHERE creche_id=? AND status="active"', [cid()]), 'code'), array_column(rows('SELECT code FROM staff WHERE creche_id=? AND status="active"', [cid()]), 'code')))); ?>
+<?php if ($isToday): $scanCodes = array_values(array_filter(array_merge(($canKids ? array_column(rows('SELECT code FROM children WHERE creche_id=? AND status="active"', [cid()]), 'code') : []), ($canTeam ? array_column(rows('SELECT code FROM staff WHERE creche_id=? AND status="active"', [cid()]), 'code') : []))))   // les codes du personnel ne sont donnés qu'à la personne désignée; ?>
 <form method="post" class="card row wrap scan"><?= csrf_field() ?><input type="hidden" name="act" value="scan">
   <input id="code" name="code" placeholder="<?= e(t('scan_code')) ?>" autocomplete="off" autofocus class="grow ltr" data-live="tr[data-kid]" data-none="<?= e(t('live_none')) ?>" data-codes="<?= e(json_encode($scanCodes)) ?>">
   <button class="btn primary"><?= e(t('scan')) ?></button>
