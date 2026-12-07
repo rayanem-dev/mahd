@@ -1,8 +1,9 @@
 <?php
 /* Aide intégrée (bouton « ? ») : guides par page + demande d'assistance envoyée par e-mail au nom de la crèche. */
-$topics = help_visible(); $cats = help_cats();
+if (!cid()) redirect(url('clients'));
+$topics = help_visible(); $cats = help_cats(); $canAsk = !ms_in_support() && !bk_is_demo(cid());   // pas d'envoi depuis la démo ni depuis une session de support
 $from = (string)($_GET['from'] ?? post('from')); $from = $from === 'report' ? 'reports' : $from;
-if (is_post() && post('act') === 'assist') {
+if (is_post() && post('act') === 'assist' && $canAsk) {
     $msg = trim((string)($_POST['message'] ?? '')); $cat = isset($cats[post('cat')]) ? post('cat') : 'other'; $ident = 'c' . cid();
     $wait = lg_wait('assist', $ident);
     if ($wait > 0) flash(lg_wait_msg($wait), 'err');
@@ -24,6 +25,7 @@ if (is_post() && post('act') === 'assist') {
   <p><a class="btn small" href="<?= e(url($k)) ?>"><?= e(rx('Ouvrir la page', 'فتح الصفحة', 'Open the page')) ?></a></p>
 </details>
 <?php endforeach; ?>
+<?php if ($canAsk): ?>
 <h2 id="assist">✉ <?= e(rx('Demander de l\'assistance', 'طلب المساعدة', 'Ask for assistance')) ?></h2>
 <form method="post" class="card" action="<?= e(url('help', $from !== '' ? ['from' => $from] : [])) ?>#assist"><?= csrf_field() ?><input type="hidden" name="act" value="assist"><input type="hidden" name="from" value="<?= e($from) ?>">
   <p class="muted small"><?= e(rx('Votre message part directement de votre crèche vers l\'équipe Mahd, avec votre nom et la page concernée. Nous vous répondons par e-mail.', 'تصل رسالتكم مباشرة من حضانتكم إلى فريق مهد مع اسمكم والصفحة المعنية. نجيبكم بالبريد الإلكتروني.', 'Your message goes straight from your crèche to the Mahd team, with your name and the page concerned. We reply by e-mail.')) ?></p>
@@ -31,3 +33,5 @@ if (is_post() && post('act') === 'assist') {
   <label><?= e(rx('Quel est le problème ?', 'ما هي المشكلة؟', 'What is the problem?')) ?><textarea name="message" rows="5" maxlength="2000" required placeholder="<?= e(rx('Que faisiez-vous, que s\'est-il passé, que vouliez-vous obtenir ?', 'ماذا كنتم تفعلون، ماذا حدث، وماذا أردتم؟', 'What were you doing, what happened, what did you want?')) ?>"></textarea></label>
   <p><button class="btn primary">✉ <?= e(rx('Envoyer', 'إرسال', 'Send')) ?></button></p>
 </form>
+<?php else: ?><p class="muted"><?= e(rx('La demande d\'assistance n\'est pas disponible dans la démonstration ni en accès support.', 'طلب المساعدة غير متاح في النسخة التجريبية ولا في وصول الدعم.', 'Assistance requests are not available in the demo or in support access.')) ?></p>
+<?php endif; ?>

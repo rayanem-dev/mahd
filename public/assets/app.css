@@ -179,3 +179,4 @@ main{min-width:0}
 body .bdp-foot{padding-bottom:58px}
 .auth{grid-template-rows:1fr auto}.auth>.auth-card{align-self:center}
 .nav-grp{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);opacity:.85;padding:12px 12px 2px}
+.help-btn{border-radius:50%;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}.help-topic summary{cursor:pointer}.help-topic ul{margin:10px 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
