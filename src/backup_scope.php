@@ -133,10 +133,12 @@ function bk_tuples(string $s): ?array
         return $i === $n ? $out : null;
     }
 }
+/** Valeur brute d'un littéral SQL : 12 et '12' sont la même valeur. */
+function bk_un(string $v): string { return strlen($v) >= 2 && $v[0] === "'" ? substr($v, 1, -1) : $v; }
 /** Valide database.sql d'une sauvegarde de crèche et renvoie la liste des instructions ; lève RuntimeException('backup_invalid_sql') au moindre doute. Rien n'est exécuté. */
 function bk_statements(string $sql, int $cid, array $allowed, array $okChildIds = [], array $okParentIds = []): array
 {
-    $bad = fn() => new RuntimeException('backup_invalid_sql'); $out = []; $kids = []; $pars = []; $links = [];
+    $bad = fn() => new RuntimeException('backup_invalid_sql'); $out = []; $un = 'bk_un'; $kids = []; $pars = []; $links = [];
     $delCp = 'DELETE FROM `child_parent` WHERE child_id IN (SELECT id FROM `children` WHERE creche_id=' . $cid . ');';
     foreach (explode("\n", $sql) as $l) {
         $l = trim($l); if ($l === '' || str_starts_with($l, '--')) continue;
@@ -150,12 +152,12 @@ function bk_statements(string $sql, int $cid, array $allowed, array $okChildIds 
             if (count($r) !== count($cols)) throw $bad();
             if ($t === 'child_parent') {
                 $a = array_search('child_id', $cols, true); $b = array_search('parent_id', $cols, true); if ($a === false || $b === false) throw $bad();
-                $links[] = [$r[$a], $r[$b]]; continue;
+                $links[] = [$un($r[$a]), $un($r[$b])]; continue;
             }
-            if ($ci === false || $r[$ci] !== (string)$cid) throw $bad();   // la ligne doit être à la crèche visée, et à aucune autre
-            if ($t === 'users' && $ri !== false && $r[$ri] === "'super'") throw $bad();
-            if ($t === 'children' && $ii !== false) $kids[$r[$ii]] = true;
-            if ($t === 'parents' && $ii !== false) $pars[$r[$ii]] = true;
+            if ($ci === false || $un($r[$ci]) !== (string)$cid) throw $bad();   // la ligne doit être à la crèche visée, et à aucune autre
+            if ($t === 'users' && $ri !== false && $un($r[$ri]) === 'super') throw $bad();
+            if ($t === 'children' && $ii !== false) $kids[$un($r[$ii])] = true;
+            if ($t === 'parents' && $ii !== false) $pars[$un($r[$ii])] = true;
         }
         $out[] = $l;
     }
@@ -180,7 +182,7 @@ function bk_extract_sql(ZipArchive $zs, $out, int $cid, array $allowed): array
         } elseif (preg_match('/^INSERT INTO `children` VALUES /', $l, $m) && isset($cols['children'])) {
             $ci = array_search('creche_id', $cols['children'], true); $ii = array_search('id', $cols['children'], true);
             $rows = bk_tuples(substr($l, strlen($m[0]), -1)); if ($rows === null || $ci === false || $ii === false) throw new RuntimeException('backup_invalid_sql');
-            foreach ($rows as $r) { if (count($r) !== count($cols['children'])) throw new RuntimeException('backup_invalid_sql'); if ($r[$ci] === (string)$cid) $kids[$r[$ii]] = true; }
+            foreach ($rows as $r) { if (count($r) !== count($cols['children'])) throw new RuntimeException('backup_invalid_sql'); if (bk_un($r[$ci]) === (string)$cid) $kids[bk_un($r[$ii])] = true; }
         }
     });
     // passe 2 : on ne garde que les lignes de la crèche
@@ -189,8 +191,8 @@ function bk_extract_sql(ZipArchive $zs, $out, int $cid, array $allowed): array
         if (!preg_match('/^INSERT INTO `([^`]+)` VALUES /', $l, $m) || !in_array($m[1], $allowed, true) || !isset($cols[$m[1]])) return;
         $t = $m[1]; $c = $cols[$t]; $rows = bk_tuples(substr($l, strlen($m[0]), -1)); if ($rows === null) throw new RuntimeException('backup_invalid_sql');
         $keep = []; foreach ($rows as $r) if (count($r) !== count($c)) throw new RuntimeException('backup_invalid_sql');   // colonnes mal lues : on s'arrête plutôt que de perdre des lignes
-        if ($t === 'child_parent') { $a = array_search('child_id', $c, true); if ($a === false) return; foreach ($rows as $r) if (isset($kids[$r[$a]])) $keep[] = $r; }
-        else { $ci = array_search('creche_id', $c, true); if ($ci === false) return; foreach ($rows as $r) if ($r[$ci] === (string)$cid) $keep[] = $r; }
+        if ($t === 'child_parent') { $a = array_search('child_id', $c, true); if ($a === false) return; foreach ($rows as $r) if (isset($kids[bk_un($r[$a])])) $keep[] = $r; }
+        else { $ci = array_search('creche_id', $c, true); if ($ci === false) return; foreach ($rows as $r) if (bk_un($r[$ci]) === (string)$cid) $keep[] = $r; }
         if (!$keep) return;
         $seen[$t] = true; $nl += count($keep);
         $head = 'INSERT INTO `' . $t . '` (' . implode(',', array_map(fn($x) => '`' . $x . '`', $c)) . ') VALUES ';

@@ -1198,9 +1198,10 @@ chk('sauvegardes : B ne peut pas restaurer le fichier de A', sql(f"SELECT COUNT(
 chk('sauvegardes : B ne peut pas supprimer le fichier de A', (KB.post('settings', {'act': 'bk_delete', 'name': fa_}, tok='settings', tab='backup') or True) and _raw(KA, a='bk_dl', name=fa_)[:2] == b'PK')
 eh_ = E_.get('settings', tab='backup'); chk('sauvegardes : employé : réglages refusés', 'Accès refusé' in eh_ or 'name="email"' in eh_, re.sub(r'<[^>]+>', ' ', eh_)[:200])
 KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : restauration sans mot de confirmation refusée', 'RESTAURER' in KA.last)
-sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1")
+nPay = sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}"); sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1"); sql(f"DELETE FROM attendance WHERE creche_id={a['cid']} LIMIT 1")
+nAtt = None
 KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
-chk('sauvegardes : A restaure son fichier, B inchangée', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
+chk('sauvegardes : A restaure son fichier (paiements revenus), B inchangée', sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") == nPay and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
 chk('sauvegardes : copie de sécurité avant restauration', 'Avant restauration' in KA.get('settings', tab='backup'))
 KA.post('settings', {'act': 'bk_wipe', 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : effacement sans mot de confirmation refusé', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA)
 KA.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
