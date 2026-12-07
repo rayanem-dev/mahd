@@ -175,3 +175,6 @@ main{min-width:0}
 .creds{border-color:var(--acc);background:var(--soft)}.creds-box{display:grid;gap:4px;font-size:1.05rem;background:var(--card);border:1px dashed var(--acc);border-radius:12px;padding:10px 14px}
 .perms{border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px}.perms legend{padding:0 6px;color:var(--muted)}.perms p{grid-column:1/-1;margin:0}
 .auth-install{align-self:center}.auth-install:empty,.auth-install:has(>[hidden]){display:none}.auth-links{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.85rem;margin-top:2px}.demo-hint{font-size:.8rem;margin:-4px 0 0}.auth-card .logo-login{max-width:70%;height:auto}@media(max-width:600px){.auth-card{gap:9px;padding:16px}.auth-card h2{font-size:1.15rem}}
+/* pied de page : de la place sous le texte pour le sélecteur langue/thème (fixé en bas à droite), sans modifier la brique basdepage */
+body .bdp-foot{padding-bottom:58px}
+.auth{grid-template-rows:1fr auto}.auth>.auth-card{align-self:center}
