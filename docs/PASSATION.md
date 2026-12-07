@@ -99,6 +99,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Pointage : deux droits, menu par type, centre des rapports (2026.12.17.9)** : « Pointer les enfants » (`presences`) et « Pointer le personnel » (`staffatt`, jamais coché par défaut : la directrice désigne qui peut pointer le personnel, sinon les collègues se pointeraient entre eux) ; la page Présences n'affiche que les onglets permis et refuse les actions sans le droit. Les comptes existants gardent le pointage des enfants et perdent celui du personnel tant que la direction ne le coche pas. Menu classé par type (Enfants et familles, Communication, Gestion, Administration, Éditeur) ; le rapport journalier/hebdomadaire n'a plus d'entrée propre, il est dans « Rapports ».
 
+- **Aide intégrée « ? » (2026.12.17.10)** : bouton « ? » dans l'en-tête → page Aide (`views/help.php`, contenu dans `src/help.php`) : un sujet par page, seulement les pages que la personne peut ouvrir, le sujet de la page courante est ouvert. En bas, « Demander de l'assistance » : formulaire (type + description) envoyé par e-mail à l'éditeur (`contact_email` de l'éditeur) **au nom de la crèche** (expéditeur = nom de la crèche, réponse = son adresse de contact, sinon celle de la personne), avec personne, page, version, langue ; freinage après 3 envois en 15 min ; indisponible dans la démo et en accès support ; journalisé (`help.request`).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

@@ -5,7 +5,7 @@ ms_support_tick();   // coupe un accès support expiré avant toute lecture de l
 check_csrf();
 
 $page = $_GET['p'] ?? 'dashboard';
-$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'account', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo', 'logo', 'expenses', 'expense_file'];
+$pages = ['dashboard', 'children', 'parents', 'staff', 'attendance', 'payments', 'messages', 'settings', 'creches', 'users', 'login', 'logout', 'card', 'doc', 'receipt', 'portal', 'portal_setup', 'account', 'confidentialite', 'conditions', 'clients', 'evaluation', 'support', 'forgot', 'reset', 'activity', 'report', 'reports', 'photos', 'photo', 'logo', 'expenses', 'expense_file', 'help'];
 if (!in_array($page, $pages, true)) { http_response_code(404); exit('404'); }
 
 

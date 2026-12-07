@@ -28,6 +28,7 @@ $navPage = $page === 'report' ? 'reports' : $page;
   <strong class="brand"><img src="<?= e(cr_logo_url(creche()) ?: (($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-mark.png')) ?>" alt="<?= e(creche()['name'] ?? 'Mahd') ?>" style="object-fit:contain;<?= cr_logo_url(creche()) ? 'background:#fff;border-radius:8px;padding:2px;max-width:90px' : '' ?>"> <span><?= e(creche()['name'] ?? t('app')) ?></span></strong>
   <span class="grow"></span>
   <a class="muted" href="<?= e(url('account')) ?>" title="<?= e(rx('Mon compte', 'حسابي', 'My account')) ?>"><?= e(user()['name']) ?></a>
+  <?php if (cid()): ?><a class="btn small help-btn" href="<?= e(url('help', ['from' => $navPage])) ?>" title="<?= e(rx('Aide', 'المساعدة', 'Help')) ?>" aria-label="<?= e(rx('Aide', 'المساعدة', 'Help')) ?>">?</a><?php endif; ?>
   <span id="install"></span>
   <a class="btn small" href="<?= e(url('logout')) ?>"><?= e(t('logout')) ?></a>
 </header>
