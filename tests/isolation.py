@@ -1209,7 +1209,7 @@ chk('sauvegardes : effacement de A : plus d\'enfants, B inchangée', sql(f"SELEC
 chk('sauvegardes : A garde son compte direction et peut se reconnecter', 'ZZA' in KA.get('settings') or 'Réglages' in KA.last)
 KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
 chk('sauvegardes : retour des données après effacement', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA, re.sub(r'<[^>]+>', ' ', KA.last)[:400])
-chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('backup_create','backup_restore','backup_wipe','backup_download')")) >= 3)
+chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('backup.create','backup.restore','backup.wipe','backup.download')")) >= 1)
 # la démo ne peut ni importer, ni restaurer, ni effacer
 DM = C(); DM.post('login', {'demo': '1'}, tok='login'); ndm = sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')")
 DM.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')

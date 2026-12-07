@@ -17,7 +17,7 @@ if (($_GET['a'] ?? '') === 'bk_dl') {   // téléchargement (GET : reste possibl
         else $f = null;
     } catch (Throwable $e) { $f = null; }
     if ($f) {
-        act_log('backup_download', 'backup', null, $nm);
+        act_log('backup.download', 'backup', null, $nm);
         $dl = $own ? basename($f) : 'mahd-' . bk_slug(bk_creche_row(cid())) . '-' . (bk_parse_name($nm)['date'] ?? date('Ymd')) . '-nuit.zip';
         header('Content-Type: application/zip'); header('Content-Length: ' . filesize($f)); header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '', $dl) . '"');
         readfile($f); if ($tmpf) @unlink($tmpf); exit;
@@ -27,24 +27,24 @@ if (($_GET['a'] ?? '') === 'bk_dl') {   // téléchargement (GET : reste possibl
 if (is_post() && str_starts_with(post('act'), 'bk_')) {
     $act = post('act'); $demo = bk_is_demo(cid());
     try {
-        if ($act === 'bk_now') { $f = bk_create_creche(db(), cid(), 'manuel'); act_log('backup_create', 'backup', null, basename($f)); flash(rx('Sauvegarde créée.', 'تم إنشاء النسخة الاحتياطية.', 'Backup created.')); }
-        elseif ($act === 'bk_delete' && ($f = bk_own_path(post('name'), cid()))) { @unlink($f); act_log('backup_delete', 'backup', null, basename($f)); flash(t('deleted')); }
+        if ($act === 'bk_now') { $f = bk_create_creche(db(), cid(), 'manuel'); act_log('backup.create', 'backup', null, basename($f)); flash(rx('Sauvegarde créée.', 'تم إنشاء النسخة الاحتياطية.', 'Backup created.')); }
+        elseif ($act === 'bk_delete' && ($f = bk_own_path(post('name'), cid()))) { @unlink($f); act_log('backup.delete', 'backup', null, basename($f)); flash(t('deleted')); }
         elseif (in_array($act, ['bk_upload', 'bk_restore', 'bk_wipe'], true) && $demo) flash(rx('Indisponible dans la démonstration.', 'غير متاح في النسخة التجريبية.', 'Not available in the demo.'), 'err');
         elseif ($act === 'bk_upload') {
             $up = $_FILES['file'] ?? null;
             if (bk_creche_imports(cid()) >= BK_IMPORTS_MAX) flash(rx('Trop de fichiers importés : supprimez-en un d\'abord.', 'عدد الملفات المستوردة كبير: احذف ملفاً أولاً.', 'Too many imported files: delete one first.'), 'err');
             elseif (!$up || $up['error'] !== UPLOAD_ERR_OK || !bk_inspect_creche($up['tmp_name'], cid()) || ($up['size'] ?? 0) > 200 * 1048576) flash(rx('Fichier refusé : ce n\'est pas une sauvegarde de cette crèche.', 'ملف مرفوض: ليس نسخة احتياطية لهذه الحضانة.', 'File rejected: not a backup of this crèche.'), 'err');
-            else { $dest = bk_new_path(bk_slug(bk_creche_row(cid())), 'import'); move_uploaded_file($up['tmp_name'], $dest) ? (act_log('backup_import', 'backup', null, basename($dest)) ?: flash(t('saved'))) : flash(t('bk_failed'), 'err'); }
+            else { $dest = bk_new_path(bk_slug(bk_creche_row(cid())), 'import'); move_uploaded_file($up['tmp_name'], $dest) ? (act_log('backup.import', 'backup', null, basename($dest)) ?: flash(t('saved'))) : flash(t('bk_failed'), 'err'); }
         }
         elseif ($act === 'bk_restore') {
             $f = bk_own_path(post('name'), cid());
             if (!$f) flash(rx('Fichier introuvable.', 'الملف غير موجود.', 'File not found.'), 'err');
             elseif (post('confirm') !== 'RESTAURER') flash(rx('Tapez RESTAURER pour confirmer.', 'اكتب RESTAURER للتأكيد.', 'Type RESTAURER to confirm.'), 'err');
-            else { $r = bk_apply_creche(db(), $f, cid()); act_log('backup_restore', 'backup', null, basename($f)); flash(rx('Restauration terminée. Une copie de sécurité a été faite : ', 'اكتملت الاستعادة. أُنشئت نسخة أمان: ', 'Restore complete. A safety copy was made: ') . $r['safety']); }
+            else { $r = bk_apply_creche(db(), $f, cid()); act_log('backup.restore', 'backup', null, basename($f)); flash(rx('Restauration terminée. Une copie de sécurité a été faite : ', 'اكتملت الاستعادة. أُنشئت نسخة أمان: ', 'Restore complete. A safety copy was made: ') . $r['safety']); }
         }
         elseif ($act === 'bk_wipe') {
             if (post('confirm') !== 'EFFACER') flash(rx('Tapez EFFACER pour confirmer.', 'اكتب EFFACER للتأكيد.', 'Type EFFACER to confirm.'), 'err');
-            else { $r = bk_wipe_creche(db(), cid()); act_log('backup_wipe', 'backup', null, $r['safety']); flash(rx('Données effacées. Copie de sécurité : ', 'تم مسح البيانات. نسخة الأمان: ', 'Data erased. Safety copy: ') . $r['safety']); }
+            else { $r = bk_wipe_creche(db(), cid()); act_log('backup.wipe', 'backup', null, $r['safety']); flash(rx('Données effacées. Copie de sécurité : ', 'تم مسح البيانات. نسخة الأمان: ', 'Data erased. Safety copy: ') . $r['safety']); }
         }
     } catch (Throwable $e) { flash($bkErr($e->getMessage()), 'err'); }
     $bkBack();
