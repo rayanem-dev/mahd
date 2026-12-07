@@ -116,3 +116,35 @@ L = {
     ("استخراج تقرير","قائمة التقارير : 20 تقريرا في 7 محاور (العدد، الحضور، غير المدفوع، التحصيل، الحصيلة السنوية…). اختر الفترة واقرأ على الشاشة ثم صدّر إلى Excel أو اطبع PDF.","rapports"),
    ]),
 }
+
+# --- Ce que Mahd apporte en plus (flyers et affiches) : fonctions réellement présentes dans l'application ---
+L["fr"].update(plus_t="Ce que Mahd apporte en plus", plus_s="Des fonctions pensées pour le quotidien d'une directrice", also_t="Et aussi", also="Dossiers enfants · Présences par QR code · Paiements et reçus · Dépenses et salaires · 20 rapports · Espace parents · Messages WhatsApp · Installable sur téléphone",
+  poster_h="Votre crèche gérée sans papier ni stress", poster_s="Mahd réunit dossiers, présences, paiements, dépenses et parents dans un seul outil, en français, en arabe et en anglais.",
+  plus=[("🏫", "Votre crèche, votre image", "Connexion par code de crèche avec votre logo et vos couleurs, aussi sur les reçus, les e-mails et les rapports PDF."),
+        ("🛡️", "Qui dépose, qui récupère", "Chaque départ note qui récupère l'enfant, parmi les personnes autorisées par les parents."),
+        ("📷", "Photos avec l'accord des parents", "Seuls les enfants autorisés sont proposés ; trois niveaux d'accord, formulaire à imprimer et signer."),
+        ("🪪", "Pointage du personnel sous contrôle", "La direction désigne qui pointe l'équipe : plus personne ne pointe à la place d'un collègue."),
+        ("📊", "Le rapport du jour dans votre boîte mail", "Rapport journalier et hebdomadaire envoyés automatiquement à l'heure choisie, export Excel et PDF."),
+        ("💾", "Des sauvegardes que vous maîtrisez", "Sauvegarde automatique chaque nuit ; vous téléchargez, restaurez ou importez depuis vos Réglages, avec copie de sécurité."),
+        ("🧾", "Journal : qui a fait quoi", "Chaque modification est tracée, avec l'avant et l'après."),
+        ("🆘", "Aide et assistance intégrées", "Un bouton « ? » : explications page par page et demande d'assistance envoyée en un clic au nom de votre crèche.")])
+L["en"].update(plus_t="What Mahd adds", plus_s="Features built for a director's daily life", also_t="Also included", also="Children's files · QR-code attendance · Payments and receipts · Expenses and salaries · 20 reports · Parents' space · WhatsApp messages · Installable on your phone",
+  poster_h="Your daycare, managed without paper or stress", poster_s="Mahd brings files, attendance, payments, expenses and parents into one tool, in French, Arabic and English.",
+  plus=[("🏫", "Your daycare, your image", "Sign in with your daycare code, with your logo and colours, also on receipts, e-mails and PDF reports."),
+        ("🛡️", "Who drops off, who picks up", "Every departure records who collects the child, among the people the parents authorised."),
+        ("📷", "Photos with parents' consent", "Only authorised children are offered; three consent levels, a form to print and sign."),
+        ("🪪", "Staff clocking under control", "The director designates who clocks the team: nobody clocks in for a colleague any more."),
+        ("📊", "Today's report in your inbox", "Daily and weekly reports sent automatically at the time you choose, Excel and PDF export."),
+        ("💾", "Backups you control", "Automatic backup every night; download, restore or import from your Settings, with a safety copy."),
+        ("🧾", "Log: who did what", "Every change is traced, with the before and the after."),
+        ("🆘", "Built-in help and assistance", "A “?” button: page-by-page explanations and an assistance request sent in one click in your daycare's name.")])
+L["ar"].update(plus_t="ما تضيفه مهد", plus_s="وظائف صُمّمت للحياة اليومية لمديرة الحضانة", also_t="وأيضا", also="ملفات الأطفال · الحضور برمز QR · المدفوعات والوصولات · المصاريف والأجور · 20 تقريرا · فضاء الأولياء · رسائل واتساب · قابل للتثبيت على الهاتف",
+  poster_h="سيّروا حضانتكم دون أوراق ودون توتر", poster_s="تجمع مهد الملفات والحضور والمدفوعات والمصاريف والأولياء في أداة واحدة، بالعربية والفرنسية والإنجليزية.",
+  plus=[("🏫", "حضانتكم، صورتكم", "الدخول برمز الحضانة بشعاركم وألوانكم، وكذلك على الوصولات والرسائل وتقارير PDF."),
+        ("🛡️", "من أحضر الطفل ومن استلمه", "كل مغادرة تسجّل من استلم الطفل من بين الأشخاص الذين رخّص لهم الأولياء."),
+        ("📷", "صور بموافقة الأولياء", "لا تُعرض إلا الأطفال المرخّص لهم؛ ثلاثة مستويات للموافقة ونموذج للطباعة والتوقيع."),
+        ("🪪", "تسجيل حضور الموظفين تحت المراقبة", "تعيّن الإدارة من يسجّل حضور الفريق: لا أحد يسجّل بدل زميله بعد الآن."),
+        ("📊", "تقرير اليوم في بريدكم", "تقرير يومي وأسبوعي يُرسل تلقائيا في الوقت الذي تختارونه، مع تصدير Excel وPDF."),
+        ("💾", "نسخ احتياطية تتحكمون فيها", "نسخة تلقائية كل ليلة؛ تنزّلون أو تستعيدون أو تستوردون من الإعدادات، مع نسخة أمان."),
+        ("🧾", "السجل: من فعل ماذا", "كل تعديل يُسجَّل مع ما كان وما أصبح."),
+        ("🆘", "مساعدة ودعم مدمجان", "زر «؟»: شروح صفحة بصفحة وطلب مساعدة يُرسل بنقرة واحدة باسم حضانتكم.")])

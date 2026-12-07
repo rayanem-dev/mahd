@@ -52,20 +52,46 @@ def manual(lang):
     h.append(f"<div class='pg cover' style='text-align:center;align-items:center'><h1 style='font-size:30pt'>{e(C['cta'])}</h1><div style='font-size:13pt;color:{PEACH};margin:3mm 0 8mm'>{e(C['cta_s'])}</div><div class='card' style='width:58mm'><img src='{qr()}' style='width:100%'></div><div style='margin-top:8mm;font-size:15pt;font-weight:700'><bdi dir='ltr'>{e(URL)}</bdi></div><div style='margin-top:3mm;font-size:12pt;color:#d6e3f2'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></div><p style='max-width:140mm;color:#d6e3f2;font-size:10.5pt;margin-top:10mm'>{e(C['priv'])}</p></div></body></html>")
     return "".join(h), None
 
+def plus_grid(C, cols, size_t, size_s, gap, icon):
+    """Grille des fonctions « en plus » : pastille d'icône + titre + une phrase."""
+    cell = lambda ic, t, s: (f"<div class='pl'><div class='ic' style='width:{icon}mm;height:{icon}mm;font-size:{icon*0.55}mm'>{ic}</div>"
+                             f"<div><b style='font-size:{size_t}pt'>{e(t)}</b><span style='font-size:{size_s}pt'>{e(s)}</span></div></div>")
+    return f"<div style='display:grid;grid-template-columns:repeat({cols},1fr);gap:{gap}mm'>" + "".join(cell(*p) for p in C['plus']) + "</div>"
+PLUS_CSS = ".pl{display:flex;gap:2.6mm;align-items:flex-start;background:#f3f7fb;border-radius:3mm;padding:2.6mm}.pl .ic{flex:none;border-radius:50%;background:#fff;border:1px solid #cfd9e6;display:flex;align-items:center;justify-content:center;font-family:'Noto Color Emoji',sans-serif}.pl b{display:block;color:@N@;line-height:1.2}.pl span{display:block;color:#4a5b70;line-height:1.35;margin-top:.8mm}".replace('@N@', NAVY)
+
 def flyer(lang):
     C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
-    top = [C['themes'][i] for i in (2, 3, 4, 0)]
-    h = [f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}@page{{size:148mm 210mm;margin:0}}.pg{{width:148mm;height:210mm}}"
+    chips = "".join(f"<span style='background:#ffffff1f;border:1px solid #ffffff55;border-radius:99px;padding:1.2mm 3mm;font-size:8.5pt'>{ic} {e(t)}</span>" for ic, t, _ in [C['plus'][i] for i in (1, 2, 3, 4)])
+    h = [f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}{PLUS_CSS}@page{{size:148mm 210mm;margin:0}}.pg{{width:148mm;height:210mm}}"
          ".rec{background:@N@;color:#fff;padding:12mm 11mm;display:flex;flex-direction:column}.rec h1{color:#fff;font-size:23pt;line-height:1.15;margin:6mm 0 3mm}"
-         ".ver{padding:12mm 11mm}.f{display:flex;gap:3mm;margin:3.2mm 0;align-items:flex-start}.dot{background:@B@;color:#fff;border-radius:50%;width:6mm;height:6mm;flex:none;display:flex;align-items:center;justify-content:center;font-size:9pt}"
-         ".f b{font-size:10.5pt;color:@N@}.f span{font-size:9pt;color:#55657a;display:block;line-height:1.35}</style></head><body>".replace('@N@', NAVY).replace('@B@', BLUE)]
+         ".ver{padding:11mm 10mm}</style></head><body>".replace('@N@', NAVY)]
     h.append(f"<div class='pg rec'><div style='background:#fff;border-radius:5mm;padding:4mm;width:46mm'><img src='{logo}' style='width:100%'></div><h1>{e(C['slogan'])}</h1><div style='font-size:10.5pt;color:#d6e3f2;line-height:1.5'>{e(C['intro'])}</div>"
-             f"<div style='margin-top:6mm;border-radius:3mm;overflow:hidden;border:1.5px solid #5b7da3'><img src='{shot('dashboard', lang)}' style='width:100%'></div>"
-             f"<div style='margin-top:auto;display:flex;align-items:center;gap:6mm'><div style='background:#fff;border-radius:3mm;padding:2mm;width:30mm'><img src='{qr()}' style='width:100%'></div><div><div style='font-size:14pt;font-weight:700'>{e(C['cta'])}</div><div style='font-size:9.5pt;color:{PEACH};margin:1mm 0'>{e(C['cta_s'])}</div><div style='font-size:9.5pt'><bdi dir='ltr'>{e(URL.replace('https://',''))}</bdi></div></div></div></div>")
-    h.append(f"<div class='pg ver'><h2 style='font-size:17pt'>{e(C['bullets_t'])}</h2>" + "".join(f"<div class='f'><div class='dot'>{i}</div><div><b>{e(t)}</b><span>{e(s)}</span></div></div>" for i, (t, k, s, pts) in enumerate(top, 1))
-             + f"<div style='display:flex;gap:5mm;margin-top:5mm;align-items:center'><div style='width:36mm;flex:none;border-radius:4mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div><ul style='font-size:9.5pt;color:#33465c'>" + "".join(f"<li>{e(b_)}</li>" for b_ in C['bullets']) + "</ul></div>"
-             f"<div style='position:absolute;bottom:10mm;inset-inline:11mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dbe3ec;padding-top:3mm;font-size:9pt;color:#55657a'><span>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></span><img src='{mark}' style='height:9mm'></div></div></body></html>")
+             f"<div style='margin-top:5mm;border-radius:3mm;overflow:hidden;border:1.5px solid #5b7da3'><img src='{shot('dashboard', lang)}' style='width:100%'></div>"
+             f"<div style='display:flex;flex-wrap:wrap;gap:2mm;margin-top:5mm'>{chips}</div>"
+             f"<div style='margin-top:auto;display:flex;align-items:center;gap:6mm'><div style='background:#fff;border-radius:3mm;padding:2mm;width:30mm'><img src='{qr()}' style='width:100%'></div><div><div style='font-size:14pt;font-weight:700'>{e(C['cta'])}</div><div style='font-size:9.5pt;color:{PEACH};margin:1mm 0'>{e(C['cta_s'])}</div>"
+             f"<div style='font-size:9.5pt'><bdi dir='ltr'>{e(URL)}</bdi></div></div></div></div>")
+    h.append(f"<div class='pg ver' style='padding-top:9mm'><h2 style='font-size:16pt;line-height:1.15'>{e(C['plus_t'])}</h2><div style='font-size:9.5pt;color:#55657a;margin:1mm 0 4mm'>{e(C['plus_s'])}</div>"
+             + plus_grid(C, 1, 9.4, 7.9, 1.5, 8.5)
+             + f"<div style='margin-top:3.5mm;font-size:8.3pt;color:#33465c;line-height:1.45'><b style='color:{NAVY}'>{e(C['also_t'])} :</b> {e(C['also'])}</div>"
+             f"<div style='position:absolute;bottom:6mm;inset-inline:10mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dbe3ec;padding-top:2.5mm;font-size:9pt;color:#55657a'><span>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></span><img src='{mark}' style='height:8mm'></div></div>")
+    h.append("</body></html>")
     return "".join(h), None
+
+def poster(lang):
+    """Affiche A3 portrait (vectorielle : s'imprime aussi en A4)."""
+    C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
+    h = (f"<html lang='{lang}' dir='{d}'><head><meta charset='utf-8'><style>{CSS}{PLUS_CSS}@page{{size:297mm 420mm;margin:0}}.pg{{width:297mm;height:420mm;display:flex;flex-direction:column}}"
+         ".top{background:@N@;color:#fff;padding:16mm 18mm 12mm}.top h1{color:#fff;font-size:40pt;line-height:1.1;margin:8mm 0 4mm}.mid{padding:12mm 18mm 0;flex:1}.bot{background:@N@;color:#fff;padding:10mm 18mm;display:flex;align-items:center;gap:12mm}</style></head><body>".replace('@N@', NAVY)
+         + f"<div class='pg'><div class='top'><div style='display:flex;justify-content:space-between;align-items:flex-start'><div style='background:#fff;border-radius:6mm;padding:5mm;width:70mm'><img src='{logo}' style='width:100%'></div>"
+         f"<div style='width:104mm;border-radius:4mm;overflow:hidden;border:2px solid #5b7da3'><img src='{shot('dashboard', lang)}' style='width:100%'></div></div>"
+         f"<h1>{e(C['poster_h'])}</h1><div style='font-size:16pt;color:#d6e3f2;line-height:1.45;max-width:230mm'>{e(C['poster_s'])}</div></div>"
+         f"<div class='mid'><h2 style='font-size:26pt'>{e(C['plus_t'])}</h2><div style='font-size:13pt;color:#55657a;margin:1.5mm 0 6mm'>{e(C['plus_s'])}</div>"
+         + plus_grid(C, 2, 14.5, 11.5, 5, 15)
+         + f"<div style='margin-top:7mm;font-size:12pt;color:#33465c;line-height:1.5'><b style='color:{NAVY}'>{e(C['also_t'])} :</b> {e(C['also'])}</div></div>"
+         f"<div class='bot'><div style='background:#fff;border-radius:4mm;padding:3mm;width:46mm;flex:none'><img src='{qr()}' style='width:100%'></div>"
+         f"<div style='flex:1'><div style='font-size:24pt;font-weight:700'>{e(C['cta'])}</div><div style='font-size:13pt;color:{PEACH};margin:1.5mm 0'>{e(C['cta_s'])}</div><div style='font-size:14pt'><bdi dir='ltr'>{e(URL)}</bdi></div>"
+         f"<div style='font-size:12pt;color:#d6e3f2;margin-top:2mm'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi></div></div><img src='{mark}' style='height:24mm;background:#fff;border-radius:4mm;padding:2mm'></div></div></body></html>")
+    return h, None
 
 def brochure(lang):
     C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
@@ -89,7 +115,8 @@ def brochure(lang):
 
 JOBS = [("manual", manual, "Mahd-manuel-{l}.pdf", dict(prefer_css_page_size=True)),
         ("flyer", flyer, "Mahd-flyer-A5-recto-verso-{l}.pdf", dict(prefer_css_page_size=True)),
-        ("brochure", brochure, "Mahd-depliant-A4-2-plis-{l}.pdf", dict(prefer_css_page_size=True))]
+        ("brochure", brochure, "Mahd-depliant-A4-2-plis-{l}.pdf", dict(prefer_css_page_size=True)),
+        ("poster", poster, "Mahd-affiche-A3-{l}.pdf", dict(prefer_css_page_size=True))]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); only = sys.argv[1:] or [j[0] for j in JOBS]
     with sync_playwright() as p:
