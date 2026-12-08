@@ -20,3 +20,6 @@ Police arabe : **Cairo** (licence SIL OFL, `fonts/Cairo.ttf` + `fonts/OFL.txt`) 
 Limites connues : l'aide intégrée « ? » de l'application n'est pas faite ; les traductions arabes doivent être relues par un locuteur arabe ; le texte de consentement photo est à faire valider par un juriste (le kit n'affirme aucune conformité légale) ; les e-mails sont signés « JawlaDev » seul, sans téléphone ni Gmail (décision du propriétaire, 2026-12-01) ; le graphique de présences de la démo est peu rempli (une seule journée de données fictives).
 
 Mise à jour du 2026-12-07 : flyers enrichis et **affiches A3** (fr / en / ar) qui mettent en avant 8 fonctions propres à Mahd (`plus` dans `src/content.py`, dessinées par `build_pdf.py flyer poster`) : crèche à votre image, qui dépose / qui récupère, photos avec accord, pointage du personnel désigné par la direction, rapport du jour par e-mail, sauvegardes maîtrisées, journal, aide et assistance intégrées. Aucune affirmation de conformité légale ni de comparaison avec d'autres produits.
+
+Mise à jour du 2026-12-08 : l'intérieur du dépliant A4 (page 2) est enrichi : les 9 fonctions de base avec leurs 2 à 3 points chacune, et une colonne « Ce que Mahd apporte en plus » (8 fonctions) avec la ligne « Et aussi » et les 4 étapes.
+

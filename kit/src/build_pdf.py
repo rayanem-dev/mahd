@@ -97,16 +97,22 @@ def brochure(lang):
     C = L[lang]; d = C['dir']; logo = b64(os.path.join(A, 'logo-ar.png' if d == 'rtl' else 'logo-fr.png')); mark = b64(os.path.join(A, 'logo-mark.png'))
     col = lambda inner, bg='#fff', fg=INK: f"<div class='c' style='background:{bg};color:{fg}'>{inner}</div>"
     th = C['themes']
-    def feat(i):
+    def feat(i, n=3, bullets=True):
         t, k, s, pts = th[i]
-        return f"<h3 style='font-size:11.5pt;margin-top:3.5mm'>{e(t)}</h3><div style='font-size:8.5pt;color:#33465c;line-height:1.4'>{e(s)}</div>"
+        b = ('<ul style="font-size:8.1pt;color:#33465c;margin:1.2mm 0 0;line-height:1.35">' + ''.join(f'<li style="margin:.5mm 0">{e(x)}</li>' for x in pts[:n]) + '</ul>') if bullets else ''
+        return f"<h3 style='font-size:10.5pt;margin-top:2.6mm'>{e(t)}</h3><div style='font-size:8.6pt;color:#1f3a5a;font-weight:600;line-height:1.35'>{e(s)}</div>{b}"
+    def plusrow(ic, t, s):
+        return (f"<div style='display:flex;gap:2mm;margin:1.8mm 0;align-items:flex-start'><div style='flex:none;width:7mm;height:7mm;border-radius:50%;background:#fff;border:1px solid #cfd9e6;display:flex;align-items:center;justify-content:center;font-size:4mm;font-family:Noto Color Emoji,sans-serif'>{ic}</div>"
+                f"<div><b style='font-size:8.6pt;color:{NAVY};display:block;line-height:1.2'>{e(t)}</b><span style='font-size:7.7pt;color:#4a5b70;line-height:1.3;display:block'>{e(s)}</span></div></div>")
     # page 1 (extérieur) : [rabat | dos | couverture] ; page 2 (intérieur) : 3 colonnes
     cover = col(f"<div style='background:#fff;border-radius:4mm;padding:4mm;width:52mm;margin:6mm auto 0'><img src='{logo}' style='width:100%'></div><h1 style='color:#fff;font-size:19pt;text-align:center;margin:8mm 0 3mm'>{e(C['slogan'])}</h1><div style='font-size:9.5pt;color:#d6e3f2;text-align:center;line-height:1.5'>{e(C['intro'])}</div><div style='margin:8mm auto 0;width:48mm;border-radius:3mm;overflow:hidden'><img src='{shot('dashboard', lang)}' style='width:100%'></div>", NAVY, '#fff')
     back = col(f"<h2 style='font-size:14pt;color:#fff'>{e(C['cta'])}</h2><div style='font-size:9pt;color:{PEACH};margin:2mm 0 6mm'>{e(C['cta_s'])}</div><div style='background:#fff;border-radius:3mm;padding:3mm;width:42mm'><img src='{qr()}' style='width:100%'></div><div style='margin-top:5mm;font-size:10.5pt;font-weight:700'><bdi dir='ltr'>{e(URL.replace('https://',''))}</bdi></div><div style='margin-top:6mm;font-size:8.5pt;color:#d6e3f2;line-height:1.45'>{e(C['contact'])} : <bdi dir='ltr'>{e(MAIL)}</bdi><br><bdi dir='ltr'>{e(VITRINE.replace('https://',''))}</bdi></div><img src='{mark}' style='height:14mm;margin-top:10mm'>", BLUE, '#fff')
     flap = col(f"<h2 style='font-size:14pt'>{e(C['problem_t'])}</h2>" + "".join(f"<div style='font-size:9pt;margin:3mm 0;padding-inline-start:3mm;border-inline-start:1.2mm solid {BLUE};line-height:1.4'>{e(p)}</div>" for p in C['problem']) + f"<h2 style='font-size:13pt;margin-top:8mm'>{e(C['bullets_t'])}</h2><ul style='font-size:8.8pt;color:#33465c'>" + "".join(f"<li>{e(b_)}</li>" for b_ in C['bullets']) + "</ul>", '#f6f8fb')
-    c1 = col(f"<h2 style='font-size:14pt'>{e(C['solution_t'])}</h2>" + feat(0) + feat(1) + f"<div style='margin-top:4mm;border-radius:2mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{shot('enfants', lang)}' style='width:100%'></div>")
-    c2 = col(feat(2) + feat(3) + feat(4) + f"<div style='margin-top:3mm;width:30mm;margin-inline:auto;border-radius:3mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{mobile(lang)}' style='width:100%'></div>", '#eef3f9')
-    c3 = col(feat(5) + feat(6) + feat(7) + feat(8) + f"<h2 style='font-size:12pt;margin-top:4mm'>{e(C['steps_t'])}</h2><ol style='font-size:8.8pt;padding-inline-start:1.3em'>" + "".join(f"<li>{e(s)}</li>" for s in C['steps']) + "</ol>")
+    c1 = col(f"<h2 style='font-size:14pt'>{e(C['solution_t'])}</h2>" + feat(0, 3) + feat(1, 3) + feat(2, 3) + f"<div style='margin-top:3.5mm;border-radius:2mm;overflow:hidden;border:1px solid #cfd9e6'><img src='{shot('enfants', lang)}' style='width:100%'></div>")
+    c2 = col(feat(3, 3) + feat(4, 2) + feat(5, 3) + feat(6, 2) + feat(7, 2) + feat(8, 2), '#eef3f9')
+    c3 = col(f"<h2 style='font-size:13pt'>{e(C['plus_t'])}</h2><div style='font-size:8pt;color:#55657a;margin-bottom:1mm'>{e(C['plus_s'])}</div>" + "".join(plusrow(*p) for p in C['plus'])
+             + f"<div style='margin-top:2.5mm;font-size:7.6pt;color:#33465c;line-height:1.4'><b style='color:{NAVY}'>{e(C['also_t'])} :</b> {e(C['also'])}</div>"
+             + f"<h2 style='font-size:11.5pt;margin-top:3.5mm'>{e(C['steps_t'])}</h2><ol style='font-size:8.3pt;padding-inline-start:1.3em;margin:1mm 0 0'>" + "".join(f"<li>{e(x)}</li>" for x in C['steps']) + "</ol>")
     out1 = [flap, back, cover]; out2 = [c1, c2, c3]
     if d == 'rtl': out1 = out1[::-1]; out2 = out2[::-1]   # l'ordre visuel suit dir=rtl automatiquement : on garde l'ordre logique
     out1 = [flap, back, cover]; out2 = [c1, c2, c3]
