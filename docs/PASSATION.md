@@ -103,6 +103,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **2026.12.17.11** — logo arabe : en interface arabe, le logo affiche le nom « مهد » (à la place de « MAHD » latin) avec le même pictogramme, la même couleur et le slogan arabe ; kit (flyers, affiches, dépliant, PPTX, social) arabe régénéré.
 
+- **Rappel de paiement (2026.12.17.12)** : le bouton « Rappel de paiement 💬 » (liste des paiements) et « Envoyer » de la file des messages redirigent vers WhatsApp (wa.me) après un POST ; la politique de contenu `form-action 'self'` (v.12.12.1) bloquait cette redirection dans le navigateur (rien ne s'ouvrait). `form-action` autorise maintenant `wa.me`, `api.whatsapp.com` et `web.whatsapp.com`. Le bouton n'apparaît que si le parent principal a un téléphone et si le modèle « Rappel de paiement » est activé (Réglages → Messages).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
