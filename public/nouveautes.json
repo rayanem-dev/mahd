@@ -1,0 +1,173 @@
+{
+ "versions": [
+  {
+   "version": "2026.12.17.13",
+   "date": "2026-12-08",
+   "fr": [
+    "Les notes de version de Mahd sont maintenant publiées pour la vitrine JawlaDev."
+   ],
+   "en": [
+    "Mahd's release notes are now published for the JawlaDev showcase."
+   ],
+   "ar": [
+    "أصبحت ملاحظات إصدارات مهد منشورة للواجهة التعريفية JawlaDev."
+   ]
+  },
+  {
+   "version": "2026.12.17.12",
+   "date": "2026-12-08",
+   "fr": [
+    "Le bouton « Rappel de paiement » ouvre de nouveau WhatsApp avec le message déjà prêt."
+   ],
+   "en": [
+    "The “Payment reminder” button opens WhatsApp again with the message ready to send."
+   ],
+   "ar": [
+    "زرّ «تذكير بالدفع» يفتح واتساب من جديد والرسالة جاهزة للإرسال."
+   ]
+  },
+  {
+   "version": "2026.12.17.11",
+   "date": "2026-12-08",
+   "fr": [
+    "En arabe, le logo affiche maintenant le nom « مهد »."
+   ],
+   "en": [
+    "In Arabic, the logo now shows the name “مهد”."
+   ],
+   "ar": [
+    "بالعربية، يعرض الشعار الآن اسم «مهد»."
+   ]
+  },
+  {
+   "version": "2026.12.17.10",
+   "date": "2026-12-07",
+   "fr": [
+    "Nouveau bouton « ? » : une aide pour chaque page, et un formulaire pour écrire à l'assistance au nom de votre crèche."
+   ],
+   "en": [
+    "New “?” button: help for every page, and a form to contact support on behalf of your nursery."
+   ],
+   "ar": [
+    "زرّ «؟» جديد: مساعدة لكل صفحة، ونموذج لمراسلة الدعم باسم حضانتكم."
+   ]
+  },
+  {
+   "version": "2026.12.17.9",
+   "date": "2026-12-07",
+   "fr": [
+    "La direction choisit qui peut pointer les enfants et qui peut pointer le personnel. Le menu est rangé par type et le rapport du jour est dans « Rapports »."
+   ],
+   "en": [
+    "Management chooses who can check children in and who can check staff in. The menu is grouped by type and the daily report is now under “Reports”."
+   ],
+   "ar": [
+    "تحدّد الإدارة من يسجّل حضور الأطفال ومن يسجّل حضور الموظفات. القائمة مرتّبة حسب النوع وتقرير اليوم ضمن «التقارير»."
+   ]
+  },
+  {
+   "version": "2026.12.17.8",
+   "date": "2026-12-07",
+   "fr": [
+    "Le logo de la crèche s'affiche aussi quand elle n'a pas de code de connexion."
+   ],
+   "en": [
+    "The nursery logo now also shows when it has no sign-in code."
+   ],
+   "ar": [
+    "يظهر شعار الحضانة أيضا حتى لو لم يكن لها رمز دخول."
+   ]
+  },
+  {
+   "version": "2026.12.17.7",
+   "date": "2026-12-07",
+   "fr": [
+    "Le pied de page ne chevauche plus le choix de la langue et du thème."
+   ],
+   "en": [
+    "The footer no longer overlaps the language and theme selector."
+   ],
+   "ar": [
+    "لم يعد تذييل الصفحة يتداخل مع اختيار اللغة والمظهر."
+   ]
+  },
+  {
+   "version": "2026.12.17.6",
+   "date": "2026-12-07",
+   "fr": [
+    "Page de connexion plus aérée sur téléphone, avec le bouton « Installer » en haut."
+   ],
+   "en": [
+    "Sign-in page less cramped on phones, with the “Install” button at the top."
+   ],
+   "ar": [
+    "صفحة الدخول أوسع على الهاتف، وزرّ «تثبيت» في الأعلى."
+   ]
+  },
+  {
+   "version": "2026.12.17.5",
+   "date": "2026-12-07",
+   "fr": [
+    "Le directeur peut télécharger et restaurer une copie de sa crèche depuis les Réglages."
+   ],
+   "en": [
+    "The director can download and restore a copy of the nursery from Settings."
+   ],
+   "ar": [
+    "يمكن للمديرة تنزيل نسخة من حضانتها واستعادتها من الإعدادات."
+   ]
+  },
+  {
+   "version": "2026.12.17.4",
+   "date": "2026-12-07",
+   "fr": [
+    "Les Réglages sont rangés en onglets : plus simple à parcourir."
+   ],
+   "en": [
+    "Settings are now organised in tabs, easier to browse."
+   ],
+   "ar": [
+    "الإعدادات مرتّبة في تبويبات، وأسهل في التصفّح."
+   ]
+  },
+  {
+   "version": "2026.12.16.5",
+   "date": "2026-12-04",
+   "fr": [
+    "Consentement photo reformulé et pied de page arabe amélioré."
+   ],
+   "en": [
+    "Photo consent reworded and Arabic footer improved."
+   ],
+   "ar": [
+    "صياغة جديدة لموافقة الصور وتحسين تذييل الصفحة بالعربية."
+   ]
+  },
+  {
+   "version": "2026.12.16.3",
+   "date": "2026-12-04",
+   "fr": [
+    "Envoi groupé des accès au personnel en un seul geste."
+   ],
+   "en": [
+    "Send sign-in access to all staff in one go."
+   ],
+   "ar": [
+    "إرسال بيانات الدخول لكل الموظفات دفعة واحدة."
+   ]
+  },
+  {
+   "version": "2026.12.16.2",
+   "date": "2026-12-04",
+   "fr": [
+    "Envoi groupé des accès aux parents ; la session se ferme quand le mot de passe change."
+   ],
+   "en": [
+    "Send access to all parents in one go; sessions close when a password changes."
+   ],
+   "ar": [
+    "إرسال بيانات الدخول لكل الأولياء دفعة واحدة؛ وتُغلق الجلسة عند تغيير كلمة السر."
+   ]
+  }
+ ]
+}

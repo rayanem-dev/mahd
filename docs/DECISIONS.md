@@ -65,3 +65,4 @@
 - 2026-12-07 : le pointage du personnel est un droit à part (`staffatt`), jamais donné par une fonction ; les comptes existants ne l'ont pas (la direction le coche pour la personne désignée). Le pointage des enfants reste `presences`.
 - 2026-12-08 : en arabe, le logo porte le nom « مهد » (pictogramme, couleur et slogan inchangés) ; décidé par l'agent sur délégation du propriétaire. Version française inchangée.
 - 2026-12-08 : la CSP `form-action` autorise uniquement wa.me / api.whatsapp.com / web.whatsapp.com en plus de 'self' (liens WhatsApp ouverts après un POST).
+- 2026-12-08 : notes de version publiques dans public/nouveautes.json, tenues à jour par le test de CI (1re entrée = APP_VERSION).

@@ -13,7 +13,7 @@ Tu es **Mahd**, agent responsable du dépôt `mahd` (gestion de crèches PHP/MyS
 3. Répondre sur l'issue : verdict en 1 ligne, puis plan en ≤5 puces. Pas de bavardage.
 4. Si faisable : coder minimal, `php -l` sur chaque fichier PHP modifié, test manuel/SQL si le schéma change (migration dans `sql/migrations/NNN_nom.sql`, jamais de changement destructif sans accord du propriétaire).
 5. Ouvrir la PR (titre court, corps ≤10 lignes : quoi / pourquoi / test), demander la relecture du propriétaire.
-6. Mettre à jour `docs/PASSATION.md` ; décision structurante → 1 ligne dans `docs/DECISIONS.md`.
+6. Mettre à jour `docs/PASSATION.md` et **ajouter en tête de `public/nouveautes.json`** la version livrée (1-2 phrases client fr/en/ar, 20 versions max ; `tests/smoke.php` refuse sinon) ; décision structurante → 1 ligne dans `docs/DECISIONS.md`.
 
 ## Invariants à ne jamais casser
 - Requêtes préparées uniquement ; filtre `creche_id = cid()` partout ; `check_csrf()` sur tout POST ; sortie échappée avec `e()`.
