@@ -45,6 +45,10 @@ $src = file_get_contents(__DIR__ . '/../src/bootstrap.php');
 preg_match("/const APP_VERSION = '([^']+)'/", $src, $m);
 $vj = json_decode((string)@file_get_contents(__DIR__ . '/../public/version.json'), true);
 if (!isset($m[1]) || ($vj['version'] ?? null) !== $m[1]) $fail[] = 'public/version.json différent de APP_VERSION';
+$nj = json_decode((string)@file_get_contents(__DIR__ . '/../public/nouveautes.json'), true);
+$nv = $nj['versions'] ?? [];
+if (!$nv || ($nv[0]['version'] ?? null) !== ($m[1] ?? '') || count($nv) > 20) $fail[] = 'public/nouveautes.json : la 1re version doit être APP_VERSION (20 versions max)';
+foreach ($nv as $x) foreach (['fr', 'en', 'ar'] as $lg) if (empty($x[$lg][0]) || !preg_match('/^\\d{4}-\\d\\d-\\d\\d$/', (string)($x['date'] ?? ''))) $fail[] = 'nouveautes.json : ' . ($x['version'] ?? '?') . " sans texte $lg ou date";
 foreach (['icon-512.png', 'icon-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'manifest.json', 'sw.js', '.htaccess'] as $f) if (!is_file(__DIR__ . '/../public/' . $f)) $fail[] = "public/$f manquant";
 if (preg_match('/github\.io|raw\.githubusercontent\.com/', (string)@shell_exec('cat ' . escapeshellarg(__DIR__ . '/../public/manifest.json')))) $fail[] = 'adresse GitHub dans le manifeste';
 // insertion de bout en bout

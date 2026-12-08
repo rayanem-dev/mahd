@@ -105,6 +105,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Rappel de paiement (2026.12.17.12)** : le bouton « Rappel de paiement 💬 » (liste des paiements) et « Envoyer » de la file des messages redirigent vers WhatsApp (wa.me) après un POST ; la politique de contenu `form-action 'self'` (v.12.12.1) bloquait cette redirection dans le navigateur (rien ne s'ouvrait). `form-action` autorise maintenant `wa.me`, `api.whatsapp.com` et `web.whatsapp.com`. Le bouton n'apparaît que si le parent principal a un téléphone et si le modèle « Rappel de paiement » est activé (Réglages → Messages).
 
+- **Notes de version publiques (2026.12.17.13)** : `public/nouveautes.json` (lu par la vitrine JawlaDev, servi en 200, sans CORS) = `{"versions":[{version,date,fr[],en[],ar[]}]}`, plus récente en premier, 20 max, phrases pour un client (rien de technique). La 1re entrée doit valoir `APP_VERSION` : vérifié par `tests/smoke.php` (CI), donc obligatoire à chaque livraison (règle ajoutée à `agents/mahd/PROMPT.md`).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
