@@ -63,3 +63,4 @@
 - 2026-12-06 : la démo propose aussi « Voir comme employée » et « Voir comme parent » (comptes d'exemple sans mot de passe connu, entrée par bouton) pour que le propriétaire voie rapidement chaque rôle.
 - 2026-12-07 : sauvegarde par crèche reprise de la brique `lib/sauvegardes` : une seule sauvegarde automatique complète par nuit (cron existant), le directeur en extrait/restaure SA crèche seulement ; conservation 30 jours par défaut, réglable 3–365 (les 3 dernières nuits toujours gardées).
 - 2026-12-07 : le pointage du personnel est un droit à part (`staffatt`), jamais donné par une fonction ; les comptes existants ne l'ont pas (la direction le coche pour la personne désignée). Le pointage des enfants reste `presences`.
+- 2026-12-08 : en arabe, le logo porte le nom « مهد » (pictogramme, couleur et slogan inchangés) ; décidé par l'agent sur délégation du propriétaire. Version française inchangée.
