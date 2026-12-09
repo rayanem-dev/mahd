@@ -180,5 +180,5 @@ body .bdp-foot{padding-bottom:58px}
 .auth{grid-template-rows:1fr auto}.auth>.auth-card{align-self:center}
 .nav-grp{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);opacity:.85;padding:12px 12px 2px}
 .help-btn{border-radius:50%;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}.help-topic summary{cursor:pointer}.help-topic ul{margin:10px 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
-.wa-bubble{position:fixed;inset-inline-start:16px;bottom:72px;width:52px;height:52px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);z-index:40;transition:transform .15s}.wa-bubble:hover{transform:scale(1.08)}
+.wa-bubble{position:fixed;inset-inline-end:14px;bottom:64px;width:52px;height:52px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);z-index:40;transition:transform .15s}.wa-bubble:hover{transform:scale(1.08)}
 @media print{.wa-bubble{display:none}}

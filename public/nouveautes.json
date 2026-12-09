@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.15",
+   "date": "2026-12-09",
+   "fr": [
+    "La bulle WhatsApp est déplacée du côté opposé au menu, au-dessus du sélecteur de langue et de thème."
+   ],
+   "en": [
+    "The WhatsApp bubble now sits on the side opposite the menu, above the language and theme selector."
+   ],
+   "ar": [
+    "نُقلت فقاعة واتساب إلى الجهة المقابلة للقائمة، فوق مبدّل اللغة والمظهر."
+   ]
+  },
+  {
    "version": "2026.12.17.14",
    "date": "2026-12-09",
    "fr": [

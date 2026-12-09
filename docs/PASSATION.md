@@ -109,6 +109,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Bulle WhatsApp (2026.12.17.14)** : bouton flottant vert (bas, côté début de ligne) sur la connexion et dans l'application (pas dans l'espace parents), qui ouvre WhatsApp vers l'éditeur avec un message prérempli (nom de la crèche si connectée). Numéro = réglage éditeur `contact_whatsapp` (Clients → réglages, chiffres avec indicatif) ; **vide = pas de bulle** : le numéro reste à saisir par le propriétaire, il n'est écrit nulle part dans le code. Test : section 45.
 
+- **Bulle WhatsApp déplacée (2026.12.17.15)** : côté opposé au menu (`inset-inline-end`, donc à droite en fr/en, à gauche en arabe) et à 64 px du bas, au-dessus du sélecteur langue/thème (fixé en bas à droite par `basdepage`).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
