@@ -12,6 +12,20 @@ function chrome_head(): string
         . '<link rel="stylesheet" href="' . asset_url('assets/app.css') . '">' . brand_css($bc);  // après la feuille de style : la couleur de marque doit la surcharger
 }
 
+/** Bulle WhatsApp (aide de l'éditeur) : seulement si un numéro est réglé (Clients → réglages de l'éditeur). */
+function wa_bubble(): string
+{
+    $n = phone_digits(ms_cfg('contact_whatsapp'));
+    if ($n === '') return '';
+    $c = function_exists('cid') && cid() ? (string)(creche()['name'] ?? '') : '';
+    $msg = $c !== ''
+        ? rx("Bonjour, je suis la crèche « $c » et j'ai une question sur Mahd.", "مرحبا، أنا حضانة «$c» ولدي سؤال حول مهد.", "Hello, this is the nursery “$c” and I have a question about Mahd.")
+        : rx("Bonjour, j'ai une question sur Mahd.", 'مرحبا، لدي سؤال حول مهد.', 'Hello, I have a question about Mahd.');
+    $lab = rx('Écrire sur WhatsApp', 'راسلنا على واتساب', 'Chat on WhatsApp');
+    return '<a class="wa-bubble" target="_blank" rel="noopener" href="' . e(wa_link($n, $msg)) . '" title="' . e($lab) . '" aria-label="' . e($lab) . '">'
+        . '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.4 8.5 3.4 15.4c0 2.4.7 4.7 1.9 6.600L3.200 29l7.200-1.900c1.900 1 4 1.600 6.100 1.600 7 0 12.600-5.500 12.600-12.400S23 3 16 3zm0 22.700c-1.900 0-3.800-.5-5.400-1.500l-.4-.2-4.300 1.100 1.200-4.100-.3-.4a10 10 0 0 1-1.600-5.300C5.200 9.800 10 5.300 16 5.300s10.800 4.500 10.800 10.100S22 25.700 16 25.700zm5.900-7.500c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.600 8.600 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400s-1 1-1 2.400 1 2.800 1.200 3c.1.200 2.100 3.200 5.100 4.500 1.900.8 2.600.9 3.500.7.600-.1 1.900-.8 2.100-1.500s.3-1.400.2-1.500-.3-.2-.6-.3z"/></svg></a>';
+}
+
 /** Scripts de bas de page. $install = true : bouton « Installer » dans l'élément #install. */
 function chrome_foot(bool $install = true): string
 {
@@ -28,7 +42,7 @@ function chrome_foot(bool $install = true): string
         'privacy' => [t('privacy'), url('confidentialite')], 'terms' => [t('terms'), url('conditions')],
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-    $h = '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script>';
+    $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script>';
     if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script>';
     $h .= '<script nonce="' . csp_nonce() . '">(function(){var C=' . $j . ';'
         . 'BasDePage.monter({nom:"Mahd",version:C.version,comparer:{urlSite:C.versionUrl},'

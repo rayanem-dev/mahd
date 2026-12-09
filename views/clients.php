@@ -76,6 +76,7 @@ if (is_post()) {
         foreach (['essai_jours' => [1, 365], 'grace_jours' => [0, 90], 'prix_defaut' => [0, 10000000], 'support_minutes' => [5, 240]] as $k => [$lo, $hi]) ms_cfg_set($k, (string)max($lo, min($hi, (int)post($k))));
         ms_cfg_set('doc_kind', post('doc_kind') === 'facture' ? 'facture' : 'recu');
         foreach (['editeur_nom', 'editeur_mentions', 'contact_email'] as $k) ms_cfg_set($k, mb_substr(post($k), 0, 500));
+        ms_cfg_set('contact_whatsapp', substr(phone_digits(post('contact_whatsapp')), 0, 15));
         flash(t('saved')); redirect($back('settings'));
     }
 }
@@ -210,6 +211,7 @@ $cron = ((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_
   <label><?= e(t('ms_set_support')) ?><input type="number" name="support_minutes" min="5" max="240" value="<?= e(ms_cfg('support_minutes')) ?>"></label>
   <label><?= e(t('ms_set_editeur')) ?><input name="editeur_nom" value="<?= e(ms_cfg('editeur_nom')) ?>"></label>
   <label><?= e(t('email')) ?><input type="email" name="contact_email" value="<?= e(ms_cfg('contact_email')) ?>"></label>
+  <label><?= e(rx('Numéro WhatsApp de l\'éditeur (bulle d\'aide)', 'رقم واتساب الناشر (فقاعة المساعدة)', 'Publisher WhatsApp number (help bubble)')) ?><input name="contact_whatsapp" inputmode="tel" placeholder="213xxxxxxxxx" value="<?= e(ms_cfg('contact_whatsapp')) ?>"><small class="muted"><?= e(rx('Avec l\'indicatif du pays, sans + ni espaces. Vide = pas de bulle.', 'مع رمز الدولة، دون + ولا فراغات. فارغ = بدون فقاعة.', 'With country code, no + or spaces. Empty = no bubble.')) ?></small></label>
   <label class="span2"><?= e(t('ms_set_mentions')) ?><textarea name="editeur_mentions" rows="3"><?= e(ms_cfg('editeur_mentions')) ?></textarea></label>
   <div class="span2"><button class="btn primary"><?= e(t('save')) ?></button></div>
 </form>
