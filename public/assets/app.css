@@ -184,3 +184,11 @@ body .bdp-foot{padding-bottom:58px}
 @media print{.wa-bubble{display:none}}
 .cardsheet{display:grid;grid-template-columns:repeat(2,86mm);gap:2mm;justify-content:center;margin:12px auto}.cardsheet .idcard{margin:0;break-inside:avoid}
 @media print{.cardsheet{margin:0;gap:2mm}}
+.rc-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:1.15rem}.rc-hi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--rc) 16%,transparent);font-size:1.1rem}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.rc-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--rc);border-radius:14px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}.rc-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.rc-ic{flex:none;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--rc) 15%,transparent);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.rc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.rc-tx strong{font-size:.98rem}.rc-go{margin-inline-start:auto;color:var(--rc);font-size:1.5rem;line-height:1}[dir=rtl] .rc-go{transform:scaleX(-1)}
+@media screen{.cardsheet{grid-template-columns:repeat(auto-fit,86mm)}}
+@media print{.cardsheet{grid-template-columns:repeat(2,86mm)}}
+.idhead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

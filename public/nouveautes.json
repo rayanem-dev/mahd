@@ -1,6 +1,22 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.17",
+   "date": "2026-12-09",
+   "fr": [
+    "Le rapport journalier a maintenant une section Menu du jour et une section Sieste et petits mots.",
+    "Centre des rapports plus clair, avec des icônes ; les cartes à imprimer s'adaptent à la largeur de l'écran."
+   ],
+   "en": [
+    "The daily report now has its own Menu of the day and Nap and daily notes sections.",
+    "Clearer reports centre with icons; printable cards now adapt to the screen width."
+   ],
+   "ar": [
+    "أصبح للتقرير اليومي قسم خاص بقائمة اليوم وقسم للقيلولة وكلمات اليوم.",
+    "مركز التقارير أوضح مع أيقونات؛ وبطاقات الطباعة تتكيّف مع عرض الشاشة."
+   ]
+  },
+  {
    "version": "2026.12.17.16",
    "date": "2026-12-09",
    "fr": [

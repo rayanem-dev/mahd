@@ -49,22 +49,24 @@ function rp_data(int $cid, string $day): array
     $r = ['cid' => $cid, 'day' => $day, 'creche' => $cr['name'], 'cur' => $cur, 'period' => $period];
 
     // présences
-    $kids = rows("SELECT c.id,c.reg_no,c.first_name,c.last_name,c.section,c.allergies,c.medical_notes,a.check_in,a.check_out,a.status att_status,a.note att_note,a.dropped_by,a.picked_by
+    $kids = rows("SELECT c.id,c.reg_no,c.first_name,c.last_name,c.section,c.allergies,c.medical_notes,a.check_in,a.check_out,a.status att_status,a.note att_note,a.dropped_by,a.picked_by,a.nap,a.day_note
                   FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=? WHERE c.creche_id=? AND c.status='active' AND c.enroll_date<=? ORDER BY c.reg_no", [$day, $cid, $day]);
-    $present = $late = $absent = $sick = $excused = $notPicked = $remarks = $medical = [];
+    $present = $late = $absent = $sick = $excused = $notPicked = $remarks = $medical = $napList = []; $napUnset = 0;
     foreach ($kids as $k) {
         $n = trim($k['first_name'] . ' ' . $k['last_name']);
         if ($k['check_in']) {
             $present[] = ['name' => $n, 'section' => (string)$k['section'], 'in' => substr($k['check_in'], 0, 5), 'out' => $k['check_out'] ? substr($k['check_out'], 0, 5) : ''];
             if ($k['check_in'] > $lateAfter) $late[] = ['name' => $n, 'in' => substr($k['check_in'], 0, 5)];
             if (!$k['check_out']) $notPicked[] = ['name' => $n, 'in' => substr($k['check_in'], 0, 5)];
+            if ($k['nap'] !== null) $napList[] = ['name' => $n, 'nap' => (int)$k['nap'] === 1, 'note' => trim((string)$k['day_note'])]; else $napUnset++;
             if ($k['allergies'] || $k['medical_notes']) $medical[] = ['name' => $n, 'text' => trim($k['allergies'] . ' ' . $k['medical_notes'])];
         } elseif ($k['att_status'] === 'sick') $sick[] = ['name' => $n, 'section' => (string)$k['section']];
         elseif ($k['att_status'] === 'excused') $excused[] = ['name' => $n, 'section' => (string)$k['section']];
         else $absent[] = ['name' => $n, 'section' => (string)$k['section']];
         if ($k['att_note']) $remarks[] = ['name' => $n, 'text' => $k['att_note']];
     }
-    $r += ['active' => count($kids), 'present' => $present, 'late' => $late, 'absent' => $absent, 'sick' => $sick, 'excused' => $excused, 'notPicked' => $notPicked, 'remarks' => $remarks, 'medical' => $medical];
+    $r += ['active' => count($kids), 'present' => $present, 'late' => $late, 'absent' => $absent, 'sick' => $sick, 'excused' => $excused, 'notPicked' => $notPicked, 'remarks' => $remarks, 'medical' => $medical,
+        'naps' => ['list' => $napList, 'slept' => count(array_filter($napList, fn($x) => $x['nap'])), 'none' => count(array_filter($napList, fn($x) => !$x['nap'])), 'unset' => $napUnset]];
     $secs = [];
     foreach ($kids as $k) { $s = (string)($k['section'] ?: '—'); $secs[$s] ??= ['name' => $s, 'active' => 0, 'present' => 0]; $secs[$s]['active']++; if ($k['check_in']) $secs[$s]['present']++; }
     $r['sections'] = array_values($secs);
@@ -185,10 +187,19 @@ function rp_email_html(array $r): string
     // remarques, menu, anniversaires, personnel
     $rem = '';
     foreach ($r['remarks'] as $x) $rem .= '<div>📝 <b>' . $E($x['name']) . '</b> — ' . $E($x['text']) . '</div>';
-    if ($r['menu']) $rem .= '<div>🍽 ' . $E(t('lunch')) . ' : ' . $E($r['menu']['lunch'] ?: '—') . ' · ' . $E(t('snack')) . ' : ' . $E($r['menu']['snack'] ?: '—') . ($r['menu']['notes'] ? ' — ' . $E($r['menu']['notes']) : '') . '</div>';
     foreach ($r['birthdays'] as $x) $rem .= '<div>🎂 ' . $E($x) . '</div>';
     $rem .= '<div style="color:#667789;margin-top:4px">👩‍🏫 ' . $E(t('rp_staff')) . ' : ' . $r['staffPresent'] . ($r['staffAbsent'] ? ' — ' . $E(t('rp_absent')) . ' : ' . $E(implode(', ', $r['staffAbsent'])) : '') . '</div>';
     $h .= $card('📝 ' . t('rp_remarks'), $rem);
+    // menu du jour : section à part entière
+    $mn = $r['menu'];
+    $h .= $card('🍽 ' . rx('Menu du jour', 'قائمة اليوم', 'Menu of the day'), $mn
+        ? '<div>🥣 <b>' . $E(t('lunch')) . '</b> : ' . $E($mn['lunch'] ?: '—') . '</div><div>🍎 <b>' . $E(t('snack')) . '</b> : ' . $E($mn['snack'] ?: '—') . '</div>' . ($mn['notes'] ? '<div>ℹ️ ' . $E($mn['notes']) . '</div>' : '')
+        : '<div style="color:#667789;font-style:italic">' . $E(rx('Menu non renseigné', 'لم تُسجَّل قائمة اليوم', 'Menu not entered')) . '</div>', '#B87500');
+    // sieste et petits mots
+    $np = $r['naps'];
+    $sl = $np['list'] ? implode('', array_map(fn($x) => '<div>' . ($x['nap'] ? '😴' : '☀️') . ' <b>' . $E($x['name']) . '</b> — ' . $E($x['nap'] ? rx('sieste', 'قيلولة', 'nap') : rx('pas de sieste', 'بدون قيلولة', 'no nap')) . ' · <span style="color:#667789">' . $E($x['note'] !== '' ? $x['note'] : rx('RAS', 'لا جديد', 'Nothing to report')) . '</span></div>', $np['list']))
+        : '<div style="color:#667789;font-style:italic">' . $E(rx('Aucune sieste renseignée', 'لم تُسجَّل قيلولة', 'No nap entered')) . '</div>';
+    $h .= $card('😴 ' . rx('Sieste et petits mots', 'القيلولة وكلمات اليوم', 'Nap and daily notes') . ' — ' . $np['slept'] . ' / ' . count($r['present']), '<div style="color:#667789;margin-bottom:4px">' . $E(rx($np['slept'] . ' ont fait la sieste, ' . $np['none'] . ' sans sieste, ' . $np['unset'] . ' non renseigné(s)', $np['slept'] . ' ناموا قيلولة، ' . $np['none'] . ' بدون قيلولة، ' . $np['unset'] . ' غير مسجَّل', $np['slept'] . ' napped, ' . $np['none'] . ' no nap, ' . $np['unset'] . ' not entered')) . '</div>' . $sl, '#6A5ACD');
     // activité
     $a = $r['activity'];
     $h .= $card('🧾 ' . t('rp_activity') . ' (' . $a['total'] . ')', $a['notable']
@@ -237,6 +248,12 @@ function rp_xlsx(array $r): XlsxBook
     $td = $tp = 0;
     foreach ($m['unpaid'] as $x) { $td += $x['due']; $tp += $x['paid']; $late = $x['promised'] && $x['promised'] < $r['day']; $u->row([$x['name'], $x['due'], $x['paid'], $x['rest'], $x['due'] > 0 ? $x['paid'] / $x['due'] : 0, $x['promised']], ['t', 'm', 'm', 'm', 'p', 'd'], ['colors' => [5 => $late ? 'D64545' : '000000']]); }
     $u->dataBar(4)->total([t('total'), $td, $tp, $td - $tp, $td > 0 ? $tp / $td : 0, ''], ['t', 'm', 'm', 'm', 'p', 't']);
+    $nz = $b->sheet(rx('Sieste', 'القيلولة', 'Nap'), $o)->title(rx('Sieste et petits mots', 'القيلولة وكلمات اليوم', 'Nap and daily notes') . ' — ' . rp_day_label($r['day']), 3)->blank();
+    $nz->header([t('children'), rx('Sieste', 'القيلولة', 'Nap'), rx('Petit mot (vide = RAS)', 'كلمة اليوم (فارغ = لا جديد)', 'Note (empty = nothing to report)')], [28, 14, 50]);
+    foreach ($r['naps']['list'] as $x) $nz->row([$x['name'], $x['nap'] ? rx('Oui', 'نعم', 'Yes') : rx('Non', 'لا', 'No'), $x['note'] !== '' ? $x['note'] : rx('RAS', 'لا جديد', 'Nothing to report')], ['t', 'c', 'w']);
+    $mz = $b->sheet(rx('Menu', 'القائمة', 'Menu'), $o)->title(rx('Menu du jour', 'قائمة اليوم', 'Menu of the day') . ' — ' . rp_day_label($r['day']), 2)->blank();
+    $mz->header([rx('Repas', 'الوجبة', 'Meal'), rx('Menu', 'القائمة', 'Menu')], [18, 60]);
+    $mz->row([t('lunch'), (string)($r['menu']['lunch'] ?? '')], ['t', 'w']); $mz->row([t('snack'), (string)($r['menu']['snack'] ?? '')], ['t', 'w']); if (!empty($r['menu']['notes'])) $mz->row([t('notes'), (string)$r['menu']['notes']], ['t', 'w']);
     $a = $b->sheet(t('rp_activity'), $o)->title(t('rp_activity') . ' — ' . rp_day_label($r['day']), 5)->blank();
     $a->header([t('rp_time'), t('rp_user'), t('rp_action'), t('rp_concerned'), t('rp_detail')], [9, 18, 24, 26, 46]);
     foreach ($r['activity']['notable'] as $x) $a->row([substr($x['at'], 11, 5), $x['user_name'], rp_act_label($x['action']), $x['label'], $x['detail']], ['c', 't', 't', 't', 'w']);
@@ -273,6 +290,10 @@ function rp_doc(array $r): never
     $rem = [];
     foreach ($r['remarks'] as $x) $rem[] = [$x['name'], $x['text']];
     if ($rem) { doc_section(t('rp_remarks')); doc_table([t('children'), t('notes')], $rem); }
+    doc_section('🍽 ' . rx('Menu du jour', 'قائمة اليوم', 'Menu of the day'));
+    if ($r['menu']) doc_table([rx('Repas', 'الوجبة', 'Meal'), rx('Menu', 'القائمة', 'Menu')], array_values(array_filter([[t('lunch'), $r['menu']['lunch'] ?: '—'], [t('snack'), $r['menu']['snack'] ?: '—'], $r['menu']['notes'] ? [t('notes'), $r['menu']['notes']] : null])), ['l', 'l']); else doc_empty(rx('Menu non renseigné', 'لم تُسجَّل قائمة اليوم', 'Menu not entered'));
+    doc_section('😴 ' . rx('Sieste et petits mots', 'القيلولة وكلمات اليوم', 'Nap and daily notes'));
+    if ($r['naps']['list']) doc_table([t('children'), rx('Sieste', 'القيلولة', 'Nap'), rx('Petit mot', 'كلمة اليوم', 'Note')], array_map(fn($x) => [$x['name'], $x['nap'] ? rx('Oui', 'نعم', 'Yes') : rx('Non', 'لا', 'No'), $x['note'] !== '' ? $x['note'] : rx('RAS', 'لا جديد', 'Nothing to report')], $r['naps']['list']), ['l', 'c', 'l']); else doc_empty(rx('Aucune sieste renseignée', 'لم تُسجَّل قيلولة', 'No nap entered'));
     doc_section(t('rp_activity') . ' (' . $r['activity']['total'] . ')');
     if ($r['activity']['notable']) doc_table([t('rp_time'), t('rp_user'), t('rp_action'), t('rp_detail')], array_map(fn($x) => [substr($x['at'], 11, 5), $x['user_name'], rp_act_label($x['action']) . ' ' . $x['label'], $x['detail']], $r['activity']['notable']), ['c', 'l', 'l', 'l']); else doc_empty(t('none'));
     doc_close();
