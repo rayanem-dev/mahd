@@ -1309,4 +1309,9 @@ if mk_:
     pg_ = Pq.get('portal')
     chk('sieste : pas de sieste + mot vide = RAS', re.search(r'No nap today|Pas de sieste|لم ينم', pg_) is not None and re.search(r'Nothing to report|RAS|لا جديد', pg_) is not None and 'ZZNote' not in pg_)
 sql(f"DELETE FROM settings WHERE creche_id={a['cid']} AND k='parent_card'")
+# 47 — rapport journalier : sieste et menu en sections propres ; centre des rapports avec icônes
+rj_ = Ad.get('report')
+chk('rapport journalier : section menu du jour à part', re.search(r'Menu du jour|Menu of the day|قائمة اليوم', rj_) is not None)
+chk('rapport journalier : section sieste et petits mots (RAS si vide)', '😴' in rj_ and re.search(r'Nap and daily notes|Sieste et petits mots|القيلولة وكلمات اليوم', rj_) is not None and re.search(r'Nothing to report|RAS|لا جديد', rj_) is not None)
+chk('centre des rapports : cartes avec icônes', Ad.get('reports').count('class="rc-card"') >= 20 and 'rc-ic' in Ad.last)
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)

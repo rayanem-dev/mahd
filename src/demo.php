@@ -119,6 +119,9 @@ function demo_seed(): array
         q('INSERT INTO attendance (creche_id,child_id,day,check_in,check_out,dropped_by,picked_by) VALUES (?,?,?,?,?,?,?)',
             [$cid, $ids[$i]['id'], $today, $in[$i] . ':00', $out, $parentNames[$i], $out ? $parentNames[$i] : null]);
     }
+    // sieste et petit mot du jour (mot vide = RAS) pour quelques enfants présents
+    $napNotes = [0 => [1, $fr ? 'A bien mangé et dormi 1 h 30' : 'أكل جيدا ونام ساعة ونصف'], 2 => [1, ''], 3 => [0, $fr ? 'Pas de sieste, un peu agité' : 'لم ينم، كان متعبا قليلا'], 5 => [1, ''], 7 => [1, $fr ? 'A fait ses premiers pas !' : 'خطا خطواته الأولى!']];
+    foreach ($napNotes as $i => [$nap, $note]) q('UPDATE attendance SET nap=?, day_note=? WHERE creche_id=? AND child_id=? AND day=?', [$nap, $note !== '' ? $note : null, $cid, $ids[$i]['id'], $today]);
     q("INSERT INTO attendance (creche_id,child_id,day,status,note) VALUES (?,?,?,'sick',?)", [$cid, $ids[8]['id'], $today, $fr ? $T('Fièvre') : 'حمّى']);
     q("INSERT INTO attendance (creche_id,child_id,day,status,note) VALUES (?,?,?,'excused',?)", [$cid, $ids[9]['id'], $today, $fr ? $T('Voyage en famille') : 'سفر عائلي']);
 
