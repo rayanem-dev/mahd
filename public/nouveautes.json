@@ -1,6 +1,22 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.16",
+   "date": "2026-12-09",
+   "fr": [
+    "Impression groupée des cartes (enfants ou personnel), ou une par une. La direction peut autoriser les parents à imprimer la carte de leur enfant.",
+    "Sieste et petit mot du jour : le parent voit si son enfant a fait la sieste (« RAS » si rien à signaler)."
+   ],
+   "en": [
+    "Print all cards at once (children or staff), or one by one. Management can let parents print their child's card.",
+    "Nap and daily note: parents see whether their child napped (“Nothing to report” if empty)."
+   ],
+   "ar": [
+    "طباعة البطاقات دفعة واحدة (الأطفال أو الموظفات) أو واحدة واحدة. يمكن للإدارة السماح للأولياء بطباعة بطاقة طفلهم.",
+    "القيلولة وكلمة اليوم: يرى الولي إن كان طفله قد نام قيلولة («لا جديد» إذا لم يكن هناك ما يُذكر)."
+   ]
+  },
+  {
    "version": "2026.12.17.15",
    "date": "2026-12-09",
    "fr": [

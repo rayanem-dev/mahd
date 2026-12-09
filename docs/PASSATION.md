@@ -111,6 +111,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Bulle WhatsApp déplacée (2026.12.17.15)** : côté opposé au menu (`inset-inline-end`, donc à droite en fr/en, à gauche en arabe) et à 64 px du bas, au-dessus du sélecteur langue/thème (fixé en bas à droite par `basdepage`).
 
+- **Cartes groupées, carte pour les parents, sieste (2026.12.17.16, migration `017_sieste.sql`)** : (1) `src/cards.php` + `views/card.php` : `?p=card&all=children[&sec=]` / `&all=staff` = planche A4 (2 colonnes, 10 cartes/page, `.cardsheet`), `?id=` / `?staff=` = une seule carte comme avant ; boutons « Imprimer toutes les cartes » sur Enfants (suit le filtre de groupe) et Personnel. (2) Réglage direction (Réglages → Crèche) `parent_card` : si coché, l'espace parents propose « Imprimer la carte de … » (`?p=portal&a=card&id=`, seulement SES enfants actifs). Décoché par défaut. (3) Sieste : colonnes `attendance.nap` (NULL = non renseigné) et `day_note` ; sur la page Présences, pour un enfant arrivé : case 😴 + « petit mot pour le parent » (vide = RAS), droit `presences` ; le parent voit « A fait la sieste / Pas de sieste » + le mot ou « RAS » une fois renseigné. Test : section 46.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

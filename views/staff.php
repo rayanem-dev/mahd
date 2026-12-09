@@ -144,7 +144,7 @@ $paidMap = array_column(rows('SELECT staff_id, SUM(amount) amt FROM staff_paymen
 $list = rows('SELECT s.*, u.email login FROM staff s LEFT JOIN users u ON u.staff_id=s.id AND u.creche_id=s.creche_id WHERE s.creche_id=? ORDER BY s.status, s.full_name', [cid()]);
 $total = array_sum(array_map(fn($r) => $r['status'] === 'active' ? $r['salary'] : 0, $list));
 ?>
-<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><div class="row"><a class="btn" href="<?= e(url('staff', ['a' => 'recap'])) ?>"><?= e(t('sr_btn')) ?></a><a class="btn primary" href="<?= e(url('users')) ?>#nouveau">+ <?= e(t('add')) ?></a></div></div>
+<div class="row between"><h1><?= e(t('staff')) ?> <span class="muted">(<?= count($list) ?>)</span></h1><div class="row"><a class="btn" target="_blank" href="<?= e(url('card', ['all' => 'staff'])) ?>">🪪 <?= e(rx('Imprimer toutes les cartes', 'طباعة كل البطاقات', 'Print all cards')) ?></a><a class="btn" href="<?= e(url('staff', ['a' => 'recap'])) ?>"><?= e(t('sr_btn')) ?></a><a class="btn primary" href="<?= e(url('users')) ?>#nouveau">+ <?= e(t('add')) ?></a></div></div>
 <p class="muted"><?= e(t('total_salaries')) ?> : <strong><?= e(money($total)) ?></strong></p>
 <p><input type="search" placeholder="<?= e(t('search')) ?>" data-live=".cards > .card" data-none="<?= e(t('live_none')) ?>" autocomplete="off"></p>
 <div class="cards">

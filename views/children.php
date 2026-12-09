@@ -207,7 +207,7 @@ if ($a === 'xlsx' || $a === 'print') {
 }
 ?>
 <div class="row between"><h1><?= e(t('children')) ?></h1>
-<div class="row"><a class="btn" href="<?= e(url('children', ['a' => 'xlsx', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📊 <?= e(t('export_excel')) ?></a><a class="btn" target="_blank" href="<?= e(url('children', ['a' => 'print', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📄 <?= e(t('export_pdf')) ?></a>
+<div class="row"><a class="btn" target="_blank" href="<?= e(url('card', ['all' => 'children', 'sec' => $sec])) ?>">🪪 <?= e($sec !== '' ? rx('Imprimer les cartes du groupe', 'طباعة بطاقات الفوج', 'Print the group\'s cards') : rx('Imprimer toutes les cartes', 'طباعة كل البطاقات', 'Print all cards')) ?></a><a class="btn" href="<?= e(url('children', ['a' => 'xlsx', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📊 <?= e(t('export_excel')) ?></a><a class="btn" target="_blank" href="<?= e(url('children', ['a' => 'print', 'st' => $st, 'yr' => $yr, 'sec' => $sec, 's' => $s])) ?>">📄 <?= e(t('export_pdf')) ?></a>
 <a class="btn primary" href="<?= e(url('children', ['a' => 'form', 'st' => $st])) ?>">+ <?= e(t('add')) ?></a></div></div>
 <div class="tabs"><?php foreach ($tabs as $k => $label): ?><a class="<?= $st === $k ? 'on' : '' ?>" href="<?= e(url('children', ['st' => $k, 'yr' => $yr])) ?>"><?= e($label) ?> <span class="muted">(<?= (int)($counts[$k] ?? 0) ?>)</span></a><?php endforeach; ?></div>
 <form class="row wrap" method="get"><input type="hidden" name="p" value="children"><input type="hidden" name="st" value="<?= e($st) ?>">

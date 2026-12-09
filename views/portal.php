@@ -16,6 +16,11 @@ if ($S && is_post() && ($_POST['act'] ?? '') === 'avatar') {   // seule écritur
     else { act_log('child.avatar', 'child', (int)$kid['id'], child_name($kid), rx('par le parent', 'من الولي', 'by the parent'), (int)$S['cid'], ['id' => null, 'name' => (string)val('SELECT full_name FROM parents WHERE id=? AND creche_id=?', [$S['pid'], $S['cid']]), 'role' => 'parent']); }
     redirect(url('portal'));
 }
+if ($S && $nav === 'card' && rp_set((int)$S['cid'], 'parent_card', '0') === '1') {   // carte de SON enfant seulement, si la direction l'autorise
+    $kid = row('SELECT c.* FROM children c JOIN child_parent cp ON cp.child_id=c.id WHERE c.id=? AND c.creche_id=? AND cp.parent_id=? AND c.status=\'active\'', [(int)($_GET['id'] ?? 0), $S['cid'], $S['pid']]);
+    if ($kid) { echo cards_page([['c' => $kid, 'phone' => (string)val('SELECT phone FROM parents WHERE id=? AND creche_id=?', [$S['pid'], $S['cid']])]], (string)val('SELECT name FROM creches WHERE id=?', [$S['cid']]), t('child_card')); exit; }
+    redirect(url('portal'));
+}
 $GLOBALS['brand_creche'] = $brandC = $S ? row('SELECT * FROM creches WHERE id=?', [$S['cid']]) : brand_public();
 $D = $S ? pt_data($S['cid'], $S['pid']) : null;
 $M = fn($n) => "\u{2066}" . rp_money($n, $D['cur'] ?? 'DA') . "\u{2069}";
@@ -71,6 +76,8 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
   <?php if ($restTotal > 0): ?><p class="pt-banner pay">💰 <?= e(rx('Reste à payer', 'المتبقي للدفع', 'Left to pay')) ?> : <strong><?= e($M($restTotal)) ?></strong></p><?php endif; ?>
   <?php if ($lateVac): ?><p class="pt-banner vac">💉 <?= e(rx('Un vaccin est à faire : ', 'تلقيح مطلوب: ', 'A vaccination is due: ')) ?><?= e(reset($lateVac)['name']) ?></p><?php endif; ?>
 
+  <?php if ($td && $td['check_in'] && $td['nap'] !== null): ?><p class="pt-banner nap">😴 <?= e((int)$td['nap'] === 1 ? rx('A fait la sieste', 'نام قيلولة', 'Had a nap') : rx('Pas de sieste aujourd\'hui', 'لم ينم قيلولة اليوم', 'No nap today')) ?> · 📝 <?= e(trim((string)$td['day_note']) !== '' ? $td['day_note'] : rx('RAS', 'لا جديد', 'Nothing to report')) ?></p><?php endif; ?>
+  <?php if (!empty($D['card_ok'])): ?><p class="muted small"><a href="<?= e(url('portal', ['a' => 'card', 'id' => (int)$k['id']])) ?>" target="_blank" rel="noopener">🪪 <?= e(rx('Imprimer la carte de ' . $k['first_name'], 'طباعة بطاقة ' . $k['first_name'], 'Print ' . $k['first_name'] . '\'s card')) ?></a></p><?php endif; ?>
   <?php if ($td && ($td['dropped_by'] || $td['picked_by'])): ?><p class="muted small">🚪 <?= $td['dropped_by'] ? e(rx('Déposé par', 'أحضره', 'Dropped by')) . ' <strong>' . e($td['dropped_by']) . '</strong> ' : '' ?><?= $td['picked_by'] ? ' · ' . e(rx('Récupéré par', 'استلمه', 'Picked up by')) . ' <strong>' . e($td['picked_by']) . '</strong>' : '' ?></p><?php endif; ?>
 
   <?php if ($K['photos']): ?>
