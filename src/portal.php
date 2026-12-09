@@ -106,7 +106,7 @@ function pt_data(int $cid, int $pid): array
     $kids = rows("SELECT c.* FROM children c JOIN child_parent cp ON cp.child_id=c.id WHERE cp.parent_id=? AND c.creche_id=? AND c.status='active' ORDER BY c.first_name", [$pid, $cid]);
     $out = [];
     foreach ($kids as $k) {
-        $att = rows('SELECT day, status, check_in, check_out, dropped_by, picked_by FROM attendance WHERE child_id=? AND creche_id=? AND day>=? ORDER BY day DESC', [$k['id'], $cid, date('Y-m-d', strtotime('-13 days'))]);
+        $att = rows('SELECT day, status, check_in, check_out, dropped_by, picked_by, nap, day_note FROM attendance WHERE child_id=? AND creche_id=? AND day>=? ORDER BY day DESC', [$k['id'], $cid, date('Y-m-d', strtotime('-13 days'))]);
         $months = [];
         for ($i = 0; $i < 3; $i++) {
             $per = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
@@ -132,7 +132,7 @@ function pt_data(int $cid, int $pid): array
     unset($p);
     $msgs = rows("SELECT body, kind, COALESCE(sent_at, created_at) AS at FROM messages WHERE creche_id=? AND parent_id=? AND status='sent' ORDER BY id DESC LIMIT 15", [$cid, $pid]);
     try { $menu = row('SELECT lunch, snack, notes FROM menus WHERE creche_id=? AND day=?', [$cid, $today]); } catch (Throwable $e) { $menu = null; }
-    return ['cc' => (string)rp_set($cid, 'country_code', '213'), 'menu' => $menu, 'parent' => $par, 'creche' => $cr, 'kids' => $out, 'pays' => $pays, 'msgs' => $msgs, 'cur' => $cur];
+    return ['card_ok' => rp_set($cid, 'parent_card', '0') === '1', 'cc' => (string)rp_set($cid, 'country_code', '213'), 'menu' => $menu, 'parent' => $par, 'creche' => $cr, 'kids' => $out, 'pays' => $pays, 'msgs' => $msgs, 'cur' => $cur];
 }
 
 /** Numéro WhatsApp international (chiffres) d'un téléphone local, sans dépendre de la crèche de la session équipe. */

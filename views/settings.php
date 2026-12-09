@@ -66,6 +66,7 @@ if (is_post()) {
     set_setting('contact_email', filter_var(trim(post('contact_email')), FILTER_VALIDATE_EMAIL) ? trim(post('contact_email')) : '');
     set_setting('country_code', preg_replace('/\D+/', '', post('country_code', '213')) ?: '213');
     set_setting('sections', post('sections'));
+    set_setting('parent_card', isset($_POST['parent_card']) ? '1' : '0');
     set_setting('ratio_max', (string)max(1, (int)post('ratio_max', '6')));
     q('DELETE FROM section_capacity WHERE creche_id=?', [cid()]);
     foreach (array_filter(array_map('trim', explode(',', post('sections')))) as $secName) {
@@ -112,6 +113,7 @@ $c = creche();
   <label class="span2"><?= e(t('contact_email')) ?><input type="email" name="contact_email" class="ltr" value="<?= e(setting('contact_email', '')) ?>" placeholder="contact@ma-creche.dz"><small class="muted"><?= e(t('contact_email_hint')) ?></small></label>
   <label><?= e(t('currency')) ?><input name="currency_label" value="<?= e(setting('currency_label', 'DA')) ?>"></label>
   <label><?= e(t('country_code')) ?><input name="country_code" class="ltr" value="<?= e(setting('country_code', '213')) ?>"></label>
+  <label class="check span2"><input type="checkbox" name="parent_card" value="1" <?= setting('parent_card', '0') === '1' ? 'checked' : '' ?>> <?= e(rx('Les parents peuvent imprimer la carte de leur enfant depuis leur espace (en cas de perte, etc.)', 'يمكن للأولياء طباعة بطاقة طفلهم من فضائهم (عند الضياع مثلا)', 'Parents can print their child\'s card from their space (e.g. if lost)')) ?></label>
 </div>
 <div class="grid2" data-stab-in="hours"<?= $tab === 'hours' ? '' : ' hidden' ?>>
   <label><?= e(t('open_time')) ?><input type="time" name="open_time" value="<?= e(substr($c['open_time'], 0, 5)) ?>"></label>

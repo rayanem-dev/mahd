@@ -70,6 +70,14 @@ if (is_post()) {
             q('DELETE FROM attendance WHERE child_id=? AND day=? AND creche_id=?', [$c['id'], $day, cid()]);
             redirect(url('attendance', ['day' => $day]));
         }
+    } elseif ($act === 'daynote') {   // sieste + petit mot du jour (visibles par le parent ; mot vide = RAS)
+        if (!$canKids) $noRight();
+        $c = get_child((int)post('child_id')); $day = post('day', $day);
+        if ($c && row('SELECT id FROM attendance WHERE child_id=? AND day=? AND creche_id=? AND check_in IS NOT NULL', [$c['id'], $day, cid()])) {
+            q('UPDATE attendance SET nap=?, day_note=? WHERE child_id=? AND day=? AND creche_id=?', [isset($_POST['nap']) ? 1 : 0, mb_substr(trim(post('day_note')), 0, 255) ?: null, $c['id'], $day, cid()]);
+            flash(t('saved') . ' : ' . child_name($c));
+        }
+        redirect(url('attendance', ['day' => $day]));
     } elseif (in_array($act, ['sin', 'sout'], true)) {
         if (!$canTeam) $noRight();
         $s = row('SELECT * FROM staff WHERE id=? AND creche_id=?', [(int)post('staff_id'), cid()]);
@@ -94,7 +102,7 @@ if (!empty($_SESSION['suggest'])) {
     unset($_SESSION['suggest']);
 }
 
-$kids = rows('SELECT c.*, a.check_in, a.check_out, a.status att_status, a.dropped_by, a.picked_by FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=?
+$kids = rows('SELECT c.*, a.check_in, a.check_out, a.status att_status, a.dropped_by, a.picked_by, a.nap, a.day_note FROM children c LEFT JOIN attendance a ON a.child_id=c.id AND a.day=?
               WHERE c.creche_id=? AND c.status="active" AND c.enroll_date<=? ORDER BY c.section, c.reg_no', [$day, cid(), $day]);
 $cnt = ['present' => 0, 'left' => 0, 'late' => 0, 'sick' => 0, 'excused' => 0, 'absent' => 0];
 foreach ($kids as $k) {
@@ -187,6 +195,13 @@ function who_widget(int $childId, bool $first = false): void
       <?php endif; ?>
       <?php if ($k['att_status'] !== null || $k['check_in']): ?><button class="btn small danger" name="act" value="reset" title="<?= e(t('reset')) ?>" data-confirm="<?= e(t('reset')) ?> ?">↺</button><?php endif; ?>
     </form>
+    <?php if (!$noIn): ?>
+    <form method="post" class="row wrap top-gap daynote"><?= csrf_field() ?><input type="hidden" name="act" value="daynote"><input type="hidden" name="child_id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="day" value="<?= e($day) ?>">
+      <label class="check" title="<?= e(rx('Sieste faite', 'نام قيلولة', 'Had a nap')) ?>"><input type="checkbox" name="nap" value="1" <?= (int)$k['nap'] === 1 ? 'checked' : '' ?>> 😴</label>
+      <input name="day_note" maxlength="255" value="<?= e((string)$k['day_note']) ?>" placeholder="<?= e(rx('Petit mot pour le parent (vide = RAS)', 'كلمة للولي (فارغ = لا جديد)', 'Note for the parent (empty = nothing to report)')) ?>" class="grow">
+      <button class="btn small<?= $k['nap'] === null ? '' : ' ok' ?>" title="<?= e(t('save')) ?>"><?= $k['nap'] === null ? '💾' : '✓' ?></button>
+    </form>
+    <?php endif; ?>
     <?php if ($noIn && !in_array($k['att_status'], ['sick', 'excused'], true) && $mp && $mp['phone'] && $isToday && template('absence')['on']):
       $body = render_tpl(template('absence')['body'], ['child' => child_name($k), 'creche' => creche()['name'], 'time' => date('H:i')]); ?>
     <form method="post" action="<?= e(url('messages')) ?>" target="_blank"><?= csrf_field() ?><input type="hidden" name="act" value="send">
