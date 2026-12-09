@@ -66,3 +66,4 @@
 - 2026-12-08 : en arabe, le logo porte le nom « مهد » (pictogramme, couleur et slogan inchangés) ; décidé par l'agent sur délégation du propriétaire. Version française inchangée.
 - 2026-12-08 : la CSP `form-action` autorise uniquement wa.me / api.whatsapp.com / web.whatsapp.com en plus de 'self' (liens WhatsApp ouverts après un POST).
 - 2026-12-08 : notes de version publiques dans public/nouveautes.json, tenues à jour par le test de CI (1re entrée = APP_VERSION).
+- 2026-12-09 : la bulle WhatsApp n'apparaît que si le propriétaire a saisi le numéro dans les réglages éditeur (aucun numéro dans le code ni le dépôt).

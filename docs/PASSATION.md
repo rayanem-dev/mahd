@@ -107,6 +107,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Notes de version publiques (2026.12.17.13)** : `public/nouveautes.json` (lu par la vitrine JawlaDev, servi en 200, sans CORS) = `{"versions":[{version,date,fr[],en[],ar[]}]}`, plus récente en premier, 20 max, phrases pour un client (rien de technique). La 1re entrée doit valoir `APP_VERSION` : vérifié par `tests/smoke.php` (CI), donc obligatoire à chaque livraison (règle ajoutée à `agents/mahd/PROMPT.md`).
 
+- **Bulle WhatsApp (2026.12.17.14)** : bouton flottant vert (bas, côté début de ligne) sur la connexion et dans l'application (pas dans l'espace parents), qui ouvre WhatsApp vers l'éditeur avec un message prérempli (nom de la crèche si connectée). Numéro = réglage éditeur `contact_whatsapp` (Clients → réglages, chiffres avec indicatif) ; **vide = pas de bulle** : le numéro reste à saisir par le propriétaire, il n'est écrit nulle part dans le code. Test : section 45.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

@@ -1276,4 +1276,11 @@ chk('assistance : freinage après quelques envois d\'affilée', len(FakeSmtp.mai
 FakeSmtp.mails.clear(); DH = C(); DH.post('login', {'demo': '1'}, tok='login'); DH.post('help', {'act': 'assist', 'cat': 'bug', 'message': 'Message de la démonstration qui ne doit pas partir.'}, tok='help')
 chk('assistance : rien ne part depuis la démo', not FakeSmtp.mails)
 sql("DELETE FROM login_attempts WHERE scope='assist'")
+# 45 — bulle WhatsApp de l'éditeur : seulement si un numéro est réglé
+sql("DELETE FROM ms_config WHERE k='contact_whatsapp'"); X_ = C()
+chk('bulle WhatsApp : absente sans numéro (connexion et application)', 'wa-bubble' not in X_.get('login') and 'wa-bubble' not in Ad.get('dashboard'))
+sql("INSERT INTO ms_config (k,v) VALUES ('contact_whatsapp','213555123456') ON DUPLICATE KEY UPDATE v=VALUES(v)"); X_ = C()
+chk('bulle WhatsApp : présente sur la connexion avec le lien wa.me', re.search(r'class="wa-bubble"[^>]*href="https://wa\.me/213555123456\?text=', X_.get('login')) is not None)
+chk('bulle WhatsApp : dans l\'application, avec le nom de la crèche', 'wa-bubble' in Ad.get('dashboard') and 'ZZA' in urllib.parse.unquote(Ad.last))
+sql("DELETE FROM ms_config WHERE k='contact_whatsapp'")
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
