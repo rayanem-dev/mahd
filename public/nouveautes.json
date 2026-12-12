@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.19",
+   "date": "2026-12-12",
+   "fr": [
+    "Vos sauvegardes sont maintenant faites automatiquement chaque nuit et conservées en lieu sûr ; vous pouvez en créer une à tout moment, la télécharger ou restaurer votre crèche depuis Réglages."
+   ],
+   "en": [
+    "Your backups are now made automatically every night and kept safely; you can create one at any time, download it or restore your crèche from Settings."
+   ],
+   "ar": [
+    "تُنجَز نسخكم الاحتياطية الآن تلقائيا كل ليلة وتُحفظ في مكان آمن؛ ويمكنكم إنشاء نسخة في أي وقت وتنزيلها أو استعادة حضانتكم من الإعدادات."
+   ]
+  },
+  {
    "version": "2026.12.17.18",
    "date": "2026-12-12",
    "fr": [

@@ -1174,7 +1174,7 @@ DP = C(); DP.post('login', {'demo': 'parent'}, tok='login'); pp_ = DP.get('porta
 chk('démo parent : l\'espace parents s\'ouvre (lecture seule)', 'pt-hero' in pp_)
 chk('démo parent : aucune page de l\'équipe n\'est ouverte', 'name="email"' in DP.get('children') or 'pt-hero' not in DP.get('children'))
 DX = C(); DX.post('login', {'email': 'demo.staff', 'password': 'demo'}, tok='login'); chk('démo : le compte employée n\'a pas de mot de passe utilisable', 'name="email"' in DX.get('dashboard'))
-# 40 — Réglages › Sauvegardes (directeur) : sa crèche seulement
+# 40 — Réglages › Sauvegardes (directeur) + routes de la console JawlaDev : une crèche ne touche jamais à une autre, jamais de restauration croisée
 import zipfile, io
 def _raw(cl, **q):
     try: return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cl.cj)).open(B + '?' + urllib.parse.urlencode({'p': 'settings', 'tab': 'backup', **q})).read()
@@ -1183,38 +1183,61 @@ KA = C(); KA.post('login', {'email': 'dira@t.dz', 'password': 'passA-1234'}, tok
 KB = C(); KB.post('login', {'email': 'dirb@t.dz', 'password': 'passB-1234'}, tok='login')
 pg_ = KA.get('settings', tab='backup')
 chk('sauvegardes : onglet présent, en dernier, avec le nom de la crèche', 'data-tab="backup"' in pg_ and pg_.rfind('data-tab="') == pg_.rfind('data-tab="backup"') and 'ZZA' in pg_.split('data-stab="backup"')[1][:400], '')
-nA = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}"); nB = sql(f"SELECT COUNT(*) FROM children WHERE creche_id=(SELECT id FROM users WHERE email='dirb@t.dz')") if False else None
-cidB = sql("SELECT creche_id FROM users WHERE email='dirb@t.dz'"); nB = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}"); snapB = snap(int(cidB)) if False else None
+chk('sauvegardes : plus d\'import libre ni d\'effacement dans l\'écran client', 'bk_upload' not in pg_ and 'bk_wipe' not in pg_ and 'EFFACER' not in pg_)
+nA = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}")
+cidB = sql("SELECT creche_id FROM users WHERE email='dirb@t.dz'"); nB = sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}")
+nomA = sql(f"SELECT name FROM creches WHERE id={a['cid']}")
+_tm.sleep(61)   # cadence de 30 appels par minute des routes signées
+SL = '/jawla-admin/v1/sauvegardes'; SP = '/jawla-admin/v1/sauvegarde'; RP = '/jawla-admin/v1/restauration'
+def lst(): return _js.loads(jd(SL)[1])
 KA.post('settings', {'act': 'bk_now'}, tok='settings', tab='backup')
-m_ = re.search(r'(mahd-[a-z0-9]+-\d{8}-\d{6}-manuel\.zip)', KA.last); chk('sauvegardes : A crée sa sauvegarde (nom avec la crèche)', bool(m_), re.sub(r'<[^>]+>', ' ', KA.last)[:300])
-fa_ = m_.group(1) if m_ else 'x'
-rawA = _raw(KA, a='bk_dl', name=fa_); chk('sauvegardes : A télécharge son fichier', rawA[:2] == b'PK')
-try:
-    zA = zipfile.ZipFile(io.BytesIO(rawA)); sqlA = zA.read('database.sql').decode('utf8', 'replace'); mf_ = zA.read('manifest.json').decode()
-    chk('sauvegardes : le fichier de A ne contient rien de B', 'ZZB' not in sqlA and '"scope":"creche"' in mf_.replace(' ', ''), '')
-except Exception as e_: chk('sauvegardes : fichier lisible', False, str(e_))
-chk('sauvegardes : B ne peut pas télécharger le fichier de A', _raw(KB, a='bk_dl', name=fa_)[:2] != b'PK')
-KB.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
-chk('sauvegardes : B ne peut pas restaurer le fichier de A', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB and 'introuvable' in KB.last.lower())
-chk('sauvegardes : B ne peut pas supprimer le fichier de A', (KB.post('settings', {'act': 'bk_delete', 'name': fa_}, tok='settings', tab='backup') or True) and _raw(KA, a='bk_dl', name=fa_)[:2] == b'PK')
-eh_ = E_.get('settings', tab='backup'); chk('sauvegardes : employé : réglages refusés', 'Accès refusé' in eh_ or 'name="email"' in eh_, re.sub(r'<[^>]+>', ' ', eh_)[:200])
-KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : restauration sans mot de confirmation refusée', 'RESTAURER' in KA.last)
-nPay = sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}"); sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1"); sql(f"DELETE FROM attendance WHERE creche_id={a['cid']} LIMIT 1")
-nAtt = None
-KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
+L_ = [x_ for x_ in lst()['sauvegardes'] if x_['espace'] == str(a['cid']) and x_['type'] == 'manuelle']
+chk('sauvegardes : A crée sa sauvegarde manuelle (visible dans la console)', len(L_) == 1 and L_[0]['portee'] == 'espace', str(L_))
+fa_ = L_[0]['id'] if L_ else 'x'
+chk('sauvegardes : la liste de A affiche la sauvegarde', 'Manuelle' in KA.get('settings', tab='backup'))
+rawA = _raw(KA, a='bk_dl', id=fa_); chk('sauvegardes : A télécharge son fichier chiffré (SBK1, rien en clair)', rawA[:4] == b'SBK1' and b'ZZA' not in rawA and b'children' not in rawA)
+chk('sauvegardes : B ne peut pas télécharger le fichier de A', _raw(KB, a='bk_dl', id=fa_)[:4] != b'SBK1')
+KB.post('settings', {'act': 'bk_restore', 'id': fa_, 'confirm': nomA}, tok='settings', tab='backup')
+chk('sauvegardes : B ne peut pas restaurer le fichier de A', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB and 'appartient pas' in KB.last)
+nPay = sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}"); sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1")
+KA.post('settings', {'act': 'bk_restore', 'id': fa_, 'confirm': 'non'}, tok='settings', tab='backup')
+chk('sauvegardes : restauration sans retaper le nom de la crèche refusée', sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") != nPay or nPay == '0')
+KA.post('settings', {'act': 'bk_restore', 'id': fa_, 'confirm': nomA}, tok='settings', tab='backup')
 chk('sauvegardes : A restaure son fichier (paiements revenus), B inchangée', sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") == nPay and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
-chk('sauvegardes : copie de sécurité avant restauration', 'Avant restauration' in KA.get('settings', tab='backup'))
-KA.post('settings', {'act': 'bk_wipe', 'confirm': 'non'}, tok='settings', tab='backup'); chk('sauvegardes : effacement sans mot de confirmation refusé', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA)
-KA.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
-chk('sauvegardes : effacement de A : plus d\'enfants, B inchangée', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == '0' and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB)
-chk('sauvegardes : A garde son compte direction et peut se reconnecter', 'ZZA' in KA.get('settings') or 'Réglages' in KA.last)
-KA.post('settings', {'act': 'bk_restore', 'name': fa_, 'confirm': 'RESTAURER'}, tok='settings', tab='backup')
-chk('sauvegardes : retour des données après effacement', sql(f"SELECT COUNT(*) FROM children WHERE creche_id={a['cid']}") == nA, re.sub(r'<[^>]+>', ' ', KA.last)[:400])
-chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('backup.create','backup.restore','backup.wipe','backup.download')")) >= 1)
-# la démo ne peut ni importer, ni restaurer, ni effacer
-DM = C(); DM.post('login', {'demo': '1'}, tok='login'); ndm = sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')")
-DM.post('settings', {'act': 'bk_wipe', 'confirm': 'EFFACER'}, tok='settings', tab='backup')
-chk('sauvegardes : la démo ne peut pas effacer', sql("SELECT COUNT(*) FROM children WHERE creche_id=(SELECT creche_id FROM users WHERE email='demo')") == ndm and 'démonstration' in DM.last.lower())
+chk('sauvegardes : copie de sécurité « avant restauration » créée', 'Avant restauration' in KA.get('settings', tab='backup'))
+chk('sauvegardes : actions journalisées', int(sql(f"SELECT COUNT(*) FROM activity_log WHERE creche_id={a['cid']} AND action IN ('backup.create','backup.restore','backup.download')")) >= 1)   # la restauration remet aussi le journal de la crèche à l'instant de la sauvegarde
+DM = C(); DM.post('login', {'demo': '1'}, tok='login'); DM.post('settings', {'act': 'bk_now'}, tok='settings', tab='backup')
+chk('sauvegardes : la démo ne peut pas sauvegarder ni restaurer', 'démonstration' in DM.last.lower())
+# --- routes signées de la console ---
+c_, r_ = jdp(SP, {'espace': str(a['cid']), 'type': 'auto'}, idem='b1' * 8)
+chk('console : POST /sauvegarde (auto) -> 200', c_ == 200 and r_['ok'] and r_['sauvegardes'][0]['type'] == 'auto' and r_['sauvegardes'][0]['espace'] == str(a['cid']), str(r_))
+n_ = len(lst()['sauvegardes']); c2_, r2_ = jdp(SP, {'espace': str(a['cid']), 'type': 'auto'}, idem='b1' * 8)
+chk('console : même X-JD-Idem rejoué -> même résultat, rien refait', c2_ == 200 and r2_ == r_ and len(lst()['sauvegardes']) == n_)
+chk('console : espace inconnu -> 404, type invalide -> 400, sans Idem -> 400', jdp(SP, {'espace': '99999'})[0] == 404 and jdp(SP, {'espace': str(a['cid']), 'type': 'zz'})[0] == 400 and jdp(SP, {'espace': str(a['cid'])}, idem='-')[0] == 400)
+c_, r_ = jdp(SP, {'espace': 'ADMIN', 'type': 'manuelle'}); eid_ = r_['sauvegardes'][0]['id'] if c_ == 200 else 'x'
+chk('console : sauvegarde de l\'éditeur (portée editeur)', c_ == 200 and r_['sauvegardes'][0]['portee'] == 'editeur', str(r_))
+dl_ = lst(); chk('console : liste {api, app, version, sauvegardes, derniere_ok, prochaine}', dl_['app'] == 'mahd' and 'derniere_ok' in dl_ and 'prochaine' in dl_ and dl_['prochaine'] > '2000' and all(set(x_) == {'id', 'espace', 'type', 'portee', 'date', 'taille', 'sha256', 'version_app', 'statut', 'garde'} for x_ in dl_['sauvegardes']))
+chk('console : la démo n\'est jamais sauvegardée', not any(x_['espace'] == sql("SELECT creche_id FROM users WHERE email='demo'") for x_ in dl_['sauvegardes']))
+c_, bd_, _h = jd(f'{SL}/{fa_}/fichier'); lk_ = _js.loads(bd_)
+chk('console : lien signé du fichier (5 min, sha256, taille)', c_ == 200 and lk_['ok'] and '/jawla-admin/v1/telechargement/' in lk_['url'] and lk_['taille'] > 0 and len(lk_['sha256']) == 64, bd_)
+p_ = '/jawla-admin/v1/telechargement/' + lk_['url'].rsplit('/', 1)[1]
+try: r1_ = urllib.request.urlopen(JD_BASE + p_, timeout=15).read()
+except Exception as e_: r1_ = b''
+chk('console : le lien rend le fichier chiffré, une seule fois', r1_[:4] == b'SBK1' and hashlib.sha256(r1_).hexdigest() == lk_['sha256'] and jd(p_)[0] == 404)
+chk('console : fichier inconnu -> 404', jd(f'{SL}/S00000000000000deadbeef/fichier')[0] == 404)
+chk('console : sans signature -> 401', jd(SL, sig='0' * 64)[0] == 401)
+# restaurations croisées : toutes refusées
+c_, r_ = jdp(RP, {'id': fa_, 'espace': str(cidB), 'confirme': 'ZZB'}); chk('console : fichier de A vers l\'espace B -> 409', c_ == 409 and r_.get('err') == 'espace', str(r_))
+c_, r_ = jdp(RP, {'id': eid_, 'espace': str(a['cid']), 'confirme': nomA}); chk('console : fichier de l\'éditeur vers une entreprise -> 409', c_ == 409, str(r_))
+c_, r_ = jdp(RP, {'id': fa_, 'espace': 'ADMIN', 'confirme': 'editeur'}); chk('console : fichier d\'une entreprise vers l\'éditeur -> 409', c_ == 409, str(r_))
+c_, r_ = jdp(RP, {'id': fa_, 'espace': str(a['cid']), 'confirme': 'autre'}); chk('console : confirmation incorrecte -> 400', c_ == 400, str(r_))
+c_, r_ = jdp(RP, {'id': 'S00000000000000deadbeef', 'espace': str(a['cid']), 'confirme': nomA}); chk('console : sauvegarde inconnue -> 404', c_ == 404, str(r_))
+c_, r_ = jdp(RP, {'id': fa_, 'espace': 'tous', 'confirme': 'x'}); chk('console : restauration de « tous » refusée -> 400', c_ == 400, str(r_))
+sql(f"DELETE FROM payments WHERE creche_id={a['cid']} LIMIT 1"); nBpay = sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={cidB}")
+c_, r_ = jdp(RP, {'id': fa_, 'espace': str(a['cid']), 'confirme': nomA}, idem='c1' * 8)
+chk('console : restauration normale -> 200 avec la copie « avant »', c_ == 200 and r_['ok'] and r_['restauration']['avant'].startswith('S') and sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") == nPay and sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={cidB}") == nBpay and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB, str(r_))
+chk('console : la copie « avant_restauration » est listée', any(x_['id'] == r_['restauration']['avant'] and x_['type'] == 'avant_restauration' for x_ in lst()['sauvegardes']) if c_ == 200 else False)
+c_, r_ = jdp(RP, {'id': eid_, 'espace': 'ADMIN', 'confirme': 'editeur'}); chk('console : restauration de l\'éditeur dans l\'éditeur -> 200', c_ == 200, str(r_))
 # 41 — logo d'une crèche sans code : affiché (identifiée par son numéro) ; une autre crèche ne peut pas l'obtenir par numéro si elle a un code
 _slugA = sql(f"SELECT slug FROM creches WHERE id={a['cid']}"); _lg = 'feedface' * 4
 os.makedirs(os.path.join(os.environ['APP_DIR'], 'storage/logos', str(a['cid'])), exist_ok=True)

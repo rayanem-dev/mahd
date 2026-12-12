@@ -189,6 +189,29 @@ function jd_do_licence(array $b): array
     }
     return [200, ['ok' => true, 'client' => jd_one($cid)]];
 }
+/** POST /sauvegarde {espace|"tous", type?} : lance une sauvegarde (règle commune JawlaDev, cœur src/sauvegardes.php). */
+function jd_do_sauvegarde(array $b): array
+{
+    $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
+    if ($esp === '' || !in_array($type, ['auto', 'manuelle'], true)) return jd_err(400, 'corps');
+    $tous = strtolower($esp) === 'tous'; $cibles = $tous ? array_keys(Sauvegardes::espaces()) : [strtoupper($esp)];
+    if (!$tous && !isset(Sauvegardes::espaces()[$cibles[0]])) return jd_err(404, 'espace');
+    $faites = []; $echecs = [];
+    foreach ($cibles as $c) { try { $faites[] = Sauvegardes::creer((string)$c, $type, 'console'); } catch (Throwable $e) { error_log('Mahd jawla-admin sauvegarde ' . $c . ' : ' . $e->getMessage()); $echecs[] = ['espace' => (string)$c, 'err' => 'echec']; } }
+    if (!$faites) return [500, ['ok' => false, 'err' => 'echec', 'echecs' => $echecs]];
+    return [200, ['ok' => true, 'sauvegardes' => $faites, 'echecs' => $echecs]];
+}
+/** POST /restauration {id, espace, confirme} : un seul espace ; refus si le fichier n'appartient pas à l'espace cible. */
+function jd_do_restauration(array $b): array
+{
+    $id = (string)($b['id'] ?? ''); $esp = strtoupper(trim((string)($b['espace'] ?? ''))); $conf = (string)($b['confirme'] ?? '');
+    if ($id === '' || $esp === '' || $esp === 'TOUS' || $conf === '') return jd_err(400, 'corps');
+    try { $r = Sauvegardes::restaurer($id, $esp, $conf, 'console'); }
+    catch (SauvegardesErreur $e) { return jd_err(['INTROUVABLE' => 404, 'ESPACE' => 409, 'ALTEREE' => 409, 'CONFIRMATION' => 400, 'SCHEMA' => 422][$e->errCode] ?? 400, strtolower($e->errCode)); }
+    return [200, ['ok' => true, 'restauration' => ['espace' => $esp, 'id' => $id] + $r]];
+}
+/** Charge l'application sans session pour les routes qui touchent à la base. */
+function jd_boot(): void { require_once __DIR__ . '/bootstrap.php'; if (session_status() === PHP_SESSION_ACTIVE) session_destroy(); header_remove('Set-Cookie'); @set_time_limit(0); }
 /** Exécute une action une seule fois par X-JD-Idem : un rejeu (même corps) renvoie le résultat déjà obtenu sans rien refaire. */
 function jd_idem_run(string $idem, string $sig, callable $fn): array
 {
@@ -209,11 +232,12 @@ function jd_post(string $path, string $rawBody): never
     if (!is_array($b) || $b === [] || array_is_list($b)) { jd_log('400', $path, 'idem=' . $idem); [$c, $r] = jd_err(400, 'corps'); jd_out($c, $r); }
     require_once __DIR__ . '/bootstrap.php';
     if (session_status() === PHP_SESSION_ACTIVE) { session_destroy(); } header_remove('Set-Cookie');   // aucune session pour cette route
-    $isEval = str_ends_with($path, '/evaluation');
+    $isEval = str_ends_with($path, '/evaluation'); $isSauv = str_ends_with($path, '/sauvegarde'); $isRest = str_ends_with($path, '/restauration');
+    @set_time_limit(0);
     try {
-        [$code, $body] = jd_idem_run($idem, hash('sha256', $path . "\n" . $rawBody), fn() => $isEval ? jd_do_evaluation($b) : jd_do_licence($b));
+        [$code, $body] = jd_idem_run($idem, hash('sha256', $path . "\n" . $rawBody), fn() => $isSauv ? jd_do_sauvegarde($b) : ($isRest ? jd_do_restauration($b) : ($isEval ? jd_do_evaluation($b) : jd_do_licence($b))));
     } catch (Throwable $e) { error_log('Mahd jawla-admin: ' . $e->getMessage()); [$code, $body] = jd_err(500, 'erreur'); }
-    $cl = $body['client']['id'] ?? ($b['id'] ?? ''); $act = $isEval ? 'evaluation' : (is_string($b['action'] ?? null) ? $b['action'] : '');
+    $cl = $body['client']['id'] ?? ($b['id'] ?? ''); $act = $isEval ? 'evaluation' : ($isSauv || $isRest ? (string)($b['espace'] ?? '') : (is_string($b['action'] ?? null) ? $b['action'] : ''));
     jd_log((string)$code, $path, 'action=' . $act . ' client=' . (is_scalar($cl) ? $cl : '') . ' idem=' . $idem);
     jd_out($code, $body);
 }
@@ -228,12 +252,30 @@ function jd_handle(): never
     if ($key === '') { jd_log('503', $path); jd_out(503); }
     if (!jd_rate_ok()) { jd_log('429', $path); jd_out(429); }
     $isPing = $path === '/jawla-admin/v1/ping'; $isClients = $path === '/jawla-admin/v1/clients';
-    $isAction = $path === '/jawla-admin/v1/evaluation' || $path === '/jawla-admin/v1/licence';
-    if (!$isPing && !$isClients && !$isAction) { jd_log('404', $path); jd_out(404); }
+    $isAction = $path === '/jawla-admin/v1/evaluation' || $path === '/jawla-admin/v1/licence' || $path === '/jawla-admin/v1/sauvegarde' || $path === '/jawla-admin/v1/restauration';
+    $isSList = $path === '/jawla-admin/v1/sauvegardes'; $isSFile = (bool)preg_match('#^/jawla-admin/v1/sauvegardes/(S\d{14}[a-f0-9]{8})/fichier$#', $path, $mf);
+    $isDl = $method === 'GET' && preg_match('#^/jawla-admin/v1/telechargement/([a-f0-9]{32})$#', $path, $md);
+    if ($isDl) {   // lien signé à usage unique (5 minutes), HTTPS seulement : sans signature, le jeton fait foi
+        jd_boot(); $f = Sauvegardes::fichierParJeton($md[1]);
+        if (!$f) { jd_log('404', '/jawla-admin/v1/telechargement'); jd_out(404); }
+        jd_log('200', '/jawla-admin/v1/telechargement');
+        header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment; filename="' . $f['nom'] . '"'); header('Content-Length: ' . strlen($f['octets'])); header('X-Content-SHA256: ' . $f['sha256']); header('Cache-Control: no-store');
+        echo $f['octets']; exit;
+    }
+    if (!$isPing && !$isClients && !$isAction && !$isSList && !$isSFile) { jd_log('404', $path); jd_out(404); }
     if ($method !== ($isAction ? 'POST' : 'GET')) { jd_log('405', $path); jd_out(405); }
     $raw = (string)file_get_contents('php://input');
     if (!jd_verify($key, $method, $path, $raw)) { jd_log('401', $path); jd_out(401); }
     if ($isAction) jd_post($path, $raw);
+    if ($isSList || $isSFile) {
+        jd_boot();
+        try {
+            if ($isSFile) { $r = ['ok' => true] + Sauvegardes::lienFichier($mf[1]); }
+            else $r = ['api' => 1, 'app' => 'mahd', 'version' => jd_version(), 'sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine()];
+        } catch (SauvegardesErreur $e) { $c = $e->errCode === 'INTROUVABLE' ? 404 : 400; jd_log((string)$c, $path); jd_out($c, ['ok' => false, 'err' => strtolower($e->errCode ?: 'erreur')]); }
+        catch (Throwable $e) { error_log('Mahd jawla-admin: ' . $e->getMessage()); jd_log('500', $path); jd_out(500); }
+        jd_log('200', $path); jd_out(200, $r);
+    }
     $head = ['api' => 1, 'app' => 'mahd', 'version' => jd_version()];
     if ($isPing) { jd_log('200', $path); jd_out(200, $head); }
     try {
