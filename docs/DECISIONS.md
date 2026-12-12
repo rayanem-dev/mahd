@@ -70,3 +70,4 @@
 - 2026-12-09 : la carte de l'enfant n'est imprimable par le parent que si la direction coche l'option (désactivée par défaut) ; la sieste/petit mot du jour est visible du parent seulement une fois saisi (vide = RAS).
 - 2026-12-09 : le menu et la sieste sont des sections propres du rapport journalier (plus noyés dans « Remarques »).
 - 2026-12-12 : bandeau Installer avec repli toujours visible (brique boutoninstaller inchangée + pwa-install.js) ; sauvegardes multisites de la console JawlaDev suspendues jusqu'à l'annonce « lib sauvegardes alignée sur Sijil » (décision du propriétaire).
+- 2026-12-12 : sauvegardes = règle commune JawlaDev (cœur lib copié tel quel, planification par la console, aucune restauration croisée entreprise ↔ éditeur) ; l'écran client perd l'import libre et l'effacement total ; l'ancienne sauvegarde nocturne reste active jusqu'à confirmation de la console.

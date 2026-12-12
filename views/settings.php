@@ -9,44 +9,22 @@ $tab = $setTabs_safe($_GET['tab'] ?? 'creche');
 /* ---- Onglet Sauvegardes (brique « sauvegardes » de lib, adaptée : une crèche ne touche jamais aux données d'une autre) ---- */
 $bkErr = fn(string $m) => rx('Opération impossible : ', 'تعذّر تنفيذ العملية: ', 'Operation failed: ') . $m;
 $bkBack = fn() => redirect(url('settings', ['tab' => 'backup']));
-if (($_GET['a'] ?? '') === 'bk_dl') {   // téléchargement (GET : reste possible en période de grâce)
-    $nm = (string)($_GET['name'] ?? ''); $own = bk_own_path($nm, cid()); $tmpf = null;
-    try {
-        if ($own) $f = $own;
-        elseif (($night = bk_night_path($nm)) && ($cr = bk_creche_row(cid()))) $f = $tmpf = bk_extract_creche($night, $cr);   // extrait de la nuit : SEULEMENT cette crèche
-        else $f = null;
-    } catch (Throwable $e) { $f = null; }
-    if ($f) {
-        act_log('backup.download', 'backup', null, $nm);
-        $dl = $own ? basename($f) : 'mahd-' . bk_slug(bk_creche_row(cid())) . '-' . (bk_parse_name($nm)['date'] ?? date('Ymd')) . '-nuit.zip';
-        header('Content-Type: application/zip'); header('Content-Length: ' . filesize($f)); header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '', $dl) . '"');
-        readfile($f); if ($tmpf) @unlink($tmpf); exit;
-    }
+if (($_GET['a'] ?? '') === 'bk_dl') {   // téléchargement du fichier .sbk (chiffré) : SEULEMENT une sauvegarde de cette crèche
+    try { $f = Sauvegardes::fichier((string)($_GET['id'] ?? ''), (string)cid()); } catch (Throwable $e) { $f = null; }
+    if ($f) { act_log('backup.download', 'backup', null, (string)$_GET['id']); $bin = base64_decode($f['base64']); header('Content-Type: application/octet-stream'); header('Content-Length: ' . strlen($bin)); header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '', $f['nom']) . '"'); echo $bin; exit; }
     flash(rx('Fichier introuvable.', 'الملف غير موجود.', 'File not found.'), 'err'); $bkBack();
 }
 if (is_post() && str_starts_with(post('act'), 'bk_')) {
     $act = post('act'); $demo = bk_is_demo(cid());
     try {
-        if ($act === 'bk_now') { $f = bk_create_creche(db(), cid(), 'manuel'); act_log('backup.create', 'backup', null, basename($f)); flash(rx('Sauvegarde créée.', 'تم إنشاء النسخة الاحتياطية.', 'Backup created.')); }
-        elseif ($act === 'bk_delete' && ($f = bk_own_path(post('name'), cid()))) { @unlink($f); act_log('backup.delete', 'backup', null, basename($f)); flash(t('deleted')); }
-        elseif (in_array($act, ['bk_upload', 'bk_restore', 'bk_wipe'], true) && $demo) flash(rx('Indisponible dans la démonstration.', 'غير متاح في النسخة التجريبية.', 'Not available in the demo.'), 'err');
-        elseif ($act === 'bk_upload') {
-            $up = $_FILES['file'] ?? null;
-            if (bk_creche_imports(cid()) >= BK_IMPORTS_MAX) flash(rx('Trop de fichiers importés : supprimez-en un d\'abord.', 'عدد الملفات المستوردة كبير: احذف ملفاً أولاً.', 'Too many imported files: delete one first.'), 'err');
-            elseif (!$up || $up['error'] !== UPLOAD_ERR_OK || !bk_inspect_creche($up['tmp_name'], cid()) || ($up['size'] ?? 0) > 200 * 1048576) flash(rx('Fichier refusé : ce n\'est pas une sauvegarde de cette crèche.', 'ملف مرفوض: ليس نسخة احتياطية لهذه الحضانة.', 'File rejected: not a backup of this crèche.'), 'err');
-            else { $dest = bk_new_path(bk_slug(bk_creche_row(cid())), 'import'); move_uploaded_file($up['tmp_name'], $dest) ? (act_log('backup.import', 'backup', null, basename($dest)) ?: flash(t('saved'))) : flash(t('bk_failed'), 'err'); }
-        }
+        if ($demo) flash(rx('Indisponible dans la démonstration.', 'غير متاح في النسخة التجريبية.', 'Not available in the demo.'), 'err');
+        elseif ($act === 'bk_now') { $m = Sauvegardes::creer((string)cid(), 'manuelle', 'directrice'); act_log('backup.create', 'backup', null, $m['id']); flash(rx('Sauvegarde créée.', 'تم إنشاء النسخة الاحتياطية.', 'Backup created.')); }
         elseif ($act === 'bk_restore') {
-            $f = bk_own_path(post('name'), cid());
-            if (!$f) flash(rx('Fichier introuvable.', 'الملف غير موجود.', 'File not found.'), 'err');
-            elseif (post('confirm') !== 'RESTAURER') flash(rx('Tapez RESTAURER pour confirmer.', 'اكتب RESTAURER للتأكيد.', 'Type RESTAURER to confirm.'), 'err');
-            else { $r = bk_apply_creche(db(), $f, cid()); act_log('backup.restore', 'backup', null, basename($f)); flash(rx('Restauration terminée. Une copie de sécurité a été faite : ', 'اكتملت الاستعادة. أُنشئت نسخة أمان: ', 'Restore complete. A safety copy was made: ') . $r['safety']); }
+            $r = Sauvegardes::restaurer(post('id'), (string)cid(), post('confirm'), 'directrice'); act_log('backup.restore', 'backup', null, post('id'));
+            flash(rx('Restauration terminée. Une copie de sécurité a été faite avant.', 'اكتملت الاستعادة. أُنشئت نسخة أمان قبلها.', 'Restore complete. A safety copy was made first.'));
         }
-        elseif ($act === 'bk_wipe') {
-            if (post('confirm') !== 'EFFACER') flash(rx('Tapez EFFACER pour confirmer.', 'اكتب EFFACER للتأكيد.', 'Type EFFACER to confirm.'), 'err');
-            else { $r = bk_wipe_creche(db(), cid()); act_log('backup.wipe', 'backup', null, $r['safety']); flash(rx('Données effacées. Copie de sécurité : ', 'تم مسح البيانات. نسخة الأمان: ', 'Data erased. Safety copy: ') . $r['safety']); }
-        }
-    } catch (Throwable $e) { flash($bkErr($e->getMessage()), 'err'); }
+    } catch (SauvegardesErreur $e) { flash($bkErr($e->getMessage()), 'err'); }
+    catch (Throwable $e) { flash($bkErr(t('bk_failed')), 'err'); }
     $bkBack();
 }
 if (is_post() && post('act') === 'brand') {
@@ -152,30 +130,19 @@ $c = creche();
 </div><?php endif; ?>
 
 <div data-stab="backup"<?= $tab === 'backup' ? '' : ' hidden' ?>><?php
-  $bkAge = bk_last_night_age(); $bkRows = bk_list(cid()); $bkDemo = bk_is_demo(cid()); $bkFmt = fn(int $n) => $n >= 1048576 ? round($n / 1048576, 1) . ' Mo' : max(1, (int)round($n / 1024)) . ' Ko';
-  $bkType = ['auto' => rx('Nuit (automatique)', 'ليلية (تلقائية)', 'Nightly (automatic)'), 'manuel' => rx('Manuelle', 'يدوية', 'Manual'), 'import' => rx('Importée', 'مستوردة', 'Imported'), 'avant-restauration' => rx('Avant restauration', 'قبل الاستعادة', 'Before restore'), 'avant-effacement' => rx('Avant effacement', 'قبل المسح', 'Before erase')]; ?>
-<h3><?= e(rx('Sauvegardes de ' . $c['name'], 'النسخ الاحتياطية لـ ' . $c['name'], 'Backups of ' . $c['name'])) ?></h3>
+  $bkRows = array_values(array_filter(Sauvegardes::lister(), fn($x) => (string)$x['espace'] === (string)cid())); $bkDemo = bk_is_demo(cid()); $bkNom = (string)(bk_creche_row(cid())['name'] ?? ''); $bkFmt = fn(int $n) => $n >= 1048576 ? round($n / 1048576, 1) . ' Mo' : max(1, (int)round($n / 1024)) . ' Ko';
+  $bkType = ['auto' => rx('Nuit (automatique)', 'ليلية (تلقائية)', 'Nightly (automatic)'), 'manuelle' => rx('Manuelle', 'يدوية', 'Manual'), 'avant_restauration' => rx('Avant restauration', 'قبل الاستعادة', 'Before restore')];
+  $bkLast = null; foreach ($bkRows as $b) if ($b['type'] === 'auto') { $bkLast = $b['date']; break; } ?>
+<h3><?= e(rx('Sauvegardes de ' . $bkNom, 'النسخ الاحتياطية لـ ' . $bkNom, 'Backups of ' . $bkNom)) ?></h3>
 <div class="card">
-  <p><?php if ($bkAge === null): ?>⚠ <?= e(rx('Aucune sauvegarde automatique pour le moment.', 'لا توجد نسخة تلقائية حالياً.', 'No automatic backup yet.')) ?>
-     <?php elseif ($bkAge > 36): ?>⚠ <?= e(rx("La dernière sauvegarde automatique date de plus de $bkAge h : contactez l'éditeur.", "آخر نسخة تلقائية مضى عليها أكثر من $bkAge ساعة: اتصل بالناشر.", "The last automatic backup is more than $bkAge h old: contact the publisher.")) ?>
-     <?php else: ?>✓ <?= e(rx('Vos données sont sauvegardées automatiquement chaque nuit. Dernière sauvegarde : il y a ' . $bkAge . ' h.', 'بياناتكم تُحفظ تلقائياً كل ليلة. آخر نسخة: قبل ' . $bkAge . ' ساعة.', 'Your data is backed up automatically every night. Last backup: ' . $bkAge . ' h ago.')) ?><?php endif; ?></p>
-  <p class="muted"><?= e(rx('Conservation : ' . bk_days() . ' jours (les 3 dernières nuits sont toujours gardées).', 'مدة الحفظ: ' . bk_days() . ' يوماً (آخر 3 ليالٍ تُحفظ دائماً).', 'Retention: ' . bk_days() . ' days (the 3 latest nights are always kept).')) ?></p>
-  <form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_now"><button class="btn primary">💾 <?= e(rx('Créer une sauvegarde maintenant', 'إنشاء نسخة احتياطية الآن', 'Create a backup now')) ?></button></form>
+  <p><?php if ($bkLast === null): ?>ℹ <?= e(rx('Les sauvegardes automatiques sont programmées chaque nuit par JawlaDev.', 'تُبرمج النسخ التلقائية كل ليلة من طرف JawlaDev.', 'Automatic backups are scheduled every night by JawlaDev.')) ?>
+     <?php else: ?>✓ <?= e(rx('Vos données sont sauvegardées chaque nuit. Dernière sauvegarde automatique : ' . date('Y-m-d H:i', (int)strtotime($bkLast)) . '.', 'بياناتكم تُحفظ كل ليلة. آخر نسخة تلقائية: ' . date('Y-m-d H:i', (int)strtotime($bkLast)) . '.', 'Your data is backed up every night. Last automatic backup: ' . date('Y-m-d H:i', (int)strtotime($bkLast)) . '.')) ?><?php endif; ?></p>
+  <?php if (!$bkDemo): ?><form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_now"><button class="btn primary">💾 <?= e(rx('Créer une sauvegarde maintenant', 'إنشاء نسخة احتياطية الآن', 'Create a backup now')) ?></button></form><?php endif; ?>
 </div>
 <div class="card"><table>
-<?php foreach ($bkRows as $b): $mine = $b['scope'] === 'creche'; ?><tr>
-  <td class="ltr"><?= e(date('Y-m-d H:i', $b['time'])) ?></td><td><?= e($bkType[$b['type']] ?? $b['type']) ?></td><td class="muted"><?= e($bkFmt((int)$b['size'])) ?></td>
-  <td><a class="btn small" href="<?= e(url('settings', ['tab' => 'backup', 'a' => 'bk_dl', 'name' => $b['name']])) ?>">⬇ <?= e(t('bk_download')) ?></a></td>
-  <td><?php if ($mine): ?><form method="post" class="row" data-confirm="<?= e(t('confirm_delete')) ?>"><?= csrf_field() ?><input type="hidden" name="act" value="bk_delete"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><button class="btn small danger">🗑</button></form><?php endif; ?></td>
-  <td><?php if ($mine && !$bkDemo): ?><form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_restore"><input type="hidden" name="name" value="<?= e($b['name']) ?>"><input name="confirm" placeholder="RESTAURER" class="ltr" size="11" autocomplete="off"><button class="btn small"><?= e(rx('Restaurer', 'استعادة', 'Restore')) ?></button></form><?php endif; ?></td></tr>
+<?php foreach ($bkRows as $b): ?><tr>
+  <td class="ltr"><?= e(date('Y-m-d H:i', (int)strtotime($b['date']))) ?></td><td><?= e($bkType[$b['type']] ?? $b['type']) ?></td><td class="muted"><?= e($bkFmt((int)$b['taille'])) ?></td>
+  <td><a class="btn small" href="<?= e(url('settings', ['tab' => 'backup', 'a' => 'bk_dl', 'id' => $b['id']])) ?>">⬇ <?= e(t('bk_download')) ?></a></td>
+  <td><?php if (!$bkDemo): ?><form method="post" class="row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_restore"><input type="hidden" name="id" value="<?= e($b['id']) ?>"><input name="confirm" placeholder="<?= e(rx('Retapez le nom de la crèche', 'أعد كتابة اسم الحضانة', 'Retype the crèche name')) ?>" size="18" autocomplete="off"><button class="btn small danger">↩ <?= e(rx('Restaurer', 'استعادة', 'Restore')) ?></button></form><?php endif; ?></td></tr>
 <?php endforeach; if (!$bkRows) echo '<tr><td class="muted">' . e(t('none')) . '</td></tr>'; ?></table></div>
-<?php if (!$bkDemo): ?>
-<h3><?= e(rx('Importer un fichier de sauvegarde', 'استيراد ملف نسخة احتياطية', 'Import a backup file')) ?></h3>
-<form method="post" enctype="multipart/form-data" class="card row"><?= csrf_field() ?><input type="hidden" name="act" value="bk_upload"><input type="file" name="file" accept=".zip" required><button class="btn"><?= e(rx('Importer', 'استيراد', 'Import')) ?></button>
-  <p class="muted"><?= e(rx('Seul un fichier téléchargé depuis cette crèche est accepté. Ensuite, restaurez-le dans la liste ci-dessus.', 'يُقبل فقط ملف تم تنزيله من هذه الحضانة. ثم استعده من القائمة أعلاه.', 'Only a file downloaded from this crèche is accepted. Then restore it from the list above.')) ?></p></form>
-<h3><?= e(rx('Effacer toutes les données', 'مسح جميع البيانات', 'Erase all data')) ?></h3>
-<form method="post" class="card"><?= csrf_field() ?><input type="hidden" name="act" value="bk_wipe">
-  <p class="muted"><?= e(rx("Supprime enfants, parents, présences, paiements, messages, photos et personnel. Votre compte, les réglages et les sections sont conservés. Une copie de sécurité est faite avant.", 'يحذف الأطفال والأولياء والحضور والمدفوعات والرسائل والصور والموظفين. يُحتفظ بحسابكم والإعدادات والأقسام. تُنشأ نسخة أمان قبل ذلك.', 'Deletes children, parents, attendance, payments, messages, photos and staff. Your account, settings and sections are kept. A safety copy is made first.')) ?></p>
-  <p class="row"><input name="confirm" placeholder="EFFACER" class="ltr" size="11" autocomplete="off"><button class="btn danger"><?= e(rx('Tout effacer', 'مسح الكل', 'Erase everything')) ?></button></p></form>
-<?php endif; ?>
 </div>
