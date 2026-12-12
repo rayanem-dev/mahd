@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.18",
+   "date": "2026-12-12",
+   "fr": [
+    "Le bouton « Installer » reste visible tant que l'application n'est pas installée, avec l'indication du menu du navigateur si besoin."
+   ],
+   "en": [
+    "The “Install” button stays visible until the app is installed, with a pointer to the browser menu when needed."
+   ],
+   "ar": [
+    "يبقى زر «تثبيت» ظاهرا ما دام التطبيق غير مثبّت، مع إرشاد إلى قائمة المتصفح عند الحاجة."
+   ]
+  },
+  {
    "version": "2026.12.17.17",
    "date": "2026-12-09",
    "fr": [
