@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.20",
+   "date": "2026-12-12",
+   "fr": [
+    "Fiabilité des sauvegardes améliorée : la liste de vos sauvegardes s'affiche de façon plus sûre."
+   ],
+   "en": [
+    "Backups made more reliable: the list of your backups is now displayed more safely."
+   ],
+   "ar": [
+    "تحسين موثوقية النسخ الاحتياطية: قائمة نسخكم تُعرض الآن بشكل أكثر أمانا."
+   ]
+  },
+  {
    "version": "2026.12.17.19",
    "date": "2026-12-12",
    "fr": [

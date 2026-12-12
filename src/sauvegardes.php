@@ -48,8 +48,12 @@ final class Sauvegardes {
     public static function version(): string { return self::h()->version(); }
 
     // ----- espaces -----
-    public static function espaces(): array { return self::h()->espaces(); }
-    private static function espace(string $code): array { $e = self::espaces()[strtoupper($code)] ?? null; if (!$e) throw new SauvegardesErreur('Espace introuvable'); return $e; }
+    /** Espaces de l'application, clés ET codes toujours en chaîne (PHP convertit une clé « 1 » en entier : « 1 », « 007 » doivent rester des chaînes). */
+    public static function espaces(): array {
+        $o = []; foreach (self::h()->espaces() as $code => $e) { $c = (string)($e['code'] ?? $code); $e['code'] = $c; $o[$c] = $e; }
+        return $o;
+    }
+    private static function espace(string $code): array { $e = self::espaces()[strtoupper((string)$code)] ?? null; if (!$e) throw new SauvegardesErreur('Espace introuvable'); return $e; }
 
     // ----- stockage et chiffrement -----
     public static function racine(): string {
@@ -140,7 +144,7 @@ final class Sauvegardes {
     /** Sauvegardes d'un espace (ou de tous si null), avec ce que la rotation en garde. */
     public static function lister(?string $espace = null): array {
         $out = []; foreach (self::espaces() as $code => $e) {
-            if ($espace !== null && strtoupper($espace) !== $code) continue;
+            $code = (string)$code; if ($espace !== null && strtoupper((string)$espace) !== $code) continue;
             $metas = self::metas($code); $g = self::gardes($metas);
             foreach ($metas as $m) $out[] = self::publique($m, $g[$m['id']] ?? '');
         }
@@ -149,7 +153,7 @@ final class Sauvegardes {
     }
     /** Dernière sauvegarde « auto » réussie la plus ancienne parmi les espaces (alerte de la console : un espace sans sauvegarde récente). */
     public static function derniereOk(): ?string {
-        $min = null; foreach (self::espaces() as $code => $e) { $d = null; foreach (self::metas($code) as $m) if ($m['type'] === 'auto' && $m['statut'] === 'ok') { $d = $m['date']; break; } if ($d === null) return null; if ($min === null || $d < $min) $min = $d; }
+        $min = null; foreach (self::espaces() as $code => $e) { $code = (string)$code; $d = null; foreach (self::metas($code) as $m) if ($m['type'] === 'auto' && $m['statut'] === 'ok') { $d = $m['date']; break; } if ($d === null) return null; if ($min === null || $d < $min) $min = $d; }
         return $min;
     }
     /** Prochaine sauvegarde programmée par la console : minuit, heure d'Alger. */
@@ -186,7 +190,7 @@ final class Sauvegardes {
     }
     public static function trouver(string $id): array {
         if (!preg_match('/^S\d{14}[a-f0-9]{8}$/', $id)) throw new SauvegardesErreur('Sauvegarde introuvable', 'INTROUVABLE');
-        foreach (array_keys(self::espaces()) as $code) foreach (self::metas($code) as $m) if ($m['id'] === $id) return $m;
+        foreach (array_keys(self::espaces()) as $code) foreach (self::metas((string)$code) as $m) if ($m['id'] === $id) return $m;
         throw new SauvegardesErreur('Sauvegarde introuvable', 'INTROUVABLE');
     }
     public static function supprimer(string $id, string $espaceAttendu): void {

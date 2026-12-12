@@ -119,6 +119,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Sauvegardes de la console JawlaDev (2026.12.17.19)** : cœur `src/sauvegardes.php` (copie exacte de `lib/sauvegardes` 3.0.0, format Sijil 3.69.0, ne pas modifier) + adaptateur `src/sauvegardes_mahd.php` (un espace = une crèche, code = son numéro ; `ADMIN` = éditeur, portée `editeur`, réglages `ms_config` seulement ; démo exclue ; contenu d'une crèche = le zip de `backup_scope.php`, chiffré AES-256-GCM dans `storage/sauvegardes/<ESPACE>/`, clé `backup_key` / `MAHD_BACKUP_KEY` sinon `.cle` générée). Routes signées dans `src/jawla_admin.php` (même HMAC/Idem que le reste) : `GET /sauvegardes`, `POST /sauvegarde`, `GET /sauvegardes/<id>/fichier`, `GET /telechargement/<jeton>` (non signée, usage unique, 5 min), `POST /restauration`. **Aucun programmateur dans l'application** : la console lance la sauvegarde chaque nuit à 00 h (Alger). Réglages › Sauvegardes (direction) : liste, sauvegarde manuelle, téléchargement `.sbk`, restauration de SA crèche en retapant son nom ; plus d'import libre ni d'effacement. Ancienne sauvegarde nocturne (`cron.php`/`backup-cron.php`) et panneau éditeur de Clients **conservés** tant que la console n'a pas confirmé son fonctionnement. Prérequis : `jawla_admin_key` (ou `JAWLA_ADMIN_KEY`) configurée sur l'hébergement.
 
+- Cœur `src/sauvegardes.php` recopié de lib 3.0.2 (codes d'espace numériques corrigés) ; contournement de l'écran Sauvegardes retiré (2026.12.17.20).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
