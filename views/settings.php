@@ -130,7 +130,7 @@ $c = creche();
 </div><?php endif; ?>
 
 <div data-stab="backup"<?= $tab === 'backup' ? '' : ' hidden' ?>><?php
-  $bkRows = array_values(array_filter(Sauvegardes::lister(), fn($x) => (string)$x['espace'] === (string)cid())); $bkDemo = bk_is_demo(cid()); $bkNom = (string)(bk_creche_row(cid())['name'] ?? ''); $bkFmt = fn(int $n) => $n >= 1048576 ? round($n / 1048576, 1) . ' Mo' : max(1, (int)round($n / 1024)) . ' Ko';
+  $bkRows = Sauvegardes::lister((string)cid()); $bkDemo = bk_is_demo(cid()); $bkNom = (string)(bk_creche_row(cid())['name'] ?? ''); $bkFmt = fn(int $n) => $n >= 1048576 ? round($n / 1048576, 1) . ' Mo' : max(1, (int)round($n / 1024)) . ' Ko';
   $bkType = ['auto' => rx('Nuit (automatique)', 'ليلية (تلقائية)', 'Nightly (automatic)'), 'manuelle' => rx('Manuelle', 'يدوية', 'Manual'), 'avant_restauration' => rx('Avant restauration', 'قبل الاستعادة', 'Before restore')];
   $bkLast = null; foreach ($bkRows as $b) if ($b['type'] === 'auto') { $bkLast = $b['date']; break; } ?>
 <h3><?= e(rx('Sauvegardes de ' . $bkNom, 'النسخ الاحتياطية لـ ' . $bkNom, 'Backups of ' . $bkNom)) ?></h3>
