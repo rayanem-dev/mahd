@@ -44,8 +44,8 @@ T = {
           'relance': ("Did you get a chance to try Mahd?", "I'm following up about Mahd, our daycare management software.", ["The demo is free and opens in one click","You can test QR-code attendance and payments with sample data","I'm available to answer your questions"], "Would you like me to present the tool or prepare a demonstration for your organisation?"),
           'court': ("Short message (WhatsApp / SMS)", "", [], "")},
    short="Hello, I'd like to introduce Mahd, daycare management software: children's files, QR-code attendance, payments, messages to parents. Free trial in one click, no account: " + URL),
- 'ar': dict(sig="مع أطيب التحيات،<br><b>JawlaDev</b>", btn="جرّب النسخة التجريبية المجانية", pre="أهم النقاط", greet="السلام عليكم،", stop="إن لم ترغبوا في تلقي رسائل أخرى فأجيبوا بكلمة STOP.",
-   kinds={'premier': ("تسيير حضانتكم بطريقة أبسط", "أتواصل معكم لأن مهد يمكنه توفير وقتكم كل يوم في الحضانة.", ["ملف كامل لكل طفل : الأولياء، الحساسية، التلقيحات، الوثائق","الحضور برمز QR : مسح واحد عند الباب فيُسجَّل الدخول والخروج","مدفوعات متابَعة ووعود دفع وتذكير بنقرة واحدة","رسائل للأولياء جاهزة للإرسال عبر واتساب","فضاء للأولياء : الحضور والاشتراكات والوصولات على هاتفهم","صور تُشارك بموافقة الأولياء","بالعربية والفرنسية والإنجليزية، على الحاسوب والهاتف"], "أقترح عليكم تجربة مجانية : تُفتح النسخة التجريبية بنقرة واحدة دون تسجيل وببيانات وهمية."),
+ 'ar': dict(sig="مع أطيب التحيات،<br><b>JawlaDev</b>", btn="جرّبوا مهد مجانًا", pre="ما يقدّمه مهد", greet="السلام عليكم،", stop="إن لم ترغبوا في تلقي رسائل أخرى فأجيبوا بكلمة STOP.",
+   kinds={'premier': ("مهد: وفّروا وقتكم كل يوم في الحضانة", "أتواصل معكم لأن مهد يجمع الحضور والمدفوعات وملفات الأطفال في مكان واحد، فيوفّر وقتكم كل يوم.", ["ملف كامل لكل طفل: الأولياء، الحساسية، التلقيحات، الوثائق","تسجيل الدخول والخروج بمسح رمز QR عند الباب","متابعة المدفوعات وتذكير الأولياء بنقرة واحدة، مع رسائل جاهزة عبر واتساب","فضاء للأولياء على هاتفهم: الحضور والاشتراكات والوصولات"], "تُفتح النسخة التجريبية بنقرة واحدة، دون تسجيل، وببيانات وهمية. هل تريدون تجربته ببيانات حضانتكم؟ أجيبوا على هذه الرسالة وسنرسل لكم حسابًا خاصًا."),
           'direction': ("للإدارة : رؤية الحضانة كلها في لمحة", "يمنح مهد الإدارة رؤية واضحة لليوم وللمالية.", ["لوحة قيادة : الحاضرون، غير المدفوع، المحصَّل هذا الشهر","الطاقة حسب القسم وتنبيه عند كثرة الأطفال لكل مربية","تنبيهات طبية للأطفال الحاضرين وتلقيحات متأخرة","تقرير يومي يُرسل بالبريد الإلكتروني إلى الإدارة","مصاريف ونتيجة الشهر و20 تقريرا بصيغة Excel وPDF","شخص واحد = دخول واحد بصلاحيات يحددها المدير، وبياناتكم تبقى محمية"], "يسعدني أن أقدّم لكم مهد في دقائق، أو يمكنكم تجربته بأنفسكم مجانا."),
           'relance': ("هل تمكّنتم من تجربة مهد؟", "أعود إليكم بخصوص مهد، برنامج تسيير الحضانات.", ["النسخة التجريبية مجانية وتُفتح بنقرة واحدة","يمكنكم تجربة الحضور برمز QR والمدفوعات ببيانات وهمية","أنا رهن إشارتكم للإجابة عن أسئلتكم"], "هل تودون أن أقدّم لكم الأداة أو أن أحضّر عرضا خاصا بمؤسستكم؟"),
           'court': ("رسالة قصيرة (واتساب / SMS)", "", [], "")},
@@ -67,6 +67,6 @@ for lg, t in T.items():
 <p>{e(close)}</p>
 <p style="text-align:center;margin:22px 0"><a href="{URL}" style="background:{BLUE};color:#fff;text-decoration:none;padding:13px 26px;border-radius:10px;font-weight:bold;display:inline-block">{e(t['btn'])}</a></p>
 <p>{t['sig']}<br><a href="mailto:{MAIL}" style="color:{BLUE}">{MAIL}</a> · <a href="{VITRINE}" style="color:{BLUE}">jawladev.com</a></p>
-<p style="font-size:12px;color:#7a8794;border-top:1px solid #e3e9f0;padding-top:10px">{e(t['stop'])}</p></div></div></body></html>"""
+<!--docs--><p style="font-size:12px;color:#7a8794;border-top:1px solid #e3e9f0;padding-top:10px">{e(t['stop'])}</p></div></div></body></html>"""
         open(f"{K}/emails/{kind}-{lg}.html", 'w', encoding='utf8').write(h)
 print('ok')
