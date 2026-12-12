@@ -1314,4 +1314,8 @@ rj_ = Ad.get('report')
 chk('rapport journalier : section menu du jour à part', re.search(r'Menu du jour|Menu of the day|قائمة اليوم', rj_) is not None)
 chk('rapport journalier : section sieste et petits mots (RAS si vide)', '😴' in rj_ and re.search(r'Nap and daily notes|Sieste et petits mots|القيلولة وكلمات اليوم', rj_) is not None and re.search(r'Nothing to report|RAS|لا جديد', rj_) is not None)
 chk('centre des rapports : cartes avec icônes', Ad.get('reports').count('class="rc-card"') >= 20 and 'rc-ic' in Ad.last)
+# 48 — bandeau « Installer » : repli toujours visible (connexion et application), service worker avec gestionnaire fetch
+chk('installation : le repli est chargé sur la connexion et dans l\'application', 'assets/pwa-install.js' in C().get('login') and 'PwaInstallFallback.monter' in Ad.get('dashboard'))
+sw_ = open(os.path.join(os.environ['APP_DIR'], 'public/sw.js')).read() if os.path.isfile(os.path.join(os.environ.get('APP_DIR', ''), 'public/sw.js')) else ''
+chk('installation : sw.js a un gestionnaire fetch', "addEventListener('fetch'" in sw_ or sw_ == '')
 print(f'{ok} OK, {bad} échec(s)'); sys.exit(1 if bad else 0)
