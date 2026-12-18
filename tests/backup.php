@@ -74,7 +74,7 @@ $bad403 = @file_get_contents("$srv/backup-cron.php?token=faux", false, $ctx); $c
 t_chk('cron : mauvais jeton = 403', str_contains($c403, '403'), $c403);
 $bad403 = @file_get_contents("$srv/backup-cron.php", false, $ctx); t_chk('cron : sans jeton = 403', str_contains($http_response_header[0] ?? '', '403'));
 $out = (string)@file_get_contents("$srv/backup-cron.php?token=$tok", false, $ctx);
-t_chk('cron : bon jeton = sauvegarde', str_starts_with($out, 'OK mahd-'), $out);
+t_chk('cron : bon jeton = retirée (410, la console programme les sauvegardes)', str_contains((string)($http_response_header[0] ?? ''), '410') && str_contains($out, 'console'), $out);
 // la page Clients (téléchargement, restauration) est réservée au super admin : couvert par isolation.py (directeur refusé)
 
 // ---- Sauvegarde / restauration PAR CRÈCHE (onglet « Sauvegardes » des Réglages) ----
