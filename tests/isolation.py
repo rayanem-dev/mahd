@@ -1238,6 +1238,9 @@ c_, r_ = jdp(RP, {'id': fa_, 'espace': str(a['cid']), 'confirme': nomA}, idem='c
 chk('console : restauration normale -> 200 avec la copie « avant »', c_ == 200 and r_['ok'] and r_['restauration']['avant'].startswith('S') and sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={a['cid']}") == nPay and sql(f"SELECT COUNT(*) FROM payments WHERE creche_id={cidB}") == nBpay and sql(f"SELECT COUNT(*) FROM children WHERE creche_id={cidB}") == nB, str(r_))
 chk('console : la copie « avant_restauration » est listée', any(x_['id'] == r_['restauration']['avant'] and x_['type'] == 'avant_restauration' for x_ in lst()['sauvegardes']) if c_ == 200 else False)
 c_, r_ = jdp(RP, {'id': eid_, 'espace': 'ADMIN', 'confirme': 'editeur'}); chk('console : restauration de l\'éditeur dans l\'éditeur -> 200', c_ == 200, str(r_))
+n0_ = {x_['espace'] for x_ in lst()['sauvegardes']}; c_, r_ = jdp(SP, {'espace': 'tous', 'type': 'manuelle'})
+exp_ = {'ADMIN', str(a['cid']), str(cidB)}; got_ = {x_['espace'] for x_ in r_.get('sauvegardes', [])}
+chk('console : « tous » en manuelle sauvegarde l\'éditeur ET toutes les crèches (hors démo)', c_ == 200 and exp_ <= got_ and not r_.get('echecs') and sql("SELECT creche_id FROM users WHERE email='demo'") not in got_, str(r_)[:400])
 # 41 — logo d'une crèche sans code : affiché (identifiée par son numéro) ; une autre crèche ne peut pas l'obtenir par numéro si elle a un code
 _slugA = sql(f"SELECT slug FROM creches WHERE id={a['cid']}"); _lg = 'feedface' * 4
 os.makedirs(os.path.join(os.environ['APP_DIR'], 'storage/logos', str(a['cid'])), exist_ok=True)

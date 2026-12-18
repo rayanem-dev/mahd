@@ -29,7 +29,7 @@ if (($GLOBALS['cfg']['csp'] ?? true) !== false && !headers_sent() && PHP_SAPI !=
 require __DIR__ . '/lang.php';
 
 /** Version publiée : doit être identique à public/version.json (contrôlé par tests/smoke.php). Format AAAA.MM.JJ.n */
-const APP_VERSION = '2026.12.17.20';
+const APP_VERSION = '2026.12.17.21';
 
 /* ---------- Base de données ---------- */
 function db(): PDO

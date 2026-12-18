@@ -121,6 +121,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - Cœur `src/sauvegardes.php` recopié de lib 3.0.2 (codes d'espace numériques corrigés) ; contournement de l'écran Sauvegardes retiré (2026.12.17.20).
 
+- Sauvegarde nocturne historique retirée (2026.12.17.21) sur confirmation de la console (cron actif, minuit validé) : `cron.php` n'envoie plus que les rapports, `backup-cron.php` répond 410. Test ajouté : `POST /sauvegarde {espace:"tous", type:"manuelle"}` sauvegarde l'éditeur et toutes les crèches. Le panneau éditeur de Clients (sauvegarde complète manuelle) est conservé.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

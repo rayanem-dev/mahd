@@ -1,13 +1,4 @@
 <?php
 declare(strict_types=1);
-/* Sauvegarde automatique : à appeler chaque jour par la tâche planifiée (cron) de l'hébergeur.
-   Adresse : https://<site>/backup-cron.php?token=<jeton> (le jeton est affiché dans Clients → Sauvegardes). */
-require __DIR__ . '/../src/bootstrap.php';
-header('Content-Type: text/plain; charset=utf-8');
-$tok = backup_token();
-if ($tok === '' || !hash_equals($tok, (string)($_GET['token'] ?? ''))) { http_response_code(403); exit("403\n"); }
-try {
-    $f = backup_create(db(), 'auto');
-    $pruned = bk_purge();
-    echo 'OK ' . basename($f) . ' (' . round(filesize($f) / 1024) . " Ko), purgées : $pruned\n";
-} catch (Throwable $e) { http_response_code(500); echo 'ERREUR ' . $e->getMessage() . "\n"; }
+/* Ancienne sauvegarde automatique : retirée. Les sauvegardes sont maintenant programmées par la console JawlaDev (chaque nuit à minuit, heure d'Alger). */
+http_response_code(410); header('Content-Type: text/plain; charset=utf-8'); echo "410 : sauvegardes programmées par la console JawlaDev\n";
