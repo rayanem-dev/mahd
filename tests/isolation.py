@@ -332,7 +332,7 @@ out = cron(); chk('cron : pas de double envoi le même jour', len(FakeSmtp.mails
 sql(f"UPDATE settings SET v='0' WHERE creche_id={a['cid']} AND k='report_days'"); sql("DELETE FROM report_log")
 dow = int(sql("SELECT DAYOFWEEK(NOW() + INTERVAL 1 HOUR) - 1")); sql(f"UPDATE settings SET v='{(dow + 1) % 7}' WHERE creche_id={a['cid']} AND k='report_days'")
 FakeSmtp.mails.clear(); out = cron(); chk('cron : jour non choisi → rien', not FakeSmtp.mails, out)
-chk('cron : sauvegarde quotidienne créée', 'sauvegarde : mahd-' in out or len(__import__('glob').glob(os.path.join(os.environ.get('APP_DIR', '.'), 'storage', 'backups', '*-auto.zip'))) >= 1, out)
+chk('cron : plus de sauvegarde interne (programmée par la console)', 'sauvegarde' not in out and not __import__('glob').glob(os.path.join(os.environ.get('APP_DIR', '.'), 'storage', 'backups', '*-auto.zip')), out)
 
 # ---- 10. reçu de paiement (partiel / soldé), lien public, envoi au parent, recherche instantanée
 Anon = C(); sql(f"DELETE FROM payments WHERE child_id={jid}"); FakeSmtp.mails.clear(); sql("DELETE FROM messages WHERE kind='paid'"); sql(f"UPDATE settings SET v='1' WHERE creche_id={a['cid']} AND k='tpl_paid_on'")
