@@ -72,3 +72,4 @@
 - 2026-12-12 : bandeau Installer avec repli toujours visible (brique boutoninstaller inchangée + pwa-install.js) ; sauvegardes multisites de la console JawlaDev suspendues jusqu'à l'annonce « lib sauvegardes alignée sur Sijil » (décision du propriétaire).
 - 2026-12-12 : sauvegardes = règle commune JawlaDev (cœur lib copié tel quel, planification par la console, aucune restauration croisée entreprise ↔ éditeur) ; l'écran client perd l'import libre et l'effacement total ; l'ancienne sauvegarde nocturne reste active jusqu'à confirmation de la console.
 - 2026-12-12 : cœur sauvegardes aligné sur lib 3.0.2 (copie exacte, sans contournement).
+- 2026-12-18 : la sauvegarde nocturne interne est retirée, la console JawlaDev programme tout (confirmée en service).

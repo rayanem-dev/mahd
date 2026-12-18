@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.21",
+   "date": "2026-12-18",
+   "fr": [
+    "Les sauvegardes automatiques de la nuit sont désormais gérées par JawlaDev, à minuit."
+   ],
+   "en": [
+    "Nightly automatic backups are now handled by JawlaDev, at midnight."
+   ],
+   "ar": [
+    "أصبحت النسخ الاحتياطية التلقائية الليلية تُدار الآن من طرف JawlaDev عند منتصف الليل."
+   ]
+  },
+  {
    "version": "2026.12.17.20",
    "date": "2026-12-12",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "إرسال بيانات الدخول لكل الموظفات دفعة واحدة."
-   ]
-  },
-  {
-   "version": "2026.12.16.2",
-   "date": "2026-12-04",
-   "fr": [
-    "Envoi groupé des accès aux parents ; la session se ferme quand le mot de passe change."
-   ],
-   "en": [
-    "Send access to all parents in one go; sessions close when a password changes."
-   ],
-   "ar": [
-    "إرسال بيانات الدخول لكل الأولياء دفعة واحدة؛ وتُغلق الجلسة عند تغيير كلمة السر."
    ]
   }
  ]
