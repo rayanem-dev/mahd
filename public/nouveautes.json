@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.23",
+   "date": "2026-12-19",
+   "fr": [
+    "Le bouton « Installer » devient une pastille avec l'icône de Mahd : un clic suffit, avec une explication si votre navigateur demande une étape."
+   ],
+   "en": [
+    "The “Install” button is now a pill with the Mahd icon: one click is enough, with a hint if your browser needs an extra step."
+   ],
+   "ar": [
+    "أصبح زر «تثبيت» شارة تحمل أيقونة مهد: نقرة واحدة تكفي، مع إرشاد إذا احتاج متصفحكم إلى خطوة إضافية."
+   ]
+  },
+  {
    "version": "2026.12.17.22",
    "date": "2026-12-19",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "الإعدادات مرتّبة في تبويبات، وأسهل في التصفّح."
-   ]
-  },
-  {
-   "version": "2026.12.16.5",
-   "date": "2026-12-04",
-   "fr": [
-    "Consentement photo reformulé et pied de page arabe amélioré."
-   ],
-   "en": [
-    "Photo consent reworded and Arabic footer improved."
-   ],
-   "ar": [
-    "صياغة جديدة لموافقة الصور وتحسين تذييل الصفحة بالعربية."
    ]
   }
  ]
