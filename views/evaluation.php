@@ -11,6 +11,7 @@ $old = static fn(string $k): string => $err !== '' ? e((string)($_POST[$k] ?? ''
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mahd — <?= e(t('ms_eval_title')) ?></title><?= chrome_head() ?></head>
 <body class="auth"><form method="post" class="card auth-card">
+<span id="install" class="auth-install"></span>
 <img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() === 'ar' ? 'ar' : 'fr' ?>.png" alt="Mahd">
 <h2><?= e(t('ms_eval_title')) ?></h2>
 <?php if ($ok): ?>
@@ -31,4 +32,4 @@ $old = static fn(string $k): string => $err !== '' ? e((string)($_POST[$k] ?? ''
   <a class="btn" href="<?= e(url('login')) ?>"><?= e(t('back')) ?></a>
 <?php endif; ?>
 <p class="muted center small"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></p>
-</form><?= chrome_foot(false) ?></body></html>
+</form><?= chrome_foot() ?></body></html>

@@ -12,6 +12,7 @@ $GLOBALS['brand_creche'] = $brandC = $a ? row('SELECT * FROM creches WHERE id=?'
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Mahd — <?= e(t('pt_title')) ?></title><?= chrome_head() ?></head>
 <body class="auth"><form method="post" class="card auth-card">
+<span id="install" class="auth-install"></span>
 <?= brand_logo_img($brandC, '<img class="logo-login" src="' . e($GLOBALS['cfg']['base_url'] ?? '') . '/assets/logo-' . (lang() === 'ar' ? 'ar' : 'fr') . '.png" alt="Mahd">') ?>
 <h2><?= e(t('pt_title')) ?></h2>
 <?php if ($done): ?>
@@ -26,4 +27,4 @@ $GLOBALS['brand_creche'] = $brandC = $a ? row('SELECT * FROM creches WHERE id=?'
   <label><?= e(t('pw_repeat')) ?><input type="password" name="password2" minlength="8" autocomplete="new-password" required></label>
   <button class="btn primary"><?= e(t('save')) ?></button>
 <?php endif; ?>
-<?= brand_powered_html() ?></form><?= chrome_foot(false) ?></body></html>
+<?= brand_powered_html() ?></form><?= chrome_foot() ?></body></html>
