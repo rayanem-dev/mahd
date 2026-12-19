@@ -125,6 +125,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - Bandeau « Installer » aussi sur les pages publiques (2026.12.17.22) : mot de passe oublié / réinitialisation, demande d'évaluation, invitation du portail parent, mentions légales (décision du propriétaire, via la session JawlaDev). Pas sur la page de licence suspendue ni dans le portail parent connecté.
 
+- **Pastille « Installer » (2026.12.17.23)** : `public/assets/boutoninstaller.js` = copie exacte de lib `boutoninstaller` 1.2.0 (pastille avec l'icône `icon-192.png`, infobulles iPhone / autres navigateurs) ; le repli maison `pwa-install.js` est supprimé. Montée via `chrome_foot()` sur la connexion, les pages publiques et l'application ; la langue est imposée par le serveur (rechargement), donc pas d'appel à `maj`.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

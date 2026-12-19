@@ -43,7 +43,7 @@ function chrome_foot(bool $install = true): string
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
     $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script>';
-    if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script><script src="' . asset_url('assets/pwa-install.js') . '"></script>';
+    if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script>';
     $h .= '<script nonce="' . csp_nonce() . '">(function(){var C=' . $j . ';'
         . 'BasDePage.monter({nom:"Mahd",version:C.version,comparer:{urlSite:C.versionUrl},'
         . 'copyright:C.copy,copyrightLien:{texte:"JawlaDev",href:"https://jawladev.com"},'
@@ -53,6 +53,6 @@ function chrome_foot(bool $install = true): string
         . 't:function(s){return C.labels[s]||s;},'
         . 'surLangue:function(c){if(c!==C.lang){var u=new URL(location.href);u.searchParams.set("lang",c);location.href=u.toString();}}});'
         . 'BasDePage.langue(C.lang);';   // le serveur reste maître de la langue
-    if ($install) $h .= 'BoutonInstaller.monter({cible:"#install",langue:C.lang,serviceWorker:"' . e($base) . '/sw.js"});PwaInstallFallback.monter({cible:"#install",langue:C.lang});';
+    if ($install) $h .= 'BoutonInstaller.monter({cible:"#install",icone:"' . e($base) . '/icon-192.png",langue:C.lang,serviceWorker:"' . e($base) . '/sw.js"});';
     return $h . '})();</script>';
 }
