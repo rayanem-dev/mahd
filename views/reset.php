@@ -11,6 +11,7 @@ if (is_post() && $u) {
 <html lang="<?= lang() ?>" dir="<?= dir_attr() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mahd — <?= e(t('pw_new')) ?></title><?= chrome_head() ?></head>
 <body class="auth"><form method="post" class="card auth-card">
+<span id="install" class="auth-install"></span>
 <img class="logo-login" src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/logo-<?= lang() === 'ar' ? 'ar' : 'fr' ?>.png" alt="Mahd">
 <h2><?= e(t('pw_new')) ?></h2>
 <?php if ($done): ?>
@@ -27,4 +28,4 @@ if (is_post() && $u) {
   <label><?= e(t('pw_repeat')) ?><input type="password" name="password2" minlength="8" autocomplete="new-password" required></label>
   <button class="btn primary"><?= e(t('save')) ?></button>
 <?php endif; ?>
-</form><?= chrome_foot(false) ?></body></html>
+</form><?= chrome_foot() ?></body></html>

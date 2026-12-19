@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.22",
+   "date": "2026-12-19",
+   "fr": [
+    "Le bouton « Installer l'application » apparaît aussi sur les pages sans connexion (mot de passe oublié, demande d'évaluation, mentions légales)."
+   ],
+   "en": [
+    "The “Install the app” button now also appears on pages that do not need a login (forgotten password, evaluation request, legal notices)."
+   ],
+   "ar": [
+    "يظهر زر «تثبيت التطبيق» الآن أيضا في الصفحات التي لا تتطلب تسجيل الدخول (نسيت كلمة المرور، طلب التقييم، الإشعارات القانونية)."
+   ]
+  },
+  {
    "version": "2026.12.17.21",
    "date": "2026-12-18",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "صياغة جديدة لموافقة الصور وتحسين تذييل الصفحة بالعربية."
-   ]
-  },
-  {
-   "version": "2026.12.16.3",
-   "date": "2026-12-04",
-   "fr": [
-    "Envoi groupé des accès au personnel en un seul geste."
-   ],
-   "en": [
-    "Send sign-in access to all staff in one go."
-   ],
-   "ar": [
-    "إرسال بيانات الدخول لكل الموظفات دفعة واحدة."
    ]
   }
  ]

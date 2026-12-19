@@ -123,6 +123,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - Sauvegarde nocturne historique retirée (2026.12.17.21) sur confirmation de la console (cron actif, minuit validé) : `cron.php` n'envoie plus que les rapports, `backup-cron.php` répond 410. Test ajouté : `POST /sauvegarde {espace:"tous", type:"manuelle"}` sauvegarde l'éditeur et toutes les crèches. Le panneau éditeur de Clients (sauvegarde complète manuelle) est conservé.
 
+- Bandeau « Installer » aussi sur les pages publiques (2026.12.17.22) : mot de passe oublié / réinitialisation, demande d'évaluation, invitation du portail parent, mentions légales (décision du propriétaire, via la session JawlaDev). Pas sur la page de licence suspendue ni dans le portail parent connecté.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
