@@ -127,6 +127,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Pastille « Installer » (2026.12.17.23)** : `public/assets/boutoninstaller.js` = copie exacte de lib `boutoninstaller` 1.2.0 (pastille avec l'icône `icon-192.png`, infobulles iPhone / autres navigateurs) ; le repli maison `pwa-install.js` est supprimé. Montée via `chrome_foot()` sur la connexion, les pages publiques et l'application ; la langue est imposée par le serveur (rechargement), donc pas d'appel à `maj`.
 
+- **Thème saisonnier (2026.12.17.24)** : `public/assets/themedynamique.js` / `.css` = copie exacte de lib `themedynamique` 1.0.0 (b3c0897). Monté par `chrome_foot($install, $mode)` : `accueil` (connexion, pages publiques), `travail` (écrans connectés et portail parent, guirlande sur `.top`) ; couleurs `--pri` / `--acc`, langue de l'application. Aperçu : `?decor=ramadan`. Interrupteur facultatif : créer `themedynamique.json` à la racine du site sur l'hébergement (`{"actif":false}` pour couper) ; il n'est pas dans le dépôt, donc jamais écrasé par le déploiement (absent = actif).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

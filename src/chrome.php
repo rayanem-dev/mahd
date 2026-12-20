@@ -9,7 +9,7 @@ function chrome_head(): string
     $bc = $GLOBALS['brand_creche'] ?? ((function_exists('user') && user()) ? creche() : null);
     return '<link rel="icon" href="' . asset_url('assets/favicon.png') . '"><link rel="manifest" href="' . asset_url('manifest.json') . '">'
         . '<link rel="apple-touch-icon" href="' . asset_url('apple-touch-icon.png') . '"><meta name="theme-color" content="' . cr_pri_of(cr_color($GLOBALS['brand_creche'] ?? null)) . '">'
-        . '<link rel="stylesheet" href="' . asset_url('assets/app.css') . '">' . brand_css($bc);  // après la feuille de style : la couleur de marque doit la surcharger
+        . '<link rel="stylesheet" href="' . asset_url('assets/app.css') . '"><link rel="stylesheet" href="' . asset_url('assets/themedynamique.css') . '">' . brand_css($bc);  // après la feuille de style : la couleur de marque doit la surcharger
 }
 
 /** Bulle WhatsApp (aide de l'éditeur) : seulement si un numéro est réglé (Clients → réglages de l'éditeur). */
@@ -27,7 +27,7 @@ function wa_bubble(): string
 }
 
 /** Scripts de bas de page. $install = true : bouton « Installer » dans l'élément #install. */
-function chrome_foot(bool $install = true): string
+function chrome_foot(bool $install = true, string $themeMode = 'accueil'): string
 {
     $L = lang();
     $base = $GLOBALS['cfg']['base_url'] ?? '';
@@ -42,7 +42,7 @@ function chrome_foot(bool $install = true): string
         'privacy' => [t('privacy'), url('confidentialite')], 'terms' => [t('terms'), url('conditions')],
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-    $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script>';
+    $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script><script src="' . asset_url('assets/themedynamique.js') . '"></script>';
     if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script>';
     $h .= '<script nonce="' . csp_nonce() . '">(function(){var C=' . $j . ';'
         . 'BasDePage.monter({nom:"Mahd",version:C.version,comparer:{urlSite:C.versionUrl},'
@@ -54,5 +54,6 @@ function chrome_foot(bool $install = true): string
         . 'surLangue:function(c){if(c!==C.lang){var u=new URL(location.href);u.searchParams.set("lang",c);location.href=u.toString();}}});'
         . 'BasDePage.langue(C.lang);';   // le serveur reste maître de la langue
     if ($install) $h .= 'BoutonInstaller.monter({cible:"#install",icone:"' . e($base) . '/icon-192.png",langue:C.lang,serviceWorker:"' . e($base) . '/sw.js"});';
+    $h .= 'ThemeDynamique.monter({langue:C.lang,mode:"' . ($themeMode === 'travail' ? 'travail' : 'accueil') . '"' . ($themeMode === 'travail' ? ',entete:".top"' : '') . ',theme:{a:"var(--pri)",b:"var(--acc)"}});';   // thème saisonnier (brique lib themedynamique) : interrupteur facultatif themedynamique.json à la racine
     return $h . '})();</script>';
 }
