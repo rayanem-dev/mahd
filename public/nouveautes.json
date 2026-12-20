@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.25",
+   "date": "2026-12-20",
+   "fr": [
+    "Le décor de saison est un peu plus visible dans l'application : un petit mot de vœux et une neige très légère pendant les fêtes."
+   ],
+   "en": [
+    "The seasonal decoration is a little more visible inside the app: a short greeting and very light snow during holidays."
+   ],
+   "ar": [
+    "أصبح الديكور الموسمي أوضح قليلا داخل التطبيق: كلمة تهنئة قصيرة وثلج خفيف جدا في المناسبات."
+   ]
+  },
+  {
    "version": "2026.12.17.24",
    "date": "2026-12-20",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "صفحة الدخول أوسع على الهاتف، وزرّ «تثبيت» في الأعلى."
-   ]
-  },
-  {
-   "version": "2026.12.17.5",
-   "date": "2026-12-07",
-   "fr": [
-    "Le directeur peut télécharger et restaurer une copie de sa crèche depuis les Réglages."
-   ],
-   "en": [
-    "The director can download and restore a copy of the nursery from Settings."
-   ],
-   "ar": [
-    "يمكن للمديرة تنزيل نسخة من حضانتها واستعادتها من الإعدادات."
    ]
   }
  ]
