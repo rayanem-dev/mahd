@@ -58,5 +58,5 @@ if ($msBar): ?><div class="msbar <?= $msBar[0] ?>"><span><?= $msBar[1] ?></span>
   </main>
 </div>
 <script src="<?= e($GLOBALS['cfg']['base_url'] ?? '') ?>/assets/app.js"></script>
-<?= chrome_foot() ?>
+<?= chrome_foot(true, "travail") ?>
 </body></html>

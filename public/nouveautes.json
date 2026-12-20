@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.24",
+   "date": "2026-12-20",
+   "fr": [
+    "Un décor de saison discret apparaît selon les fêtes (fin d'année, Ramadan, Aïd, fêtes nationales), avec un petit mot de vœux sur la page de connexion."
+   ],
+   "en": [
+    "A discreet seasonal decoration now appears around holidays (year-end, Ramadan, Eid, national days), with a short greeting on the login page."
+   ],
+   "ar": [
+    "يظهر الآن ديكور موسمي هادئ حسب المناسبات (نهاية السنة، رمضان، العيد، الأعياد الوطنية) مع كلمة تهنئة في صفحة الدخول."
+   ]
+  },
+  {
    "version": "2026.12.17.23",
    "date": "2026-12-19",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "يمكن للمديرة تنزيل نسخة من حضانتها واستعادتها من الإعدادات."
-   ]
-  },
-  {
-   "version": "2026.12.17.4",
-   "date": "2026-12-07",
-   "fr": [
-    "Les Réglages sont rangés en onglets : plus simple à parcourir."
-   ],
-   "en": [
-    "Settings are now organised in tabs, easier to browse."
-   ],
-   "ar": [
-    "الإعدادات مرتّبة في تبويبات، وأسهل في التصفّح."
    ]
   }
  ]

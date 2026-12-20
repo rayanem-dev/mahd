@@ -137,4 +137,4 @@ $L = fn($x) => "\u{2066}" . $x . "\u{2069}";
 </main>
 <script src="<?= e(asset_url('assets/gallery.js')) ?>"></script>
 <?php endif; ?>
-<?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p></div><?php endif; ?><?= chrome_foot(false) ?></body></html>
+<?php if ($S): ?><p class="muted center small" style="margin:14px"><?= e(cr_powered()) ?></p></div><?php endif; ?><?= chrome_foot(false, "travail") ?></body></html>

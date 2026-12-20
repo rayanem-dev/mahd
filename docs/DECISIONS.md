@@ -75,3 +75,4 @@
 - 2026-12-18 : la sauvegarde nocturne interne est retirée, la console JawlaDev programme tout (confirmée en service).
 - 2026-12-19 : le bandeau Installer est affiché sur toutes les pages publiques (comportement commun : visible tant que non installée).
 - 2026-12-19 : pastille Installer = brique lib 1.2.0 telle quelle (ordre du propriétaire), repli maison supprimé.
+- 2026-12-20 : thème saisonnier = brique lib `themedynamique` 1.0.0 telle quelle (demande du propriétaire via la session JawlaDev) ; interrupteur `themedynamique.json` créé à la main sur le serveur, hors dépôt.
