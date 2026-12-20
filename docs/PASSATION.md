@@ -129,6 +129,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Thème saisonnier (2026.12.17.24)** : `public/assets/themedynamique.js` / `.css` = copie exacte de lib `themedynamique` 1.0.0 (b3c0897). Monté par `chrome_foot($install, $mode)` : `accueil` (connexion, pages publiques), `travail` (écrans connectés et portail parent, guirlande sur `.top`) ; couleurs `--pri` / `--acc`, langue de l'application. Aperçu : `?decor=ramadan`. Interrupteur facultatif : créer `themedynamique.json` à la racine du site sur l'hébergement (`{"actif":false}` pour couper) ; il n'est pas dans le dépôt, donc jamais écrasé par le déploiement (absent = actif).
 
+- Thème saisonnier recopié en lib `themedynamique` 1.1.0 (364ffd8) (2026.12.17.25) : mode `travail` plus visible (une ligne de vœux, neige et étoiles très légères). Montage inchangé ; vérifié connecté et portail parent, 390 px et bureau, FR / AR : rien n'est poussé ni recouvert.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
