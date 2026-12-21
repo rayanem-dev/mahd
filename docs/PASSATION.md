@@ -131,6 +131,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - Thème saisonnier recopié en lib `themedynamique` 1.1.0 (364ffd8) (2026.12.17.25) : mode `travail` plus visible (une ligne de vœux, neige et étoiles très légères). Montage inchangé ; vérifié connecté et portail parent, 390 px et bureau, FR / AR : rien n'est poussé ni recouvert.
 
+- `boutoninstaller` recopié en 1.3.0 (4004900) (2026.12.17.26) : copie exacte ; Mahd monte la pastille avec `cible:"#install"`, donc les options `position` / `decalage` / `evite` sont ignorées (aucun recouvrement possible) ; rien à ajouter.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
