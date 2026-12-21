@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.26",
+   "date": "2026-12-21",
+   "fr": [
+    "Petite amélioration du bouton « Installer » pour qu'il ne gêne jamais un autre bouton à l'écran."
+   ],
+   "en": [
+    "Small improvement to the “Install” button so it never gets in the way of another button on screen."
+   ],
+   "ar": [
+    "تحسين بسيط لزر «تثبيت» حتى لا يزاحم أي زر آخر على الشاشة."
+   ]
+  },
+  {
    "version": "2026.12.17.25",
    "date": "2026-12-20",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "لم يعد تذييل الصفحة يتداخل مع اختيار اللغة والمظهر."
-   ]
-  },
-  {
-   "version": "2026.12.17.6",
-   "date": "2026-12-07",
-   "fr": [
-    "Page de connexion plus aérée sur téléphone, avec le bouton « Installer » en haut."
-   ],
-   "en": [
-    "Sign-in page less cramped on phones, with the “Install” button at the top."
-   ],
-   "ar": [
-    "صفحة الدخول أوسع على الهاتف، وزرّ «تثبيت» في الأعلى."
    ]
   }
  ]
