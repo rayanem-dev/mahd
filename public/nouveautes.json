@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.30",
+   "date": "2026-12-22",
+   "fr": [
+    "Nouveau : l'assistant Naïm (bouton en bas à gauche) répond à vos questions sur l'utilisation de Mahd, à partir de l'aide publiée."
+   ],
+   "en": [
+    "New: the Naïm assistant (button at the bottom left) answers your questions about using Mahd, based on the published help."
+   ],
+   "ar": [
+    "جديد: المساعد نعيم (الزر أسفل اليسار) يجيب عن أسئلتكم حول استعمال مهد انطلاقا من المساعدة المنشورة."
+   ]
+  },
+  {
    "version": "2026.12.17.29",
    "date": "2026-12-22",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "بالعربية، يعرض الشعار الآن اسم «مهد»."
-   ]
-  },
-  {
-   "version": "2026.12.17.10",
-   "date": "2026-12-07",
-   "fr": [
-    "Nouveau bouton « ? » : une aide pour chaque page, et un formulaire pour écrire à l'assistance au nom de votre crèche."
-   ],
-   "en": [
-    "New “?” button: help for every page, and a form to contact support on behalf of your nursery."
-   ],
-   "ar": [
-    "زرّ «؟» جديد: مساعدة لكل صفحة، ونموذج لمراسلة الدعم باسم حضانتكم."
    ]
   }
  ]
