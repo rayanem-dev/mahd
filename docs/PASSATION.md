@@ -137,6 +137,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Parcours de vente unique (2026-12-22, v2026.12.17.27)** : la connexion n'offre plus ni démo ni demande d'essai, seulement le lien « Pas encore client ? Essayer gratuitement » vers https://jawladev.com/#mahd/essai (formulaire d'inscription, v2026.12.17.28) ; `p=evaluation` redirige vers la vitrine. Le compte `demo` / `demo` reste ouvert (non proposé) : adresse = la page de connexion de l'application, identifiant `demo`, mot de passe `demo`, sans code de crèche. Le kit pointe vers la vitrine.
 
+- **Base de connaissances Naïm (v2026.12.17.29)** : `https://mahd.jawladev.com/naim-kb.json` (contrat : schema 1, appli `mahd`, `version` = version.json) est GÉNÉRÉ depuis l'aide intégrée `src/help.php` par `php tests/naim_kb.php --write` (96 passages fr/en/ar, jamais écrit à la main). `tests/smoke.php` échoue si le fichier n'est pas à jour : après toute modification de l'aide ou changement de version, relancer `--write`. Contrôles intégrés (longueurs, pas d'e-mail/téléphone/GitHub/console/éditeur). Le bouton Naïm n'est PAS encore posé (en attente de l'annonce de la session Librairie).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).

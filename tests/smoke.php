@@ -45,6 +45,8 @@ $src = file_get_contents(__DIR__ . '/../src/bootstrap.php');
 preg_match("/const APP_VERSION = '([^']+)'/", $src, $m);
 $vj = json_decode((string)@file_get_contents(__DIR__ . '/../public/version.json'), true);
 if (!isset($m[1]) || ($vj['version'] ?? null) !== $m[1]) $fail[] = 'public/version.json différent de APP_VERSION';
+// base de connaissances de Naïm : générée depuis l'aide intégrée, doit être à jour (php tests/naim_kb.php --write)
+exec('php ' . escapeshellarg(__DIR__ . '/naim_kb.php') . ' --check 2>&1', $nk, $nkc); if ($nkc !== 0) $fail[] = 'public/naim-kb.json : ' . implode(' ', $nk);
 $nj = json_decode((string)@file_get_contents(__DIR__ . '/../public/nouveautes.json'), true);
 $nv = $nj['versions'] ?? [];
 if (!$nv || ($nv[0]['version'] ?? null) !== ($m[1] ?? '') || count($nv) > 20) $fail[] = 'public/nouveautes.json : la 1re version doit être APP_VERSION (20 versions max)';
