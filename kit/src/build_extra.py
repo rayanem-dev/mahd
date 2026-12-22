@@ -23,7 +23,7 @@ def toy_images(d):
 def go(p, lang, base):
     b = p.chromium.launch(executable_path=EXE, args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2, locale={'ar': 'ar-DZ', 'fr': 'fr-FR'}.get(lang, 'en-GB')); pg = ctx.new_page()
-    pg.goto(f'{base}/index.php?p=login&lang={lang}'); pg.click('button[name=demo]'); pg.wait_for_load_state('networkidle')
+    pg.goto(f'{base}/index.php?p=login&lang={lang}'); pg.fill('input[name=email]','demo'); pg.fill('input[name=password]','demo'); pg.press('input[name=password]','Enter'); pg.wait_for_load_state('networkidle')
     # 1) consentements photo : les 8 premiers enfants (3 niveaux)
     pg.goto(f'{base}/index.php?p=photos&a=consents&lang={lang}'); pg.wait_for_load_state('networkidle')
     ids = [int(x) for x in re.findall(r'child=(\d+)', pg.content())]; ids = list(dict.fromkeys(ids))[:8]

@@ -17,7 +17,7 @@ MOB = [('mobile-accueil', 'dashboard'), ('mobile-presences', 'attendance')]
 def shoot(p, lang, size, shots, prefix=''):
     b = p.chromium.launch(executable_path=EXE, args=['--no-sandbox'])
     ctx = b.new_context(viewport=size, device_scale_factor=2, locale={'ar': 'ar-DZ', 'fr': 'fr-FR'}.get(lang, 'en-GB')); pg = ctx.new_page()
-    pg.goto(f'{BASE}/index.php?p=login&lang={lang}'); pg.click('button[name=demo]'); pg.wait_for_load_state('networkidle')
+    pg.goto(f'{BASE}/index.php?p=login&lang={lang}'); pg.fill('input[name=email]','demo'); pg.fill('input[name=password]','demo'); pg.press('input[name=password]','Enter'); pg.wait_for_load_state('networkidle')
     for name, page in shots:
         pg.goto(f'{BASE}/index.php?p={page}&lang={lang}'); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(400)
         pg.add_style_tag(content=HIDE)   # pastille langue/thème flottante : absente des captures fr/ar
@@ -29,7 +29,7 @@ def portal(p, lang):
     b = p.chromium.launch(executable_path=EXE, args=['--no-sandbox'])
     loc = {'ar': 'ar-DZ', 'fr': 'fr-FR'}.get(lang, 'en-GB')
     d = b.new_context(viewport={'width': 1280, 'height': 800}, locale=loc); pg = d.new_page()
-    pg.goto(f'{BASE}/index.php?p=login&lang={lang}'); pg.click('button[name=demo]'); pg.wait_for_load_state('networkidle')
+    pg.goto(f'{BASE}/index.php?p=login&lang={lang}'); pg.fill('input[name=email]','demo'); pg.fill('input[name=password]','demo'); pg.press('input[name=password]','Enter'); pg.wait_for_load_state('networkidle')
     pg.goto(f'{BASE}/index.php?p=parents&lang={lang}')
     href = re.findall(r'href="([^"]*p=parents[^"]*id=\d+[^"]*)"', pg.content())[0].replace('&amp;', '&'); pg.goto(BASE + href)
     import subprocess; subprocess.run(['mysql','kit','-e',"UPDATE creches SET slug='petitspas' WHERE slug IS NULL OR slug=''"])   # la démo recrée la crèche sans code

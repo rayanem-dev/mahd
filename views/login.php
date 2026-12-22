@@ -34,8 +34,7 @@ $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['
 <label><?= e(t('login_id')) ?><input name="email" autocomplete="username" required<?= $codeVal !== '' ? ' autofocus' : '' ?>></label>
 <label><?= e(t('password')) ?><input type="password" name="password" required></label>
 <button class="btn primary"><?= e(t('login')) ?></button>
-<?php if (demo_enabled()): ?><button class="btn" name="demo" value="1" formnovalidate>▶ <?= e(t('try_demo')) ?></button><div class="row wrap"><button class="btn small" name="demo" value="staff" formnovalidate>👩‍🏫 <?= e(rx('Voir comme employée', 'عرض كموظفة', 'View as staff member')) ?></button><button class="btn small" name="demo" value="parent" formnovalidate>👪 <?= e(rx('Voir comme parent', 'عرض كولي', 'View as parent')) ?></button></div>
-<?php endif; ?><?php if (demo_enabled()): ?><p class="muted center demo-hint"><?= e(t('demo_hint')) ?></p><?php endif; ?>
-<div class="auth-links"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a><a href="<?= e(url('evaluation')) ?>"><?= e(t('ms_request_eval')) ?></a><span class="muted"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></span></div>
+<div class="auth-links"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a><span class="muted"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></span></div>
+<p class="muted center" style="margin:10px 0 0;font-size:.85em"><a href="https://jawladev.com/#mahd" rel="noopener"><?= e(rx('Pas encore client ? Essayer gratuitement', 'لستم زبائن بعد؟ جرّبوا مجانا', 'Not a customer yet? Try it free')) ?></a></p>
 <?= brand_powered_html() ?>
 </form><?= chrome_foot() ?></body></html>

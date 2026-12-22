@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Contenu commun des kits Mahd (FR / EN / AR). Aucune donnée réelle : tout vient de la démo fictive.
 Règles vitrine : aucun numéro de téléphone, aucune adresse GitHub ; contact = formulaire de https://jawladev.com et mahd@jawladev.com."""
-URL = "https://mahd.jawladev.com/"
+URL = "https://jawladev.com/#mahd"
 VITRINE = "https://jawladev.com/"
 MAIL = "mahd@jawladev.com"
 BLUE, NAVY, PEACH, INK = "#3f6fa3", "#1f3a5a", "#f3dcc0", "#1d2733"
@@ -22,14 +22,14 @@ L = {
     ("Photos avec accord des parents","photos","Partagez les moments, dans le respect des familles",["Une photo n'est enregistrée que pour les enfants dont les parents ont donné leur accord","Trois niveaux : aucune photo, album des parents, publication possible","Formulaire d'autorisation à imprimer et signer, en français, arabe et anglais","Téléchargement groupé de la sélection"]),
     ("Dépenses et rapports","depenses","Savoir où va l'argent, sans tableur",["Dépenses par catégorie avec photo de la facture, dépenses récurrentes","Salaires payés depuis la même page que le personnel : une seule saisie","Résultat du mois : encaissements moins dépenses","20 rapports prêts (effectifs, impayés, bilan annuel…) en Excel et PDF","Rapport du jour par e-mail avec sections « Menu du jour » et « Sieste et petits mots »"]),
    ],
-   steps_t="Comment ça marche", steps=["Vous ouvrez la démo, sans inscription","Vous ajoutez vos sections, enfants et parents","Vous imprimez les cartes QR","Chaque matin, vous scannez : la journée se remplit toute seule"],
-   cta="Essayez la démo gratuite", cta_s="En un clic, sans compte : données fictives", contact="Contact", demo_btn="Ouvrir la démo",
+   steps_t="Comment ça marche", steps=["Vous vous inscrivez sur la vitrine (nom, e-mail) et recevez votre accès d'essai","Vous ajoutez vos sections, enfants et parents","Vous imprimez les cartes QR","Chaque matin, vous scannez : la journée se remplit toute seule"],
+   cta="Essayez gratuitement", cta_s="Inscription rapide (nom, e-mail), puis votre accès d'essai", contact="Contact", demo_btn="Essayer gratuitement",
    priv="Vos données sont sécurisées et restent celles de votre crèche : jamais revendues, aucune publicité. Messages WhatsApp envoyés depuis votre propre téléphone.",
    bullets_t="Pourquoi Mahd", bullets=["Interface en français, en arabe (de droite à gauche) et en anglais","Sur ordinateur, tablette et téléphone, sans installation : un navigateur suffit","Vos données sont sécurisées et sauvegardées","Chacun ne voit que ce que vous lui autorisez ; journal de toute l'activité","Rapports, dépenses et résultat du mois : le pilotage de la crèche en un coup d'œil","Contact des parents en un clic (appel, WhatsApp) et cartes QR prêtes à imprimer"],
    manual="Manuel d'utilisation", man_roles=[("Directeur","Configure la crèche, suit paiements et dépenses, gère les accès et les droits."),("Éducatrice / personnel","Fait l'appel, consulte les dossiers et les alertes, envoie les photos."),("Parent","Suit la journée de son enfant dans l'espace parents (lecture seule).")],
    steps_lbl="Étape", note="Les captures montrent la démonstration : crèche et personnes fictives.",
    howto=[
-    ("Se connecter et choisir la langue","Ouvrez l'adresse de Mahd. Saisissez le code de votre crèche, votre identifiant et votre mot de passe, ou cliquez sur « Essayer la démo ». La langue (français / arabe / anglais) et le mode clair ou sombre se changent en bas à droite de chaque page.","dashboard"),
+    ("Se connecter et choisir la langue","Ouvrez l'adresse de Mahd. Saisissez le code de votre crèche, votre identifiant et votre mot de passe (reçus après votre inscription). La langue (français / arabe / anglais) et le mode clair ou sombre se changent en bas à droite de chaque page.","dashboard"),
     ("Lire le tableau de bord","Les jauges donnent la présence du jour, l'encaissement du mois, l'occupation et l'encadrement ; les graphiques montrent présences et encaissements. Les alertes listent les enfants pas encore partis, les paiements en retard, les allergies des présents et les vaccins en retard.","dashboard"),
     ("Ajouter un enfant","Menu Enfants → Ajouter. Renseignez l'enfant, la section, les tarifs et le parent. Le dossier garde allergies, notes médicales, personnes autorisées, vaccins et documents. Un enfant en liste d'attente s'inscrit définitivement en un clic.","enfants"),
     ("Imprimer la carte QR","Dans le dossier de l'enfant, ouvrez la carte : elle porte le QR code, le code-barres et la date de validité. Imprimez-la et remettez-la au parent.","carte"),
@@ -58,14 +58,14 @@ L = {
     ("Photos with parents' consent","photos","Share the moments, respecting families",["A photo is only saved for children whose parents gave consent","Three levels: no photo, parents' album, publication allowed","Consent form to print and sign, in French, Arabic and English","Bulk download of the selection"]),
     ("Expenses and reports","depenses","Know where the money goes, no spreadsheet",["Expenses by category with a photo of the invoice, recurring expenses","Salaries paid from the same page as staff: one entry only","Monthly result: collections minus expenses","20 ready reports (headcount, unpaid fees, yearly summary…) in Excel and PDF","Daily report by e-mail with “Menu of the day” and “Nap and daily notes” sections"]),
    ],
-   steps_t="How it works", steps=["Open the demo, no sign-up","Add your sections, children and parents","Print the QR cards","Each morning you scan: the day fills in by itself"],
-   cta="Try the free demo", cta_s="One click, no account: sample data", contact="Contact", demo_btn="Open the demo",
+   steps_t="How it works", steps=["Sign up on the showcase page (name, e-mail) and receive your trial access","Add your sections, children and parents","Print the QR cards","Each morning you scan: the day fills in by itself"],
+   cta="Try it free", cta_s="Quick sign-up (name, e-mail), then your trial access", contact="Contact", demo_btn="Try it free",
    priv="Your data is secure and stays your daycare's: never resold, no advertising. WhatsApp messages are sent from your own phone.",
    bullets_t="Why Mahd", bullets=["French, Arabic (right-to-left) and English interface","Computer, tablet and phone, nothing to install: a browser is enough","Your data is secure and backed up","Everyone sees only what you allow; activity log of everything","Reports, expenses and the month's result: run the daycare at a glance","Contact parents in one click (call, WhatsApp) and QR cards ready to print"],
    manual="User manual", man_roles=[("Director","Sets up the daycare, follows payments and expenses, manages access and rights."),("Educator / staff","Takes attendance, reads records and alerts, uploads photos."),("Parent","Follows their child's day in the parents' space (read-only).")],
    steps_lbl="Step", note="Screenshots show the demo: fictional daycare and people.",
    howto=[
-    ("Sign in and choose the language","Open Mahd's address. Enter your daycare code, your login and password, or click “Try the demo”. Language (French / Arabic / English) and light or dark mode are switched at the bottom right of every page.","dashboard"),
+    ("Sign in and choose the language","Open Mahd's address. Enter your daycare code, your login and password (received after you sign up). Language (French / Arabic / English) and light or dark mode are switched at the bottom right of every page.","dashboard"),
     ("Read the dashboard","The gauges show today's attendance, the month's collections, occupancy and staffing; charts show attendance and collections. Alerts list children not yet collected, late payments, allergies of children present and overdue vaccines.","dashboard"),
     ("Add a child","Children menu → Add. Fill in the child, section, fees and parent. The record keeps allergies, medical notes, authorised people, vaccines and documents. A waiting-list child is enrolled for good in one click.","enfants"),
     ("Print the QR card","In the child's record, open the card: it carries the QR code, the barcode and the validity date. Print it and hand it to the parent.","carte"),
@@ -94,14 +94,14 @@ L = {
     ("صور بموافقة الأولياء","photos","شاركوا اللحظات مع احترام العائلات",["لا تُحفظ الصورة إلا للأطفال الذين وافق أولياؤهم","ثلاثة مستويات : بلا صور، ألبوم الأولياء، النشر ممكن","نموذج ترخيص للطباعة والتوقيع بالعربية والفرنسية والإنجليزية","تحميل جماعي للصور المختارة"]),
     ("المصاريف والتقارير","depenses","اعرف أين يذهب المال دون جدول بيانات",["مصاريف حسب الفئة مع صورة الفاتورة ومصاريف متكررة","الأجور تُدفع من الصفحة نفسها مع الموظفين : إدخال واحد","نتيجة الشهر : التحصيل ناقص المصاريف","20 تقريرا جاهزا (العدد، غير المدفوع، الحصيلة السنوية…) بصيغة Excel وPDF","تقرير اليوم بالبريد مع قسمي «قائمة اليوم» و«القيلولة وكلمات اليوم»"]),
    ],
-   steps_t="كيف يعمل", steps=["افتح النسخة التجريبية دون تسجيل","أضف أقسامك وأطفالك وأولياءهم","اطبع بطاقات QR","كل صباح تمسح البطاقة فيمتلئ اليوم تلقائيا"],
-   cta="جرّب النسخة التجريبية المجانية", cta_s="بنقرة واحدة ودون حساب : بيانات وهمية", contact="اتصال", demo_btn="افتح النسخة التجريبية",
+   steps_t="كيف يعمل", steps=["سجّل في الصفحة التعريفية (الاسم، البريد) وتسلّم وصول التجربة","أضف أقسامك وأطفالك وأولياءهم","اطبع بطاقات QR","كل صباح تمسح البطاقة فيمتلئ اليوم تلقائيا"],
+   cta="جرّبوا مجانا", cta_s="تسجيل سريع (الاسم والبريد) ثم وصول التجربة", contact="اتصال", demo_btn="جرّبوا مجانا",
    priv="بياناتك مؤمَّنة وتبقى ملكا لحضانتك : لا تُباع ولا إعلانات. رسائل واتساب تُرسل من هاتفك أنت.",
    bullets_t="لماذا مهد", bullets=["واجهة بالعربية (من اليمين إلى اليسار) وبالفرنسية والإنجليزية","على الحاسوب واللوح والهاتف دون تثبيت : يكفي المتصفح","بياناتك مؤمَّنة ومحفوظة بنسخ احتياطية","كل شخص لا يرى إلا ما تسمح له به، مع سجل لكل النشاط","التقارير والمصاريف ونتيجة الشهر : قيادة الحضانة في لمحة","الاتصال بالأولياء بنقرة (هاتف، واتساب) وبطاقات QR جاهزة للطباعة"],
    manual="دليل الاستخدام", man_roles=[("المدير","يضبط الحضانة ويتابع المدفوعات والمصاريف ويدير الحسابات والصلاحيات."),("المربية / الموظف","يسجّل الحضور ويطّلع على الملفات والتنبيهات ويرفع الصور."),("الولي","يتابع يوم طفله في فضاء الأولياء (للقراءة فقط).")],
    steps_lbl="الخطوة", note="اللقطات من النسخة التجريبية : حضانة وأشخاص وهميون.",
    howto=[
-    ("تسجيل الدخول واختيار اللغة","افتح عنوان مهد. أدخل رمز حضانتك ومعرّفك وكلمة المرور أو انقر « جرّب النسخة التجريبية ». تُغيَّر اللغة (عربية / فرنسية / إنجليزية) والمظهر الفاتح أو الداكن من أسفل يمين كل صفحة.","dashboard"),
+    ("تسجيل الدخول واختيار اللغة","افتح عنوان مهد. أدخل رمز حضانتك ومعرّفك وكلمة المرور أو انقر « جرّبوا مجانا ». تُغيَّر اللغة (عربية / فرنسية / إنجليزية) والمظهر الفاتح أو الداكن من أسفل يمين كل صفحة.","dashboard"),
     ("قراءة لوحة القيادة","تعرض المؤشرات حضور اليوم وتحصيل الشهر والإشغال والتأطير، وتعرض الرسوم البيانية الحضور والتحصيل. وتسرد التنبيهات الأطفال الذين لم يغادروا بعد والمدفوعات المتأخرة وحساسية الحاضرين والتلقيحات المتأخرة.","dashboard"),
     ("إضافة طفل","قائمة الأطفال ← إضافة. املأ بيانات الطفل والقسم والتعريفة والولي. يحفظ الملف الحساسية والملاحظات الطبية والمرخّص لهم والتلقيحات والوثائق. ويُسجَّل طفل قائمة الانتظار نهائيا بنقرة واحدة.","enfants"),
     ("طباعة بطاقة QR","في ملف الطفل افتح البطاقة : تحمل رمز QR وشريط الرمز وتاريخ الصلاحية. اطبعها وسلّمها للولي.","carte"),

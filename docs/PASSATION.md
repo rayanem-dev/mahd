@@ -135,6 +135,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Kit commercial rafraîchi (2026-12-22)** : captures refaites depuis la démo (fr/ar/en, sans décor de saison ni pastille Installer), textes mis à jour (cartes groupées, sieste et petit mot, rapport du jour, sauvegardes programmées par JawlaDev, plus d'import libre), PPTX / manuels PDF / flyers / dépliants / e-mails / visuels / vidéos régénérés. Signature JawlaDev seule, aucun téléphone ni adresse personnelle. L'arabe reste à relire par un natif.
 
+- **Parcours de vente unique (2026-12-22, v2026.12.17.27)** : la connexion n'offre plus ni démo ni demande d'essai, seulement le lien « Pas encore client ? Essayer gratuitement » vers https://jawladev.com/#mahd ; `p=evaluation` redirige vers la vitrine. Le compte `demo` / `demo` reste ouvert (non proposé) : adresse = la page de connexion de l'application, identifiant `demo`, mot de passe `demo`, sans code de crèche. Le kit pointe vers la vitrine.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
