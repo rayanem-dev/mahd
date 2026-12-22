@@ -80,3 +80,4 @@
 - 2026-12-21 : boutoninstaller 1.3.0 copié tel quel, montage inchangé (cible).
 - 2026-12-22 : « crée tes kits » = rafraîchir `kit/` de Mahd (kitcom) ; signature JawlaDev seule (pas celle de Rayane), conformément à la décision du 2026-12-01.
 - 2026-12-22 : parcours de vente unique décidé par le propriétaire (via la session vitrine) : plus de démo en un clic ni de demande d'essai dans l'application ; inscription sur jawladev.com/#mahd.
+- 2026-12-22 : le lien de la connexion va directement à https://jawladev.com/#mahd/essai (demande de la vitrine).

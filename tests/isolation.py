@@ -1342,7 +1342,7 @@ chk('rapport journalier : section sieste et petits mots (RAS si vide)', '😴' i
 chk('centre des rapports : cartes avec icônes', Ad.get('reports').count('class="rc-card"') >= 20 and 'rc-ic' in Ad.last)
 # 48 — bandeau « Installer » : repli toujours visible (connexion et application), service worker avec gestionnaire fetch
 LG_ = C().get('login')
-chk('parcours de vente unique : la connexion n\'offre ni démo ni demande d\'essai, seulement le lien vers la vitrine', 'name="demo"' not in LG_ and 'p=evaluation' not in LG_ and 'https://jawladev.com/#mahd' in LG_)
+chk('parcours de vente unique : la connexion n\'offre ni démo ni demande d\'essai, seulement le lien vers la vitrine', 'name="demo"' not in LG_ and 'p=evaluation' not in LG_ and 'https://jawladev.com/#mahd/essai' in LG_)
 chk('parcours de vente unique : le compte demo / demo reste ouvert sans être proposé', 'dashboard' in (lambda c_: (c_.post('login', {'email': 'demo', 'password': 'demo'}, tok='login'), c_.get('dashboard'))[1])(C()) )
 chk('installation : la pastille (boutoninstaller 1.2.0, avec l\'icône) est montée sur la connexion, les pages publiques et l\'application', all('BoutonInstaller.monter' in pg_ and 'icone:' in pg_ and 'icon-192.png' in pg_ and 'pwa-install.js' not in pg_ for pg_ in (C().get('login'), C().get('forgot'), Ad.get('dashboard'))))
 sw_ = open(os.path.join(os.environ['APP_DIR'], 'public/sw.js')).read() if os.path.isfile(os.path.join(os.environ.get('APP_DIR', ''), 'public/sw.js')) else ''

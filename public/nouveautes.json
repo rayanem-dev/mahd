@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.28",
+   "date": "2026-12-22",
+   "fr": [
+    "Le lien « Essayer gratuitement » de la connexion mène directement au formulaire d'inscription."
+   ],
+   "en": [
+    "The “Try it free” link on the sign-in page now goes straight to the sign-up form."
+   ],
+   "ar": [
+    "رابط «جرّبوا مجانا» في صفحة الدخول يؤدي الآن مباشرة إلى نموذج التسجيل."
+   ]
+  },
+  {
    "version": "2026.12.17.27",
    "date": "2026-12-22",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "تحدّد الإدارة من يسجّل حضور الأطفال ومن يسجّل حضور الموظفات. القائمة مرتّبة حسب النوع وتقرير اليوم ضمن «التقارير»."
-   ]
-  },
-  {
-   "version": "2026.12.17.8",
-   "date": "2026-12-07",
-   "fr": [
-    "Le logo de la crèche s'affiche aussi quand elle n'a pas de code de connexion."
-   ],
-   "en": [
-    "The nursery logo now also shows when it has no sign-in code."
-   ],
-   "ar": [
-    "يظهر شعار الحضانة أيضا حتى لو لم يكن لها رمز دخول."
    ]
   }
  ]
