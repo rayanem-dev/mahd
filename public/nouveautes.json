@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.31",
+   "date": "2026-12-23",
+   "fr": [
+    "Assistant Naïm : nouveau bouton rond et action « Essayer gratuitement » dans ses réponses."
+   ],
+   "en": [
+    "Naïm assistant: new round button and a “Try it free” action in its answers."
+   ],
+   "ar": [
+    "المساعد نعيم: زر دائري جديد وإجراء «جرّبوا مجانا» ضمن إجاباته."
+   ]
+  },
+  {
    "version": "2026.12.17.30",
    "date": "2026-12-22",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "زرّ «تذكير بالدفع» يفتح واتساب من جديد والرسالة جاهزة للإرسال."
-   ]
-  },
-  {
-   "version": "2026.12.17.11",
-   "date": "2026-12-08",
-   "fr": [
-    "En arabe, le logo affiche maintenant le nom « مهد »."
-   ],
-   "en": [
-    "In Arabic, the logo now shows the name “مهد”."
-   ],
-   "ar": [
-    "بالعربية، يعرض الشعار الآن اسم «مهد»."
    ]
   }
  ]

@@ -139,7 +139,7 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Base de connaissances Naïm (v2026.12.17.29)** : `https://mahd.jawladev.com/naim-kb.json` (contrat : schema 1, appli `mahd`, `version` = version.json) est GÉNÉRÉ depuis l'aide intégrée `src/help.php` par `php tests/naim_kb.php --write` (96 passages fr/en/ar, jamais écrit à la main). `tests/smoke.php` échoue si le fichier n'est pas à jour : après toute modification de l'aide ou changement de version, relancer `--write`. Contrôles intégrés (longueurs, pas d'e-mail/téléphone/GitHub/console/éditeur). Le bouton Naïm n'est PAS encore posé (en attente de l'annonce de la session Librairie).
 
-- **Bouton Naïm (v2026.12.17.30)** : `public/assets/naim.js` = copie exacte de lib `naim` 1.0.0, chargé après basdepage dans `chrome_foot()`, `Naim.monter({app:'mahd'})` (en bas à gauche, langue et thème repris de basdepage), CSP `connect-src` + `https://naim.jawladev.com`, masqué à l'impression. Le moteur lit `naim-kb.json` (voir plus haut). Si l'aide change : `php tests/naim_kb.php --write`.
+- **Bouton Naïm (v2026.12.17.30)** : `public/assets/naim.js` = copie exacte de lib `naim` 1.3.0 (bouton rond, action « Essayer gratuitement » ; posé en 1.0.0 puis mis à jour en 2026.12.17.31), chargé après basdepage dans `chrome_foot()`, `Naim.monter({app:'mahd'})` (en bas à gauche, langue et thème repris de basdepage), CSP `connect-src` + `https://naim.jawladev.com`, masqué à l'impression. Le moteur lit `naim-kb.json` (voir plus haut). Si l'aide change : `php tests/naim_kb.php --write`.
 
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
