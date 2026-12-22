@@ -78,3 +78,4 @@
 - 2026-12-20 : thème saisonnier = brique lib `themedynamique` 1.0.0 telle quelle (demande du propriétaire via la session JawlaDev) ; interrupteur `themedynamique.json` créé à la main sur le serveur, hors dépôt.
 - 2026-12-20 : thème saisonnier passé en 1.1.0 (mode travail plus visible), brique copiée telle quelle.
 - 2026-12-21 : boutoninstaller 1.3.0 copié tel quel, montage inchangé (cible).
+- 2026-12-22 : « crée tes kits » = rafraîchir `kit/` de Mahd (kitcom) ; signature JawlaDev seule (pas celle de Rayane), conformément à la décision du 2026-12-01.

@@ -133,6 +133,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - `boutoninstaller` recopié en 1.3.0 (4004900) (2026.12.17.26) : copie exacte ; Mahd monte la pastille avec `cible:"#install"`, donc les options `position` / `decalage` / `evite` sont ignorées (aucun recouvrement possible) ; rien à ajouter.
 
+- **Kit commercial rafraîchi (2026-12-22)** : captures refaites depuis la démo (fr/ar/en, sans décor de saison ni pastille Installer), textes mis à jour (cartes groupées, sieste et petit mot, rapport du jour, sauvegardes programmées par JawlaDev, plus d'import libre), PPTX / manuels PDF / flyers / dépliants / e-mails / visuels / vidéos régénérés. Signature JawlaDev seule, aucun téléphone ni adresse personnelle. L'arabe reste à relire par un natif.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
