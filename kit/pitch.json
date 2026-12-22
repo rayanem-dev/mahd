@@ -27,7 +27,9 @@
       "Carte de l'enfant avec QR code et code-barres, prête à imprimer",
       "Scan à l'entrée (lecteur ou caméra du téléphone) ou saisie du numéro",
       "Retard, absence, maladie, absence justifiée ; qui dépose, qui récupère",
-      "Présences du personnel suivies de la même façon"
+      "Présences du personnel suivies de la même façon",
+      "Cartes imprimées par feuille (toute la crèche, une section ou le personnel) ; la direction peut laisser les parents réimprimer la carte de leur enfant",
+      "Sieste et petit mot du jour notés à l'appel : les parents les voient (RAS si rien)"
      ]
     },
     {
@@ -81,7 +83,8 @@
       "Dépenses par catégorie avec photo de la facture, dépenses récurrentes",
       "Salaires payés depuis la même page que le personnel : une seule saisie",
       "Résultat du mois : encaissements moins dépenses",
-      "20 rapports prêts (effectifs, impayés, bilan annuel…) en Excel et PDF"
+      "20 rapports prêts (effectifs, impayés, bilan annuel…) en Excel et PDF",
+      "Rapport du jour par e-mail avec sections « Menu du jour » et « Sieste et petits mots »"
      ]
     }
    ],
@@ -114,7 +117,9 @@
       "Child card with QR code and barcode, ready to print",
       "Scan at the door (reader or phone camera) or type the number",
       "Late, absent, sick, excused; who drops off, who picks up",
-      "Staff attendance tracked the same way"
+      "Staff attendance tracked the same way",
+      "Cards printed by the sheet (whole daycare, one section or staff); the director can let parents reprint their child's card",
+      "Nap and a short daily note recorded at roll call: parents see them (nothing to report if empty)"
      ]
     },
     {
@@ -168,7 +173,8 @@
       "Expenses by category with a photo of the invoice, recurring expenses",
       "Salaries paid from the same page as staff: one entry only",
       "Monthly result: collections minus expenses",
-      "20 ready reports (headcount, unpaid fees, yearly summary…) in Excel and PDF"
+      "20 ready reports (headcount, unpaid fees, yearly summary…) in Excel and PDF",
+      "Daily report by e-mail with “Menu of the day” and “Nap and daily notes” sections"
      ]
     }
    ],
@@ -201,7 +207,9 @@
       "بطاقة الطفل برمز QR وشريط الرمز، جاهزة للطباعة",
       "مسح عند الباب (قارئ أو كاميرا الهاتف) أو كتابة الرقم",
       "تأخر، غياب، مرض، غياب مبرَّر ؛ من أوصل ومن استلم",
-      "حضور الموظفين يُتابَع بالطريقة نفسها"
+      "حضور الموظفين يُتابَع بالطريقة نفسها",
+      "طباعة البطاقات بالورقة (كل الحضانة أو قسم أو الموظفون)، ويمكن للإدارة السماح للأولياء بإعادة طباعة بطاقة طفلهم",
+      "القيلولة وكلمة اليوم تُسجَّلان عند النداء ويراها الأولياء (لا جديد إن لم يُكتب شيء)"
      ]
     },
     {
@@ -255,7 +263,8 @@
       "مصاريف حسب الفئة مع صورة الفاتورة ومصاريف متكررة",
       "الأجور تُدفع من الصفحة نفسها مع الموظفين : إدخال واحد",
       "نتيجة الشهر : التحصيل ناقص المصاريف",
-      "20 تقريرا جاهزا (العدد، غير المدفوع، الحصيلة السنوية…) بصيغة Excel وPDF"
+      "20 تقريرا جاهزا (العدد، غير المدفوع، الحصيلة السنوية…) بصيغة Excel وPDF",
+      "تقرير اليوم بالبريد مع قسمي «قائمة اليوم» و«القيلولة وكلمات اليوم»"
      ]
     }
    ],

@@ -1,4 +1,4 @@
-# Kit Mahd pour la vitrine JawlaDev (mis à jour le 2026-12-05)
+# Kit Mahd pour la vitrine JawlaDev (mis à jour le 2026-12-22)
 
 Tout est généré à partir de la **démo fictive** (aucun client réel, aucune donnée personnelle ; les numéros affichés dans les captures sont inventés). Adresse : `https://mahd.jawladev.com/`, contact `mahd@jawladev.com`. Aucun numéro de téléphone, aucune adresse GitHub (norme vitrine de novembre 2026).
 
