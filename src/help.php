@@ -57,7 +57,7 @@ function help_topics(): array
         ]],
         'settings' => ['⚙️', rx('Réglages', 'الإعدادات', 'Settings'), [
             rx('Crèche : nom, téléphone, adresse. Apparence : logo et couleur. Horaires et règles, sections, messages.', 'الحضانة: الاسم، الهاتف، العنوان. المظهر: الشعار واللون. الأوقات والقواعد، الأقسام، الرسائل.', 'Crèche: name, phone, address. Appearance: logo and colour. Hours and rules, sections, messages.'),
-            rx('Sauvegardes : vos données sont sauvegardées chaque nuit ; vous pouvez télécharger, restaurer ou importer un fichier.', 'النسخ الاحتياطية: بياناتكم تُحفظ كل ليلة؛ يمكنكم تنزيل ملف أو استعادته أو استيراده.', 'Backups: your data is backed up every night; you can download, restore or import a file.'),
+            rx('Sauvegardes : vos données sont sauvegardées chaque nuit ; vous pouvez en créer une à tout moment, la télécharger ou restaurer votre crèche.', 'النسخ الاحتياطية: بياناتكم تُحفظ كل ليلة؛ يمكنكم إنشاء نسخة في أي وقت وتنزيلها أو استعادة حضانتكم.', 'Backups: your data is backed up every night; you can create one at any time, download it or restore your daycare.'),
         ]],
         'activity' => ['🧾', rx('Journal d\'activité', 'سجل النشاط', 'Activity log'), [
             rx('Il garde la trace de qui a fait quoi et quand (création, modification, suppression).', 'يحتفظ بأثر من فعل ماذا ومتى (إنشاء، تعديل، حذف).', 'It keeps track of who did what and when (create, edit, delete).'),

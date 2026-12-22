@@ -1,0 +1,775 @@
+{
+    "schema": 1,
+    "appli": "mahd",
+    "version": "2026.12.17.29",
+    "passages": [
+        {
+            "id": "dashboard-1",
+            "langue": "fr",
+            "titre": "Tableau de bord",
+            "texte": "Tableau de bord : Il résume la journée : enfants présents, équipe présente, alertes et menu du jour.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-2",
+            "langue": "fr",
+            "titre": "Tableau de bord",
+            "texte": "Tableau de bord : Les boutons en haut ouvrent directement les pages que vous utilisez le plus.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-3",
+            "langue": "fr",
+            "titre": "Tableau de bord",
+            "texte": "Tableau de bord : Les montants ne sont visibles que par la direction ou une personne ayant le droit « Finance ».",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-1",
+            "langue": "fr",
+            "titre": "Enfants",
+            "texte": "Enfants : Ajoutez un enfant avec « Ajouter » : nom, date de naissance, section, mensualité et date d'inscription.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-2",
+            "langue": "fr",
+            "titre": "Enfants",
+            "texte": "Enfants : Sur la fiche : parents, personnes autorisées à récupérer l'enfant, allergies, vaccins et documents.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-3",
+            "langue": "fr",
+            "titre": "Enfants",
+            "texte": "Enfants : Chaque enfant a un code et une carte imprimable : le code sert au pointage (saisie, scan ou caméra).",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-4",
+            "langue": "fr",
+            "titre": "Enfants",
+            "texte": "Enfants : Quand un enfant part, changez son statut : il quitte les listes mais son historique reste.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-1",
+            "langue": "fr",
+            "titre": "Parents",
+            "texte": "Parents : Créez la fiche d'un parent (nom, téléphone) puis liez-le à son ou ses enfants depuis la fiche enfant.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-2",
+            "langue": "fr",
+            "titre": "Parents",
+            "texte": "Parents : La direction peut inviter un parent à l'espace Parents : il suit les présences, paiements et photos de son enfant, en lecture seule.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-1",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : Onglet Enfants : saisissez ou scannez le code d'un enfant pour noter l'arrivée, puis le départ. Indiquez qui dépose et qui récupère.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-2",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : Malade ou absence justifiée : utilisez les boutons dédiés, l'enfant n'est pas compté absent.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-3",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : Onglet Équipe : réservé à la personne que la direction a désignée (droit « Pointer le personnel »), pour que personne ne pointe à la place d'un collègue.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "payments-1",
+            "langue": "fr",
+            "titre": "Paiements",
+            "texte": "Paiements : Choisissez l'enfant, le mois (ou frais d'inscription, transport…) et le montant, puis enregistrez : un reçu est généré.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-2",
+            "langue": "fr",
+            "titre": "Paiements",
+            "texte": "Paiements : La liste des impayés montre qui doit quoi ; notez une promesse de paiement pour relancer au bon moment.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-3",
+            "langue": "fr",
+            "titre": "Paiements",
+            "texte": "Paiements : Le reçu peut être imprimé ou envoyé au parent.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "messages-1",
+            "langue": "fr",
+            "titre": "Communication",
+            "texte": "Communication : Les messages aux parents (arrivée, départ, paiement reçu, anniversaire…) sont préparés automatiquement à partir de modèles.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "messages-2",
+            "langue": "fr",
+            "titre": "Communication",
+            "texte": "Communication : Vous relisez puis envoyez : rien ne part sans votre clic. Les modèles se modifient dans Réglages › Messages.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-1",
+            "langue": "fr",
+            "titre": "Photos",
+            "texte": "Photos : Envoyez des photos et indiquez les enfants concernés : seuls leurs parents les voient.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-2",
+            "langue": "fr",
+            "titre": "Photos",
+            "texte": "Photos : Seuls les enfants dont les parents ont donné leur accord peuvent être choisis ; la direction enregistre cet accord.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "staff-1",
+            "langue": "fr",
+            "titre": "Personnel",
+            "texte": "Personnel : La fiche du personnel regroupe fonction, salaire, présences et paiements de salaire.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "staff-2",
+            "langue": "fr",
+            "titre": "Personnel",
+            "texte": "Personnel : Créez les accès (identifiant et mot de passe) depuis la page Utilisateurs.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-1",
+            "langue": "fr",
+            "titre": "Dépenses",
+            "texte": "Dépenses : Notez chaque dépense avec sa catégorie et, si possible, la photo de la facture.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-2",
+            "langue": "fr",
+            "titre": "Dépenses",
+            "texte": "Dépenses : Les dépenses qui reviennent chaque mois (loyer, électricité…) peuvent être enregistrées une fois comme récurrentes.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-1",
+            "langue": "fr",
+            "titre": "Rapports",
+            "texte": "Rapports : Le centre des rapports regroupe tout : rapport journalier et hebdomadaire, effectifs, présences, finances.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-2",
+            "langue": "fr",
+            "titre": "Rapports",
+            "texte": "Rapports : Chaque rapport s'affiche à l'écran, puis s'exporte en Excel ou en PDF.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-3",
+            "langue": "fr",
+            "titre": "Rapports",
+            "texte": "Rapports : Le rapport journalier peut être envoyé automatiquement par e-mail à l'heure choisie.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-1",
+            "langue": "fr",
+            "titre": "Utilisateurs et droits",
+            "texte": "Utilisateurs et droits : Ajoutez une personne : choisissez sa fonction, puis cochez ses droits un par un.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-2",
+            "langue": "fr",
+            "titre": "Utilisateurs et droits",
+            "texte": "Utilisateurs et droits : « Pointer les enfants » et « Pointer le personnel » sont deux droits séparés : donnez le second uniquement à la personne désignée.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-3",
+            "langue": "fr",
+            "titre": "Utilisateurs et droits",
+            "texte": "Utilisateurs et droits : Mot de passe oublié : ouvrez la personne, saisissez un nouveau mot de passe (8 caractères minimum) ou faites-en générer un, puis transmettez-le-lui.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-1",
+            "langue": "fr",
+            "titre": "Réglages",
+            "texte": "Réglages : Crèche : nom, téléphone, adresse. Apparence : logo et couleur. Horaires et règles, sections, messages.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-2",
+            "langue": "fr",
+            "titre": "Réglages",
+            "texte": "Réglages : Sauvegardes : vos données sont sauvegardées chaque nuit ; vous pouvez en créer une à tout moment, la télécharger ou restaurer votre crèche.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "activity-1",
+            "langue": "fr",
+            "titre": "Journal d'activité",
+            "texte": "Journal d'activité : Il garde la trace de qui a fait quoi et quand (création, modification, suppression).",
+            "url": "/index.php?p=help&from=activity#h-activity",
+            "audience": "responsable"
+        },
+        {
+            "id": "dashboard-1",
+            "langue": "en",
+            "titre": "Dashboard",
+            "texte": "Dashboard : It summarises the day: children present, team present, alerts and today's menu.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-2",
+            "langue": "en",
+            "titre": "Dashboard",
+            "texte": "Dashboard : The buttons at the top open the pages you use most.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-3",
+            "langue": "en",
+            "titre": "Dashboard",
+            "texte": "Dashboard : Amounts are only visible to the director or someone with the \"Finance\" right.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-1",
+            "langue": "en",
+            "titre": "Children",
+            "texte": "Children : Add a child with \"Add\": name, birth date, section, monthly fee and enrolment date.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-2",
+            "langue": "en",
+            "titre": "Children",
+            "texte": "Children : On the child's page: parents, people allowed to pick up the child, allergies, vaccines and documents.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-3",
+            "langue": "en",
+            "titre": "Children",
+            "texte": "Children : Each child has a code and a printable card: the code is used for attendance (typing, scanning or camera).",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-4",
+            "langue": "en",
+            "titre": "Children",
+            "texte": "Children : When a child leaves, change their status: they leave the lists but their history is kept.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-1",
+            "langue": "en",
+            "titre": "Parents",
+            "texte": "Parents : Create a parent (name, phone) then link them to their child(ren) from the child's page.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-2",
+            "langue": "en",
+            "titre": "Parents",
+            "texte": "Parents : The director can invite a parent to the Parents space: they follow their child's attendance, payments and photos, read-only.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-1",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : Children tab: type or scan a child's code to record arrival, then departure. Say who dropped off and who picked up.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-2",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : Sick or excused: use the dedicated buttons, the child is not counted absent.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-3",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : Team tab: reserved for the person the director designated (\"Record staff attendance\" right), so nobody records a colleague's attendance.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "payments-1",
+            "langue": "en",
+            "titre": "Payments",
+            "texte": "Payments : Pick the child, the month (or registration, transport…) and the amount, then save: a receipt is generated.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-2",
+            "langue": "en",
+            "titre": "Payments",
+            "texte": "Payments : The unpaid list shows who owes what; note a payment promise to follow up at the right time.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-3",
+            "langue": "en",
+            "titre": "Payments",
+            "texte": "Payments : The receipt can be printed or sent to the parent.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "messages-1",
+            "langue": "en",
+            "titre": "Communication",
+            "texte": "Communication : Messages to parents (arrival, departure, payment received, birthday…) are prepared automatically from templates.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "messages-2",
+            "langue": "en",
+            "titre": "Communication",
+            "texte": "Communication : You review then send: nothing goes out without your click. Templates are edited in Settings › Messages.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-1",
+            "langue": "en",
+            "titre": "Photos",
+            "texte": "Photos : Upload photos and tag the children concerned: only their parents see them.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-2",
+            "langue": "en",
+            "titre": "Photos",
+            "texte": "Photos : Only children whose parents have given consent can be picked; the director records that consent.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "staff-1",
+            "langue": "en",
+            "titre": "Staff",
+            "texte": "Staff : A staff page gathers job, salary, attendance and salary payments.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "staff-2",
+            "langue": "en",
+            "titre": "Staff",
+            "texte": "Staff : Create logins (username and password) from the Users page.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-1",
+            "langue": "en",
+            "titre": "Expenses",
+            "texte": "Expenses : Record each expense with its category and, if possible, a photo of the invoice.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-2",
+            "langue": "en",
+            "titre": "Expenses",
+            "texte": "Expenses : Expenses that repeat monthly (rent, electricity…) can be saved once as recurring.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-1",
+            "langue": "en",
+            "titre": "Reports",
+            "texte": "Reports : The reports centre gathers everything: daily and weekly report, headcount, attendance, finance.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-2",
+            "langue": "en",
+            "titre": "Reports",
+            "texte": "Reports : Each report is shown on screen, then exported to Excel or PDF.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-3",
+            "langue": "en",
+            "titre": "Reports",
+            "texte": "Reports : The daily report can be e-mailed automatically at the time you choose.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-1",
+            "langue": "en",
+            "titre": "Users and rights",
+            "texte": "Users and rights : Add a person: pick their job, then tick their rights one by one.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-2",
+            "langue": "en",
+            "titre": "Users and rights",
+            "texte": "Users and rights : \"Record children's attendance\" and \"Record staff attendance\" are two separate rights: give the second only to the designated person.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-3",
+            "langue": "en",
+            "titre": "Users and rights",
+            "texte": "Users and rights : Forgotten password: open the person, enter a new password (8 characters minimum) or have one generated, then pass it on.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-1",
+            "langue": "en",
+            "titre": "Settings",
+            "texte": "Settings : Crèche: name, phone, address. Appearance: logo and colour. Hours and rules, sections, messages.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-2",
+            "langue": "en",
+            "titre": "Settings",
+            "texte": "Settings : Backups: your data is backed up every night; you can create one at any time, download it or restore your daycare.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "activity-1",
+            "langue": "en",
+            "titre": "Activity log",
+            "texte": "Activity log : It keeps track of who did what and when (create, edit, delete).",
+            "url": "/index.php?p=help&from=activity#h-activity",
+            "audience": "responsable"
+        },
+        {
+            "id": "dashboard-1",
+            "langue": "ar",
+            "titre": "لوحة القيادة",
+            "texte": "لوحة القيادة : يلخص اليوم: الأطفال الحاضرون، الفريق الحاضر، التنبيهات وقائمة اليوم.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-2",
+            "langue": "ar",
+            "titre": "لوحة القيادة",
+            "texte": "لوحة القيادة : الأزرار في الأعلى تفتح مباشرة الصفحات الأكثر استعمالا.",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "dashboard-3",
+            "langue": "ar",
+            "titre": "لوحة القيادة",
+            "texte": "لوحة القيادة : المبالغ لا يراها إلا المدير أو من لديه صلاحية «المالية».",
+            "url": "/index.php?p=help&from=dashboard#h-dashboard",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-1",
+            "langue": "ar",
+            "titre": "الأطفال",
+            "texte": "الأطفال : أضف طفلا بزر «إضافة»: الاسم، تاريخ الميلاد، القسم، المبلغ الشهري وتاريخ التسجيل.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-2",
+            "langue": "ar",
+            "titre": "الأطفال",
+            "texte": "الأطفال : في البطاقة: الأولياء، الأشخاص المخوّلون باستلام الطفل، الحساسية، التلقيحات والوثائق.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-3",
+            "langue": "ar",
+            "titre": "الأطفال",
+            "texte": "الأطفال : لكل طفل رمز وبطاقة قابلة للطباعة: الرمز يستعمل في التسجيل (كتابة أو مسح أو كاميرا).",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "children-4",
+            "langue": "ar",
+            "titre": "الأطفال",
+            "texte": "الأطفال : عند مغادرة طفل غيّر حالته: يخرج من القوائم ويبقى سجله.",
+            "url": "/index.php?p=help&from=children#h-children",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-1",
+            "langue": "ar",
+            "titre": "الأولياء",
+            "texte": "الأولياء : أنشئ بطاقة الولي (الاسم، الهاتف) ثم اربطه بطفله من بطاقة الطفل.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "parents-2",
+            "langue": "ar",
+            "titre": "الأولياء",
+            "texte": "الأولياء : يمكن للإدارة دعوة الولي إلى فضاء الأولياء: يتابع حضور ومدفوعات وصور طفله للاطلاع فقط.",
+            "url": "/index.php?p=help&from=parents#h-parents",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-1",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : تبويب الأطفال: اكتب أو امسح رمز الطفل لتسجيل الوصول ثم المغادرة. حدّد من أحضره ومن استلمه.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-2",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : مريض أو غياب مبرّر: استعمل الأزرار الخاصة، فلا يحتسب الطفل غائبا.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-3",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : تبويب الفريق: مخصص للشخص الذي عيّنته الإدارة (صلاحية «تسجيل حضور الموظفين»)، حتى لا يسجّل أحد حضور زميله.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "payments-1",
+            "langue": "ar",
+            "titre": "المدفوعات",
+            "texte": "المدفوعات : اختر الطفل والشهر (أو رسوم التسجيل، النقل…) والمبلغ ثم سجّل: يُنشأ وصل.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-2",
+            "langue": "ar",
+            "titre": "المدفوعات",
+            "texte": "المدفوعات : قائمة غير المسدّد تبيّن من عليه ماذا؛ سجّل وعد الدفع للتذكير في الوقت المناسب.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "payments-3",
+            "langue": "ar",
+            "titre": "المدفوعات",
+            "texte": "المدفوعات : يمكن طباعة الوصل أو إرساله إلى الولي.",
+            "url": "/index.php?p=help&from=payments#h-payments",
+            "audience": "responsable"
+        },
+        {
+            "id": "messages-1",
+            "langue": "ar",
+            "titre": "التواصل",
+            "texte": "التواصل : رسائل الأولياء (الوصول، المغادرة، استلام الدفع، عيد الميلاد…) تُحضَّر تلقائيا من نماذج.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "messages-2",
+            "langue": "ar",
+            "titre": "التواصل",
+            "texte": "التواصل : تراجعها ثم ترسلها: لا يُرسل شيء دون نقرتك. تعدّل النماذج من الإعدادات › الرسائل.",
+            "url": "/index.php?p=help&from=messages#h-messages",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-1",
+            "langue": "ar",
+            "titre": "الصور",
+            "texte": "الصور : أرسل الصور وحدّد الأطفال المعنيين: لا يراها إلا أولياؤهم.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "photos-2",
+            "langue": "ar",
+            "titre": "الصور",
+            "texte": "الصور : يمكن اختيار الأطفال الذين وافق أولياؤهم فقط؛ وتسجّل الإدارة هذه الموافقة.",
+            "url": "/index.php?p=help&from=photos#h-photos",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "staff-1",
+            "langue": "ar",
+            "titre": "الموظفون",
+            "texte": "الموظفون : بطاقة الموظف تجمع الوظيفة والراتب والحضور ودفعات الراتب.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "staff-2",
+            "langue": "ar",
+            "titre": "الموظفون",
+            "texte": "الموظفون : أنشئ حسابات الدخول (المعرّف وكلمة المرور) من صفحة المستخدمين.",
+            "url": "/index.php?p=help&from=staff#h-staff",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-1",
+            "langue": "ar",
+            "titre": "المصاريف",
+            "texte": "المصاريف : سجّل كل مصروف مع فئته وإن أمكن صورة الفاتورة.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "expenses-2",
+            "langue": "ar",
+            "titre": "المصاريف",
+            "texte": "المصاريف : المصاريف المتكررة كل شهر (الكراء، الكهرباء…) تسجَّل مرة واحدة كمتكررة.",
+            "url": "/index.php?p=help&from=expenses#h-expenses",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-1",
+            "langue": "ar",
+            "titre": "التقارير",
+            "texte": "التقارير : مركز التقارير يجمع كل شيء: التقرير اليومي والأسبوعي، الأعداد، الحضور، المالية.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-2",
+            "langue": "ar",
+            "titre": "التقارير",
+            "texte": "التقارير : يُعرض كل تقرير على الشاشة ثم يُصدَّر إلى Excel أو PDF.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "reports-3",
+            "langue": "ar",
+            "titre": "التقارير",
+            "texte": "التقارير : يمكن إرسال التقرير اليومي تلقائيا بالبريد في الوقت المختار.",
+            "url": "/index.php?p=help&from=reports#h-reports",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-1",
+            "langue": "ar",
+            "titre": "المستخدمون والصلاحيات",
+            "texte": "المستخدمون والصلاحيات : أضف شخصا: اختر وظيفته ثم حدّد صلاحياته واحدة واحدة.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-2",
+            "langue": "ar",
+            "titre": "المستخدمون والصلاحيات",
+            "texte": "المستخدمون والصلاحيات : «تسجيل حضور الأطفال» و«تسجيل حضور الموظفين» صلاحيتان منفصلتان: أعط الثانية فقط للشخص المعيّن.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "users-3",
+            "langue": "ar",
+            "titre": "المستخدمون والصلاحيات",
+            "texte": "المستخدمون والصلاحيات : كلمة مرور منسية: افتح بطاقة الشخص وأدخل كلمة مرور جديدة (8 أحرف على الأقل) أو أنشئ واحدة ثم سلّمها له.",
+            "url": "/index.php?p=help&from=users#h-users",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-1",
+            "langue": "ar",
+            "titre": "الإعدادات",
+            "texte": "الإعدادات : الحضانة: الاسم، الهاتف، العنوان. المظهر: الشعار واللون. الأوقات والقواعد، الأقسام، الرسائل.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "settings-2",
+            "langue": "ar",
+            "titre": "الإعدادات",
+            "texte": "الإعدادات : النسخ الاحتياطية: بياناتكم تُحفظ كل ليلة؛ يمكنكم إنشاء نسخة في أي وقت وتنزيلها أو استعادة حضانتكم.",
+            "url": "/index.php?p=help&from=settings#h-settings",
+            "audience": "responsable"
+        },
+        {
+            "id": "activity-1",
+            "langue": "ar",
+            "titre": "سجل النشاط",
+            "texte": "سجل النشاط : يحتفظ بأثر من فعل ماذا ومتى (إنشاء، تعديل، حذف).",
+            "url": "/index.php?p=help&from=activity#h-activity",
+            "audience": "responsable"
+        }
+    ]
+}

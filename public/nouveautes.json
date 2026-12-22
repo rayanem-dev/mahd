@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.29",
+   "date": "2026-12-22",
+   "fr": [
+    "Aide intégrée : le texte sur les sauvegardes est à jour (création, téléchargement et restauration)."
+   ],
+   "en": [
+    "Built-in help: the text about backups is up to date (create, download and restore)."
+   ],
+   "ar": [
+    "المساعدة المدمجة: نص النسخ الاحتياطية محدَّث (إنشاء وتنزيل واستعادة)."
+   ]
+  },
+  {
    "version": "2026.12.17.28",
    "date": "2026-12-22",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "زرّ «؟» جديد: مساعدة لكل صفحة، ونموذج لمراسلة الدعم باسم حضانتكم."
-   ]
-  },
-  {
-   "version": "2026.12.17.9",
-   "date": "2026-12-07",
-   "fr": [
-    "La direction choisit qui peut pointer les enfants et qui peut pointer le personnel. Le menu est rangé par type et le rapport du jour est dans « Rapports »."
-   ],
-   "en": [
-    "Management chooses who can check children in and who can check staff in. The menu is grouped by type and the daily report is now under “Reports”."
-   ],
-   "ar": [
-    "تحدّد الإدارة من يسجّل حضور الأطفال ومن يسجّل حضور الموظفات. القائمة مرتّبة حسب النوع وتقرير اليوم ضمن «التقارير»."
    ]
   }
  ]
