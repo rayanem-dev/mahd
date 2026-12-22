@@ -42,7 +42,7 @@ function chrome_foot(bool $install = true, string $themeMode = 'accueil'): strin
         'privacy' => [t('privacy'), url('confidentialite')], 'terms' => [t('terms'), url('conditions')],
     ];
     $j = json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-    $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script><script src="' . asset_url('assets/themedynamique.js') . '"></script>';
+    $h = wa_bubble() . '<script src="' . asset_url('assets/ui.js') . '"></script><script src="' . asset_url('assets/basdepage.js') . '"></script><script src="' . asset_url('assets/themedynamique.js') . '"></script><script src="' . asset_url('assets/naim.js') . '"></script>';
     if ($install) $h .= '<script src="' . asset_url('assets/boutoninstaller.js') . '"></script>';
     $h .= '<script nonce="' . csp_nonce() . '">(function(){var C=' . $j . ';'
         . 'BasDePage.monter({nom:"Mahd",version:C.version,comparer:{urlSite:C.versionUrl},'
@@ -52,7 +52,8 @@ function chrome_foot(bool $install = true, string $themeMode = 'accueil'): strin
         . 'langues:[["fr","Français"],["ar","العربية"],["en","English"]],langue:C.lang,cle:"mahd",'
         . 't:function(s){return C.labels[s]||s;},'
         . 'surLangue:function(c){if(c!==C.lang){var u=new URL(location.href);u.searchParams.set("lang",c);location.href=u.toString();}}});'
-        . 'BasDePage.langue(C.lang);';   // le serveur reste maître de la langue
+        . 'BasDePage.langue(C.lang);'
+        . 'Naim.monter({app:"mahd"});';   // le serveur reste maître de la langue ; Naïm (brique lib naim) : aide à l'utilisation, suit la langue et le thème de basdepage
     if ($install) $h .= 'BoutonInstaller.monter({cible:"#install",icone:"' . e($base) . '/icon-192.png",langue:C.lang,serviceWorker:"' . e($base) . '/sw.js"});';
     $h .= 'ThemeDynamique.monter({langue:C.lang,mode:"' . ($themeMode === 'travail' ? 'travail' : 'accueil') . '"' . ($themeMode === 'travail' ? ',entete:".top"' : '') . ',theme:{a:"var(--pri)",b:"var(--acc)"}});';   // thème saisonnier (brique lib themedynamique) : interrupteur facultatif themedynamique.json à la racine
     return $h . '})();</script>';

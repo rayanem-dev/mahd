@@ -192,3 +192,5 @@ body .bdp-foot{padding-bottom:58px}
 @media screen{.cardsheet{grid-template-columns:repeat(auto-fit,86mm)}}
 @media print{.cardsheet{grid-template-columns:repeat(2,86mm)}}
 .idhead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media print{.naim-racine{display:none!important}}

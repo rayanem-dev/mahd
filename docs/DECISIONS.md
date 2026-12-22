@@ -82,3 +82,4 @@
 - 2026-12-22 : parcours de vente unique décidé par le propriétaire (via la session vitrine) : plus de démo en un clic ni de demande d'essai dans l'application ; inscription sur jawladev.com/#mahd.
 - 2026-12-22 : le lien de la connexion va directement à https://jawladev.com/#mahd/essai (demande de la vitrine).
 - 2026-12-22 : naim-kb.json généré depuis l'aide intégrée (contrôlé par le smoke) pour l'assistant Naïm ; bouton Naïm en attente.
+- 2026-12-22 : bouton Naïm posé (brique lib naim 1.0.0 telle quelle) sur toutes les pages, en bas à gauche.
