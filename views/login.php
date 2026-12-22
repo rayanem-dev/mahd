@@ -35,6 +35,6 @@ $GLOBALS['brand_creche'] = $brandC = $bc ?? brand_public(); $codeVal = $brandC['
 <label><?= e(t('password')) ?><input type="password" name="password" required></label>
 <button class="btn primary"><?= e(t('login')) ?></button>
 <div class="auth-links"><a href="<?= e(url('forgot')) ?>"><?= e(t('pw_forgot')) ?></a><span class="muted"><a href="<?= e(url('confidentialite')) ?>"><?= e(t('privacy')) ?></a> · <a href="<?= e(url('conditions')) ?>"><?= e(t('terms')) ?></a></span></div>
-<p class="muted center" style="margin:10px 0 0;font-size:.85em"><a href="https://jawladev.com/#mahd" rel="noopener"><?= e(rx('Pas encore client ? Essayer gratuitement', 'لستم زبائن بعد؟ جرّبوا مجانا', 'Not a customer yet? Try it free')) ?></a></p>
+<p class="muted center" style="margin:10px 0 0;font-size:.85em"><a href="https://jawladev.com/#mahd/essai" rel="noopener"><?= e(rx('Pas encore client ? Essayer gratuitement', 'لستم زبائن بعد؟ جرّبوا مجانا', 'Not a customer yet? Try it free')) ?></a></p>
 <?= brand_powered_html() ?>
 </form><?= chrome_foot() ?></body></html>
