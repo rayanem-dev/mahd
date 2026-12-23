@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.32",
+   "date": "2026-12-23",
+   "fr": [
+    "Thème clair : textes des pastilles (présent, payé, absent, allergies…) et des montants plus foncés, donc plus lisibles."
+   ],
+   "en": [
+    "Light theme: darker text on status tags (present, paid, absent, allergies…) and amounts, easier to read."
+   ],
+   "ar": [
+    "المظهر الفاتح: نصوص الوسوم (حاضر، مدفوع، غائب، حساسية…) والمبالغ أغمق وأوضح للقراءة."
+   ]
+  },
+  {
    "version": "2026.12.17.31",
    "date": "2026-12-23",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "أصبحت ملاحظات إصدارات مهد منشورة للواجهة التعريفية JawlaDev."
-   ]
-  },
-  {
-   "version": "2026.12.17.12",
-   "date": "2026-12-08",
-   "fr": [
-    "Le bouton « Rappel de paiement » ouvre de nouveau WhatsApp avec le message déjà prêt."
-   ],
-   "en": [
-    "The “Payment reminder” button opens WhatsApp again with the message ready to send."
-   ],
-   "ar": [
-    "زرّ «تذكير بالدفع» يفتح واتساب من جديد والرسالة جاهزة للإرسال."
    ]
   }
  ]

@@ -194,3 +194,6 @@ body .bdp-foot{padding-bottom:58px}
 .idhead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 @media print{.naim-racine{display:none!important}}
+/* Thème clair : textes des pastilles et des montants assez foncés pour être lus sur leur fond pâle (contraste ≥ 4,5) */
+.tag.ok,.stat.g b{color:#1c6f58}.tag.mid{color:#8a5208}.tag.bad,.tag.warn,.stat.r b,.dv-k.bad b{color:#b03333}
+.tabs a.on .muted{color:#fff;opacity:.92}
