@@ -6,7 +6,9 @@ Prérequis : serveur PHP lancé sur une base vide migrée (voir tests/isolation.
 import io, os, re, shlex, socketserver, threading, zipfile, base64, email, xml.dom.minidom, subprocess, sys, urllib.request, urllib.parse, http.cookiejar, hashlib
 B = os.environ.get('MAHD_URL', 'http://127.0.0.1:8098/index.php')
 DB = os.environ.get('DB_NAME', 'iso')
+ALGER_NOW = "(UTC_TIMESTAMP() + INTERVAL 1 HOUR)"   # l'application travaille à l'heure d'Alger (UTC+1, sans heure d'été), quel que soit le fuseau de la base ou de la machine
 def sql(q):
+    q = q.replace("CURDATE()", "DATE" + ALGER_NOW).replace("NOW() + INTERVAL 1 HOUR", ALGER_NOW)
     r = subprocess.run(shlex.split(os.environ.get('MYSQL_CMD', 'mysql')) + [DB, '-N', '-e', q], capture_output=True, text=True)
     if r.returncode: print(r.stderr); sys.exit(2)
     return r.stdout.strip()

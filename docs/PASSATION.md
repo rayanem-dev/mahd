@@ -141,6 +141,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Bouton Naïm (v2026.12.17.30)** : `public/assets/naim.js` = copie exacte de lib `naim` 1.3.0 (bouton rond, action « Essayer gratuitement » ; posé en 1.0.0 puis mis à jour en 2026.12.17.31), chargé après basdepage dans `chrome_foot()`, `Naim.monter({app:'mahd'})` (en bas à gauche, langue et thème repris de basdepage), CSP `connect-src` + `https://naim.jawladev.com`, masqué à l'impression. Le moteur lit `naim-kb.json` (voir plus haut). Si l'aide change : `php tests/naim_kb.php --write`.
 
+- **Tests de date et contraste (v2026.12.17.32)** : `tests/isolation.py` calcule « aujourd'hui » à l'heure d'Alger (UTC+1) au lieu du fuseau de la base : plus d'échec entre 23 h et minuit UTC. Thème clair : texte des pastilles `.tag` ok / mid / bad et des montants `.stat` plus foncé (contraste ≥ 4,5).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
