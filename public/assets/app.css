@@ -197,3 +197,7 @@ body .bdp-foot{padding-bottom:58px}
 /* Thème clair : textes des pastilles et des montants assez foncés pour être lus sur leur fond pâle (contraste ≥ 4,5) */
 .tag.ok,.stat.g b{color:#1c6f58}.tag.mid{color:#8a5208}.tag.bad,.tag.warn,.stat.r b,.dv-k.bad b{color:#b03333}
 .tabs a.on .muted{color:#fff;opacity:.92}
+/* Boutons flottants : jamais de chevauchement. Naïm est toujours en bas à gauche ; en arabe la bulle WhatsApp (côté inline-end = gauche) se place juste au-dessus de lui. */
+[dir="rtl"] .wa-bubble{bottom:78px}
+/* Ordinateur : le menu latéral défile dans sa propre boîte, qui s'arrête au-dessus du bouton Naïm (jamais recouvert). */
+@media(min-width:801px){.side{position:sticky;top:52px;align-self:flex-start;height:calc(100vh - 52px - 28px - 76px);overflow-y:auto}}
