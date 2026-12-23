@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.33",
+   "date": "2026-12-23",
+   "fr": [
+    "Les boutons flottants (Naïm, WhatsApp, langue et thème) ne se recouvrent plus, et le menu latéral ne passe plus derrière le bouton Naïm."
+   ],
+   "en": [
+    "Floating buttons (Naïm, WhatsApp, language and theme) no longer overlap, and the side menu no longer goes behind the Naïm button."
+   ],
+   "ar": [
+    "الأزرار العائمة (نعيم، واتساب، اللغة والمظهر) لم تعد تتراكب، والقائمة الجانبية لم تعد تختفي خلف زر نعيم."
+   ]
+  },
+  {
    "version": "2026.12.17.32",
    "date": "2026-12-23",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "فقاعة واتساب تتيح لكم مراسلة فريق مهد مباشرة من التطبيق."
-   ]
-  },
-  {
-   "version": "2026.12.17.13",
-   "date": "2026-12-08",
-   "fr": [
-    "Les notes de version de Mahd sont maintenant publiées pour la vitrine JawlaDev."
-   ],
-   "en": [
-    "Mahd's release notes are now published for the JawlaDev showcase."
-   ],
-   "ar": [
-    "أصبحت ملاحظات إصدارات مهد منشورة للواجهة التعريفية JawlaDev."
    ]
   }
  ]

@@ -85,3 +85,4 @@
 - 2026-12-22 : bouton Naïm posé (brique lib naim 1.0.0 telle quelle) sur toutes les pages, en bas à gauche.
 - 2026-12-23 : naim.js mis à jour à 1.3.0 (dernière version de lib main, copiée telle quelle).
 - 2026-12-23 : tests de date ancrés sur l'heure d'Alger ; couleurs de texte du thème clair assombries pour le contraste.
+- 2026-12-23 : règle du propriétaire : aucun bouton flottant ne se superpose à un autre (test tests/overlap.js).
