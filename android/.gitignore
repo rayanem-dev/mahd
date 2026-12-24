@@ -1,0 +1,13 @@
+# Jamais de clé de signature, de mot de passe ni de paquet signé dans le dépôt.
+*.keystore
+*.jks
+*.p12
+*.pem
+signing*.properties
+local.properties
+build/
+app/
+*.apk
+*.aab
+.gradle/
+node_modules/
