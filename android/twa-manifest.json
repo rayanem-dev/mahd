@@ -16,7 +16,6 @@
   "iconUrl": "https://mahd.jawladev.com/icon-512.png",
   "maskableIconUrl": "https://mahd.jawladev.com/icon-maskable-512.png",
   "webManifestUrl": "https://mahd.jawladev.com/manifest.json",
-  "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "enableNotifications": false,
   "enableSiteSettingsShortcut": false,
@@ -24,9 +23,13 @@
   "isMetaQuest": false,
   "fallbackType": "customtabs",
   "features": {},
-  "signingKey": { "path": "../../mahd-signing/android.keystore", "alias": "mahd" },
+  "signingKey": {
+    "path": "../../mahd-signing/android.keystore",
+    "alias": "mahd"
+  },
   "minSdkVersion": 24,
   "splashScreenFadeOutDuration": 300,
   "fullScopeUrl": "https://mahd.jawladev.com/",
-  "shortcuts": []
+  "shortcuts": [],
+  "appVersion": "1.0.0"
 }
