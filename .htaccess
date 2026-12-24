@@ -12,7 +12,7 @@ RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Dossiers internes : jamais servis.
-RewriteRule ^(src|views|sql|storage|agents|docs|tests|kit|\.github)(/|$) - [F,L]
+RewriteRule ^(src|views|sql|storage|agents|docs|tests|kit|android|\.github)(/|$) - [F,L]
 
 # Tout le reste est servi depuis public/ (sans boucle).
 RewriteCond %{REQUEST_URI} !^/public/

@@ -8,7 +8,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_headers.c>
   # Toujours relire la page, le service worker, le manifeste et la version.
-  <FilesMatch "^(index\.html|sw\.js|version\.json|nouveautes\.json|manifest\.json|naim-kb\.json)$">
+  <FilesMatch "^(index\.html|sw\.js|sw-offline\.js|version\.json|nouveautes\.json|manifest\.json|naim-kb\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   # Base de connaissances de Naïm (assistant JawlaDev), générée depuis l'aide intégrée : tests/naim_kb.php

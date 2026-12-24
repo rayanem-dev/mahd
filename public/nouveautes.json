@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.34",
+   "date": "2026-12-24",
+   "fr": [
+    "Préparation de l'application Android : page « Pas de connexion » claire quand le réseau est coupé, et fichiers nécessaires à la publication."
+   ],
+   "en": [
+    "Android app preparation: a clear “No connection” page when the network is down, and the files needed for publishing."
+   ],
+   "ar": [
+    "التحضير لتطبيق أندرويد: صفحة «لا يوجد اتصال» واضحة عند انقطاع الشبكة والملفات اللازمة للنشر."
+   ]
+  },
+  {
    "version": "2026.12.17.33",
    "date": "2026-12-23",
    "fr": [
@@ -251,19 +264,6 @@
    ],
    "ar": [
     "نُقلت فقاعة واتساب إلى الجهة المقابلة للقائمة، فوق مبدّل اللغة والمظهر."
-   ]
-  },
-  {
-   "version": "2026.12.17.14",
-   "date": "2026-12-09",
-   "fr": [
-    "Une bulle WhatsApp permet d'écrire directement à l'équipe Mahd depuis l'application."
-   ],
-   "en": [
-    "A WhatsApp bubble lets you message the Mahd team directly from the app."
-   ],
-   "ar": [
-    "فقاعة واتساب تتيح لكم مراسلة فريق مهد مباشرة من التطبيق."
    ]
   }
  ]

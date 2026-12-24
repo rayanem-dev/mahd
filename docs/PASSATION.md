@@ -145,6 +145,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Aucun chevauchement des boutons flottants (v2026.12.17.33)** : décision du propriétaire. `tests/overlap.js` (Playwright, manuel : `MAHD_URL=http://127.0.0.1:8099/index.php node tests/overlap.js`, démo + `contact_whatsapp` renseigné) mesure par rectangles Naïm, WhatsApp, « ? », Installer, langue/thème et menu latéral : 3 profils (direction, employée, parent), fr/ar, clair/sombre, 390 px et ordinateur (800 et 600 px de haut), haut et bas de page = 432 mesures, 0 chevauchement. CSS d'hôte : en arabe la bulle WhatsApp se place au-dessus de Naïm ; sur ordinateur le menu latéral défile dans sa boîte qui s'arrête au-dessus de Naïm.
 
+- **Android / TWA (v2026.12.17.34)** : dossier `android/` (twa-manifest.json Bubblewrap, `com.jawladev.mahd`, README avec les étapes du propriétaire, modèle `assetlinks.exemple.json`, `.gitignore` anti-clés). `public/.well-known/assetlinks.json` est vide (`[]`) EN ATTENTE de l'empreinte SHA-256 du certificat de signature (valeur publique, fournie par le propriétaire). Hors ligne : `public/sw-offline.js` (page « Pas de connexion » fr/ar/en en réponse intégrée, toujours sans cache) importé par `sw.js` : seule différence avec la brique lib boutoninstaller (à reporter si la brique évolue). Manifest : dir, orientation, categories ajoutés. Le paquet n'a pas pu être construit ici (SDK Android non téléchargeable) : à générer sur le poste du propriétaire (`bubblewrap build`). Aucune clé dans le dépôt ; rien n'est publié sans accord.
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
