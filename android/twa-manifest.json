@@ -25,7 +25,7 @@
   "fallbackType": "customtabs",
   "features": {},
   "signingKey": { "path": "../../mahd-signing/android.keystore", "alias": "mahd" },
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "splashScreenFadeOutDuration": 300,
   "fullScopeUrl": "https://mahd.jawladev.com/",
   "shortcuts": []

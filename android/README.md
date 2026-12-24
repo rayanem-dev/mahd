@@ -2,7 +2,7 @@
 
 Première version : **Trusted Web Activity** générée par [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) à partir de la PWA `https://mahd.jawladev.com/` (aucune réécriture : l'application Android affiche le vrai Chrome en plein écran, donc caméra QR, photos, WhatsApp et mises à jour web fonctionnent comme sur le site).
 
-- Paquet : `com.jawladev.mahd` · nom : Mahd · SDK minimum 21 · version 1.0.0 (code 1)
+- Paquet : `com.jawladev.mahd` · nom : Mahd · SDK minimum 24 (imposé par Bubblewrap) · version 1.0.0 (code 1)
 - Fichier de configuration : `twa-manifest.json` (aucun secret)
 - Politique de confidentialité (fiche Play) : `https://mahd.jawladev.com/index.php?p=confidentialite`
 - Pas de notification push (Mahd n'en envoie pas). Hors ligne : page « Pas de connexion » en 3 langues (service worker, sans cache).
@@ -29,3 +29,8 @@ Le build demande le mot de passe du keystore (jamais écrit dans un fichier du d
 ## Contrôles avant d'envoyer à Play
 - `https://mahd.jawladev.com/.well-known/assetlinks.json` répond en `application/json` avec la bonne empreinte (outil « Digital Asset Links » de Google).
 - Ouvrir l'application sans barre d'adresse ; scanner un QR avec la caméra ; envoyer une photo ; couper le réseau : la page « Pas de connexion » s'affiche en français, arabe ou anglais ; basculer FR / AR, clair / sombre ; aucun bouton flottant n'en recouvre un autre (`node tests/overlap.js`).
+
+## Notes de build (testé le 2026-12-24 : APK de test de 1,9 Mo, signé avec une clé jetable hors dépôt)
+- Outils : Bubblewrap CLI, JDK 21, SDK Android (cmdline-tools, plateforme 36, build-tools 36.1.0 — Bubblewrap exige un dossier `tools/` : lien vers `cmdline-tools/latest`).
+- Le projet généré référence `jcenter()` (arrêté) : le retirer de `build.gradle`, et utiliser `google()` + Maven Central. Dans un environnement à réseau restreint, adresse `https://repo1.maven.org/maven2` (l'adresse `repo.maven.apache.org` répond 429).
+- Puis : `./gradlew assembleRelease`, `zipalign -p 4`, `apksigner sign` avec **votre** keystore. Le paquet doit déclarer `com.jawladev.mahd` et s'appeler « Mahd » (`aapt2 dump badging`).
