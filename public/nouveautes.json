@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.17.35",
+   "date": "2026-12-24",
+   "fr": [
+    "Aide : nouvelle rubrique sur le QR code des présences (carte de l'enfant, scan, impression groupée)."
+   ],
+   "en": [
+    "Help: new section on the attendance QR code (child card, scanning, bulk printing)."
+   ],
+   "ar": [
+    "المساعدة: فقرة جديدة حول رمز QR للحضور (بطاقة الطفل والمسح والطباعة الجماعية)."
+   ]
+  },
+  {
    "version": "2026.12.17.34",
    "date": "2026-12-24",
    "fr": [
@@ -251,19 +264,6 @@
    "ar": [
     "طباعة البطاقات دفعة واحدة (الأطفال أو الموظفات) أو واحدة واحدة. يمكن للإدارة السماح للأولياء بطباعة بطاقة طفلهم.",
     "القيلولة وكلمة اليوم: يرى الولي إن كان طفله قد نام قيلولة («لا جديد» إذا لم يكن هناك ما يُذكر)."
-   ]
-  },
-  {
-   "version": "2026.12.17.15",
-   "date": "2026-12-09",
-   "fr": [
-    "La bulle WhatsApp est déplacée du côté opposé au menu, au-dessus du sélecteur de langue et de thème."
-   ],
-   "en": [
-    "The WhatsApp bubble now sits on the side opposite the menu, above the language and theme selector."
-   ],
-   "ar": [
-    "نُقلت فقاعة واتساب إلى الجهة المقابلة للقائمة، فوق مبدّل اللغة والمظهر."
    ]
   }
  ]

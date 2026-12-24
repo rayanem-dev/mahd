@@ -1,7 +1,7 @@
 {
     "schema": 1,
     "appli": "mahd",
-    "version": "2026.12.17.34",
+    "version": "2026.12.17.35",
     "passages": [
         {
             "id": "dashboard-1",
@@ -96,6 +96,30 @@
             "langue": "fr",
             "titre": "Présences",
             "texte": "Présences : Onglet Équipe : réservé à la personne que la direction a désignée (droit « Pointer le personnel »), pour que personne ne pointe à la place d'un collègue.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-4",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : QR code : chaque enfant a une carte imprimable avec un QR code et un code-barres (fiche de l'enfant, bouton Carte). Imprimez-la et remettez-la au parent.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-5",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : Pour noter une arrivée ou un départ, scannez la carte avec un lecteur USB ou avec la caméra du téléphone (bouton caméra de la page Présences), ou tapez le numéro puis validez.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-6",
+            "langue": "fr",
+            "titre": "Présences",
+            "texte": "Présences : Plusieurs cartes à la fois : page Enfants, « Imprimer toutes les cartes » (toute la crèche ou une section). La direction peut aussi autoriser les parents à réimprimer la carte de leur enfant (Réglages).",
             "url": "/index.php?p=help&from=attendance#h-attendance",
             "audience": "utilisateur"
         },
@@ -356,6 +380,30 @@
             "audience": "utilisateur"
         },
         {
+            "id": "attendance-4",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : QR code: each child has a printable card with a QR code and a barcode (child page, Card button). Print it and give it to the parent.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-5",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : To record an arrival or departure, scan the card with a USB reader or the phone camera (camera button on the Attendance page), or type the number and confirm.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-6",
+            "langue": "en",
+            "titre": "Attendance",
+            "texte": "Attendance : Several cards at once: Children page, “Print all cards” (whole daycare or one section). The director can also let parents reprint their child's card (Settings).",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
             "id": "payments-1",
             "langue": "en",
             "titre": "Payments",
@@ -608,6 +656,30 @@
             "langue": "ar",
             "titre": "الحضور",
             "texte": "الحضور : تبويب الفريق: مخصص للشخص الذي عيّنته الإدارة (صلاحية «تسجيل حضور الموظفين»)، حتى لا يسجّل أحد حضور زميله.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-4",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : رمز QR: لكل طفل بطاقة قابلة للطباعة عليها رمز QR وشريط الرمز (بطاقة الطفل، زر البطاقة). اطبعها وسلّمها للولي.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-5",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : لتسجيل وصول أو مغادرة امسح البطاقة بقارئ USB أو بكاميرا الهاتف (زر الكاميرا في صفحة الحضور) أو اكتب الرقم ثم أكّد.",
+            "url": "/index.php?p=help&from=attendance#h-attendance",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "attendance-6",
+            "langue": "ar",
+            "titre": "الحضور",
+            "texte": "الحضور : عدة بطاقات دفعة واحدة: صفحة الأطفال، «طباعة كل البطاقات» (كل الحضانة أو قسم). ويمكن للإدارة السماح للأولياء بإعادة طباعة بطاقة طفلهم (الإعدادات).",
             "url": "/index.php?p=help&from=attendance#h-attendance",
             "audience": "utilisateur"
         },

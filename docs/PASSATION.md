@@ -147,6 +147,8 @@ Déploiement automatique : push sur `main` → CI (lint + migrations sur MySQL) 
 
 - **Android / TWA (v2026.12.17.34)** : dossier `android/` (twa-manifest.json Bubblewrap, `com.jawladev.mahd`, README avec les étapes du propriétaire, modèle `assetlinks.exemple.json`, `.gitignore` anti-clés). `public/.well-known/assetlinks.json` est vide (`[]`) EN ATTENTE de l'empreinte SHA-256 du certificat de signature (valeur publique, fournie par le propriétaire). Hors ligne : `public/sw-offline.js` (page « Pas de connexion » fr/ar/en en réponse intégrée, toujours sans cache) importé par `sw.js` : seule différence avec la brique lib boutoninstaller (à reporter si la brique évolue). Manifest : dir, orientation, categories ajoutés. Le paquet n'a pas pu être construit ici (SDK Android non téléchargeable) : à générer sur le poste du propriétaire (`bubblewrap build`). Aucune clé dans le dépôt ; rien n'est publié sans accord.
 
+- **Aide QR code (v2026.12.17.35)** : rubrique Présences complétée (carte QR / code-barres, scan USB ou caméra, impression groupée, réimpression parent) ; naim-kb.json régénéré (lacune relevée par Naïm).
+
 ## Gouvernance
 - Mahd est le seul responsable ; les autres agents passent par une issue `@mahd` (voir `CLAUDE.md`).
 - `main` protégée : PR obligatoire + approbation propriétaire (voir `docs/ACTIVATION.md`).
