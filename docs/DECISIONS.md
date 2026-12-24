@@ -87,3 +87,4 @@
 - 2026-12-23 : tests de date ancrés sur l'heure d'Alger ; couleurs de texte du thème clair assombries pour le contraste.
 - 2026-12-23 : règle du propriétaire : aucun bouton flottant ne se superpose à un autre (test tests/overlap.js).
 - 2026-12-24 : première version Android = TWA Bubblewrap (com.jawladev.mahd), sw.js complété par une page hors connexion sans cache.
+- 2026-12-24 : l'aide documente le QR code des présences (lacune Naïm).
