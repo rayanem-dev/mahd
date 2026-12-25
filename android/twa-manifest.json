@@ -18,7 +18,7 @@
   "webManifestUrl": "https://mahd.jawladev.com/manifest.json",
   "appVersionCode": 1,
   "enableNotifications": false,
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fallbackType": "customtabs",
