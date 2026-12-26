@@ -1,0 +1,69 @@
+# APK d'essai Android (TWA) : construit, installe sur un émulateur, lance l'appli et
+# vérifie qu'elle ne plante pas. Déclenchement manuel uniquement. Aucun secret :
+# la clé de signature est jetable, créée pendant l'exécution, jamais conservée.
+name: Android essai
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Outils Android et Bubblewrap
+        run: |
+          set -e
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36" >/dev/null
+          for d in bin lib tools; do ln -sfn cmdline-tools/latest "$ANDROID_HOME/$d" 2>/dev/null || true; done
+          npm install -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+      - name: Construction de l'APK (clé jetable)
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: essai-jetable
+          BUBBLEWRAP_KEY_PASSWORD: essai-jetable
+        run: |
+          set -e
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          mkdir -p "$RUNNER_TEMP/build" "$RUNNER_TEMP/cle"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/cle/essai.keystore" -alias mahd -keyalg RSA -keysize 2048 -validity 30 -storepass essai-jetable -keypass essai-jetable -dname "CN=Mahd essai jetable"
+          sed "s#\"path\": \"[^\"]*\"#\"path\": \"$RUNNER_TEMP/cle/essai.keystore\"#" android/twa-manifest.json > "$RUNNER_TEMP/build/twa-manifest.json"
+          cd "$RUNNER_TEMP/build"
+          bubblewrap update --manifest=twa-manifest.json --skipVersionUpgrade
+          sed -i 's/minifyEnabled true/minifyEnabled false/; /jcenter()/d' app/build.gradle build.gradle
+          sed -i "s#^\(\s*\)google()\$#\1google()\n\1maven { url 'https://repo1.maven.org/maven2' }#" build.gradle
+          for i in 1 2 3; do ./gradlew --no-daemon assembleRelease && break || sleep 20; done
+          BT="$ANDROID_HOME/build-tools/36.1.0"
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk a.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/cle/essai.keystore" --ks-key-alias mahd --ks-pass pass:essai-jetable --key-pass pass:essai-jetable --out "$GITHUB_WORKSPACE/mahd-essai.apk" a.apk
+          { echo '### APK d essai'; "$BT/aapt2" dump badging "$GITHUB_WORKSPACE/mahd-essai.apk" | grep -E '^package|application-label:'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Lancement sur émulateur Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb install -r mahd-essai.apk
+            adb logcat -c
+            adb shell monkey -p com.jawladev.mahd -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb logcat -d > logcat.txt
+            if grep -q "FATAL EXCEPTION" logcat.txt; then grep -A12 "FATAL EXCEPTION" logcat.txt | head -40; exit 1; fi
+            adb shell pidof com.jawladev.mahd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mahd-essai
+          path: |
+            mahd-essai.apk
+            logcat.txt
+          retention-days: 7
